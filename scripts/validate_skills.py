@@ -333,6 +333,9 @@ def validate_teaching_course() -> list[str]:
             "onRegistrationFormSubmit",
             "processPendingRegistrationsByTimer",
             "TEST_EMAIL",
+            "runLesson07ManualTests",
+            "checkLesson07Triggers",
+            "觸發條件",
         ],
         "lesson-08-webapp-webhook.md": [
             "doGet(e)",
