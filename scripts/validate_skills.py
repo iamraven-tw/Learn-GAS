@@ -347,6 +347,7 @@ def validate_development_environment() -> list[str]:
         "本機 commit 是版本紀錄，不是異機備份",
         "npm exec -- clasp --version",
         "npm.cmd exec -- clasp --version",
+        "`show-authorized-user` 與 `list-scripts`",
         "不再詢問「要使用哪個 Google 帳號」",
         "未執行 pull、push 或部署",
     ]

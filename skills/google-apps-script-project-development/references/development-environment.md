@@ -67,7 +67,7 @@ AI Agent 負責檢查環境、執行安裝命令、建立本機檔案與驗證�
 | Git | 命令可用、路徑可確認、repository 狀態已盤點，而且預設上版規則可執行；不重裝既有 Git |
 | 忽略規則 | 必要項目已存在；只補缺少規則，不覆寫使用者原有內容 |
 | Apps Script API | 目前帳號的開啟狀態已實際確認，或已由成功的唯讀 API 呼叫證明 |
-| clasp OAuth | 既有授權仍有效，而且 `show-authorized-user` 與 `list` 等唯讀驗證命令成功；帳號沒有歧義 |
+| clasp OAuth | 既有授權仍有效，而且 `show-authorized-user` 與 `list-scripts` 等唯讀驗證命令成功；帳號沒有歧義 |
 
 因此，已完整設定過的使用者可能在唯讀健檢後直接進入需求分流，不需要再次安裝 Node.js、`clasp` 或重新執行 OAuth。
 
@@ -140,7 +140,7 @@ Agent 解析出完整路徑後：
 Agent 能自行偵測的資訊不要反問使用者：
 
 1. 顯示 Agent 解析出的預設專案目錄；使用者沒有提出其他位置時就採用，不要求回覆確認。
-2. 先用 `show-authorized-user` 與 `list` 等唯讀命令驗證既有 OAuth。驗證成功且沒有帳號歧義時，直接沿用並進入下一步，不再詢問「要使用哪個 Google 帳號」。
+2. 先用 `show-authorized-user` 與 `list-scripts` 等唯讀命令驗證既有 OAuth。驗證成功且沒有帳號歧義時，直接沿用並進入下一步，不再詢問「要使用哪個 Google 帳號」。
 3. 只有未登入、授權失效、存在多組 named credentials、組織政策限制、偵測結果與使用者指定帳號不一致，或使用者主動要求換帳號時，才詢問帳號。
 4. 即將建立遠端專案、執行 `clasp push` 或部署時，把實際帳號列在該次遠端操作摘要中一起確認，不另外插入一個沒有必要的帳號問題。
 
@@ -386,7 +386,7 @@ npm.cmd exec -- clasp --help
 
 ### 1. 啟用 Apps Script API
 
-先執行 `list` 等唯讀命令。若成功列出可存取專案，代表現有 OAuth 與 Apps Script API 足以使用，本步直接通過，不另外要求開啟設定頁或確認帳號。
+先執行 `list-scripts` 等唯讀命令。若成功列出可存取專案，代表現有 OAuth 與 Apps Script API 足以使用，本步直接通過，不另外要求開啟設定頁或確認帳號。
 
 只有唯讀驗證顯示 Apps Script API 未啟用時，才開啟 [Apps Script 使用者設定](https://script.google.com/home/usersettings)，由使用者確認目前瀏覽器登入帳號，再啟用 Apps Script API。
 
@@ -414,7 +414,7 @@ Windows 若遇到 PowerShell shim 問題，使用 `npm.cmd exec -- clasp login`�
 ### 3. 驗證登入
 
 - 確認 OAuth 流程明確完成，不能只以瀏覽器已開啟判斷。
-- 使用目前版本 `--help` 中支援的 `show-authorized-user` 與 `list` 等唯讀命令驗證授權。
+- 使用目前版本 `--help` 中支援的 `show-authorized-user` 與 `list-scripts` 等唯讀命令驗證授權。
 - 唯讀驗證成功時直接記錄「沿用有效授權」，不要再把帳號確認變成教學模式的阻塞問題。
 - 驗證輸出若含專案名稱、Script ID 或帳號資料，只在本機判斷，不在回覆中逐字轉貼。
 - 組織帳號若封鎖第三方 OAuth，停止並說明需要管理員允許 `clasp`，不要改用私人 OAuth 憑證繞過政策。
