@@ -123,7 +123,7 @@ Agent：
 - 本課沿用既有屬性：驗證「已設定／未設定」，不輸出值。
 - 本課不需要屬性：明確記錄「本課沒有必要的 Script Properties」，並確認程式沒有硬寫私人 ID 或秘密。
 
-實際值只由使用者在 Apps Script「專案設定 → 指令碼屬性」輸入。Agent 不要求使用者把值貼進對話；Log、Git 與測試也不得保存實際值。
+實際值只由使用者在 Apps Script「專案設定 → 指令碼屬性」輸入。一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent 協助擷取與整理；Agent 要說明 ID 位於 URL 的哪一段。API Key、Token、密碼及其他敏感值不得要求使用者貼進對話，只提供屬性名稱讓使用者自行輸入。Log、Git 與測試一律不得保存實際值。
 
 ### D. `clasp push` 確認
 
@@ -218,7 +218,7 @@ Agent 預設只用文字指出操作位置，不操作使用者的 UI。只有�
 | `PROCESSING_BATCH_SIZE` | 第 7 課 | 限制一次處理筆數 | 否 |
 | `WEBHOOK_TOKEN` | 第 8 課 | 驗證測試 Webhook | 是 |
 
-屬性名稱可以進入 Git；實際值不得進入原始碼、測試、Log、對話或 Git。Google 帳號密碼、OAuth access token 與 refresh token 永遠不得存入 Script Properties。
+屬性名稱可以進入 Git；實際值不得進入原始碼、測試、Log 或 Git。只有一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動在私人對話提供給 Agent 協助擷取與整理。API Key、Token、密碼及其他敏感值不得貼進對話；Google 帳號密碼、OAuth access token 與 refresh token 永遠不得存入 Script Properties。
 
 ## 逐課教案
 
