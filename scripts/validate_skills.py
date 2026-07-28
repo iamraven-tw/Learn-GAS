@@ -138,6 +138,9 @@ def validate_skill_boundaries() -> list[str]:
         DEBUGGING_ROOT / "SKILL.md": [
             "本技能負責所有 Apps Script",
             "首次使用環境關卡",
+            "重述完整業務邏輯",
+            "使用者確認",
+            "既有「執行記錄」",
             "一次驗證一個假設",
             "google-apps-script-project-development",
             "回歸測試",
@@ -180,6 +183,9 @@ def validate_agent_prompts() -> list[str]:
         ],
         DEBUGGING_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-debugging",
+            "重述我希望製作的完整業務邏輯",
+            "取得我的確認後",
+            "優先用既有 Log",
             "可重現案例",
             "一次驗證一個假設",
             "回歸測試",
@@ -621,7 +627,13 @@ def validate_debugging_policy() -> list[str]:
     required_fragments = [
         "google-apps-script-teaching",
         "google-apps-script-project-development",
+        "重述並確認完整業務邏輯",
+        "需求邏輯問題",
+        "程式實作問題",
         "先重現，再修正",
+        "以既有 Log 為第一證據",
+        "用 Log 還原實際執行流程",
+        "Log 已足以指出失敗階段時",
         "一次驗證一個假設",
         "Apps Script 編輯器下方的「執行記錄」",
         "觸發器、Web App 與 Webhook",
@@ -629,10 +641,13 @@ def validate_debugging_policy() -> list[str]:
         "Script Properties",
         "建立可重現測試",
         "最小修正",
+        "診斷 Log 收尾",
+        "暫時 Log",
         "git diff --cached --check",
         "取得使用者確認後才執行 `clasp push`",
         "遠端驗證",
         "完成標準",
+        "使用者已確認 Agent 重述的完整業務邏輯",
         "全域客製規則",
     ]
     return [

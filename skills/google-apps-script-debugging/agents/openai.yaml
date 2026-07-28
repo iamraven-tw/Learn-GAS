@@ -1,4 +1,4 @@
 interface:
   display_name: "Google Apps Script 除錯"
   short_description: "用執行證據、中文 Log 與回歸測試修正 Apps Script"
-  default_prompt: "使用 $google-apps-script-debugging 幫我診斷 Apps Script。先保護 Git 與同步狀態，再取得可重現案例和中文 Log，一次驗證一個假設，完成最小修正與回歸測試。需要 clasp push、觸發器或部署時，改由專案開發技能取得我的確認。"
+  default_prompt: "使用 $google-apps-script-debugging 幫我診斷 Apps Script。先讀取現有文件、程式與繁體中文 Log，用簡短白話重述我希望製作的完整業務邏輯，取得我的確認後才開始修改。接著保護 Git 與同步狀態，取得可重現案例，優先用既有 Log 還原實際流程；Log 不足時只補最小診斷資訊。一次驗證一個假設，完成最小修正、回歸測試及暫時 Log 清理。需要 clasp push、觸發器或部署時，改由專案開發技能取得我的確認。"
