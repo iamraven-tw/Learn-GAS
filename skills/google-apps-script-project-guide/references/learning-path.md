@@ -1,0 +1,142 @@
+# Google Apps Script 學習路徑
+
+## 路線原則
+
+先由 AI Agent 建立可重現的本機 `clasp` 環境，再依 [免費基礎應用分流](basic-application-routing.md) 選擇建立實際專案、接管既有 Apps Script、遷移 Excel VBA／既有自動化或進入教學模式。
+
+第一版教學只維護一條固定路線，以個人 Google 帳號、不需信用卡、不需付費 Workspace、不需管理員身分為基線。各階段都以一個可驗證成果收尾，未通過驗收就不增加下一個服務。
+
+## 階段零：Agent 檢查並準備開發環境
+
+### 第 0 課：讓 Agent 檢查並準備 Apps Script 開發環境
+
+- Agent 偵測 macOS／Windows、CPU 架構、Shell 與 WSL。
+- 先唯讀檢查既有 Node.js、npm、Git、`clasp`、API 與 OAuth。
+- 環境完整就跳過安裝，部分缺少才補齊。
+- 需要時安裝仍受支援的 Node.js LTS。
+- 需要時在專案內固定 `@google/clasp` 版本。
+- 建立敏感檔案忽略規則。
+- 啟用 Apps Script API。
+- 由使用者完成正確 Google 帳號的 OAuth。
+- 教材：[開發環境](development-environment.md)。
+
+驗收：Agent 能證明專案內 `clasp` 可執行、API 與 OAuth 已完成，說明本次是沿用或補齊環境，且尚未發生遠端專案同步。
+
+## 共同案例
+
+八課都以 [教學案例與共同規格](teaching-examples.md) 的「活動報名與通知系統」為主，不在課程中途更換情境。每一課都由 Agent 撰寫程式、準備測試並在驗證通過後建立本機 Git commit；取得使用者確認後才執行 `clasp push`。使用者明確停用 Git 時除外。
+
+每課都必須完成 Script Properties 檢查、正常案例、錯誤案例、重複執行驗證及繁體中文 Log。使用者主要在 Apps Script 編輯器下方的「執行記錄」查看本次結果。
+
+## 階段一：Sheets 與專案設定
+
+### 第 1 課：用 Apps Script 改動 Google Sheets
+
+- 開啟活動報名與通知系統的練習專案。
+- 認識函式、`SpreadsheetApp`、工作表與範圍。
+- 執行函式並查看編輯器下方的執行記錄。
+- 認識 `[開始]`、`[成功]` 與 `[失敗]` 中文 Log。
+- 理解第一次授權與重複執行。
+- 教材：[第一個 Sheets 自動化練習](../examples/first-sheet-lesson/README.md)。
+
+驗收：程式可重複建立相同結果、不產生重複資料，而且執行記錄清楚顯示中文結果。
+
+### 第 2 課：Script Properties 與設定檢查
+
+- 區分程式碼、一般設定與敏感設定。
+- 在 Apps Script 專案設定建立 `SPREADSHEET_ID` 與本課需要的屬性。
+- 由 Agent 建立集中式設定讀取及缺漏檢查。
+- Log 只顯示「已設定／未設定」，不顯示實際值。
+- 說明 API Key、第三方 Token、Folder ID 等未來應放置的位置。
+- Google 帳號密碼與 OAuth Token 永遠不得存放。
+
+驗收：設定存在時能開啟練習試算表；移除一個必要測試設定時，程式以中文說明缺少哪個屬性，且不繼續寫入。
+
+## 階段二：收集與處理資料
+
+### 第 3 課：使用 Google Forms 收集資料與驗證
+
+- 建立活動報名用的練習 Google Form。
+- 將回覆寫入 Google Sheets。
+- 驗證姓名、Email、活動場次與空白欄位。
+- 先手動執行處理函式，不急著建立觸發器。
+- 分別測試一筆正確資料與一筆錯誤資料。
+
+驗收：正確回覆出現在指定試算表；錯誤輸入不會進入後續處理，而且執行記錄以中文說明原因。
+
+### 第 4 課：Sheets 批次處理
+
+- 使用 `getValues()` 一次取得尚未處理的資料。
+- 用純 JavaScript 驗證及轉換二維陣列。
+- 使用 `setValues()` 一次寫回處理狀態。
+- 避免在迴圈中逐格呼叫 Apps Script 服務。
+- 測試零筆、一筆與多筆資料。
+
+驗收：能批次處理有效資料、略過錯誤或已完成資料，重跑不會產生重複業務結果。
+
+## 階段三：產生文件與通知
+
+### 第 5 課：使用 Docs 與 Drive 產生文件
+
+- 從 Script Properties 讀取 `DOC_TEMPLATE_ID` 與 `OUTPUT_FOLDER_ID`。
+- 根據測試表單資料建立 Google Docs。
+- 將文件放進專用的 Drive 測試資料夾。
+- 產生可辨識的檔名並把文件 ID 寫回處理表。
+- 重複執行時避免建立重複文件。
+
+驗收：Drive 中只出現一份內容正確的測試文件；重跑不會重複建立，Log 不包含完整文件內容或敏感設定。
+
+### 第 6 課：使用 Gmail 建立草稿
+
+- 從 Script Properties 讀取 `TEST_EMAIL`。
+- 根據前一課結果建立 Gmail 草稿。
+- 收件人只使用使用者自己的測試信箱。
+- 先檢查主旨、本文與附件。
+- 第一版教學不直接寄信。
+
+驗收：Gmail 草稿存在且內容正確，沒有寄出郵件；重跑不會建立相同草稿。
+
+## 階段四：自動執行
+
+### 第 7 課：表單或時間觸發器
+
+- 比較手動函式、表單提交與時間型觸發器。
+- 顯示將建立的函式、事件、帳號與頻率。
+- 取得使用者確認後才建立觸發器。
+- 核對時區、執行記錄、重複執行與失敗結果。
+- 先完成手動測試，再測試一次真實觸發事件。
+
+驗收：觸發器實際成功執行一次，重複事件不會產生重複文件或草稿，而且能從中文 Log 判斷結果。
+
+## 階段五：簡單網頁入口
+
+### 第 8 課：簡單 Web App／Webhook
+
+- 使用 `doGet(e)` 回傳簡單 HTML、文字或測試狀態。
+- 使用 `doPost(e)` 接收不含敏感資料的測試內容。
+- 驗證 JSON、必要欄位及重複請求。
+- 使用中文且不洩漏內部資訊的錯誤回應。
+- 說明執行身分、存取者與資料範圍。
+- 取得使用者確認後才部署測試版本。
+- 用實際網址驗證回應，不以部署畫面作為唯一完成證據。
+
+驗收：測試網址可取得預期回應，Webhook 測試資料被正確處理且重送不會重複；執行記錄沒有敏感資料。
+
+## 第一版支援但不列入固定教學的基礎應用
+
+- Google Calendar 測試行程。
+- Google Slides 基礎簡報產生。
+- Sheets／Docs／Slides／Forms 自訂選單。
+- Drive 檔案整理。
+- 多個免費內建 Google 服務組成的基礎流程。
+
+這些功能可以用於使用者選定的實際專案，但不為第一版教學增加平行課程。
+
+## 下一版範圍
+
+- 進階 Google 服務與外部 API。
+- Google Chat App、Workspace Add-on 與 Marketplace。
+- Workspace 管理員與 Admin SDK。
+- Vertex AI、BigQuery、Cloud SQL 與其他 Cloud Billing 功能。
+- API executable、標準 Google Cloud 專案與自訂 OAuth Client。
+- VBA 遷移、大型既有專案與正式高流量後端。

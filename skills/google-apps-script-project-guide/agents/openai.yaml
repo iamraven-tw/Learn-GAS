@@ -1,0 +1,4 @@
+interface:
+  display_name: "Google Apps Script 專案引導"
+  short_description: "用免費基礎服務逐步學習與建立 Apps Script"
+  default_prompt: "使用 $google-apps-script-project-guide 先替我檢查並準備開發環境。使用者未指定位置時，請查詢作業系統真正的文件資料夾，並在其中使用 GoogleAppsScript/<專案名稱>；活動報名教學預設為 activity-registration。這是獨立的使用者專案，不得建立在技能或 Learn-GAS 儲存庫內。Git 預設為必要工具；除非我明確說不用 Git，否則每個可驗收修改通過測試後，請主動建立只包含本次變更的本機 commit。終端機命令、程式與本機檔案由你處理；只有系統授權、Google 登入與 OAuth、Script Properties 輸入及遠端操作確認時再交給我。環境完成後，讓我選擇建立實際專案、接管既有 Apps Script、遷移 Excel VBA／既有自動化或進入教學模式。教學時由你用 clasp 管理程式，並替每次執行建立可閱讀的繁體中文 Log 與測試。"

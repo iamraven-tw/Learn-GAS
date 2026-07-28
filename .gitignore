@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# 編輯器與暫存檔
+.idea/
+.vscode/
+*.swp
+*.tmp
+
+# Node.js / TypeScript
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 本機環境與憑證
+.env
+.env.*
+!.env.example
+.clasprc.json
+**/.clasprc.json
+
+# Apps Script 專案對應資料
+.clasp.json
+**/.clasp.json

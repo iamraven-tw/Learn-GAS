@@ -1,0 +1,73 @@
+# clasp 工作流程
+
+`clasp` 是 Google 提供的 Apps Script 命令列工具。預設依 [開發環境](development-environment.md) 安裝在專案內並固定版本。實際執行前先確認目前安裝版本與可用命令：
+
+```bash
+# 優先執行專案內固定的 clasp。
+npm exec -- clasp --version
+npm exec -- clasp --help
+```
+
+## 環境確認
+
+1. 確認 Node.js 是目前受支援、且符合安裝版 `clasp` 引擎需求的 LTS。
+2. 確認使用者登入的 Google 帳號。
+3. 確認 Apps Script API 已啟用。
+4. 確認目前目錄沒有其他專案的 `.clasp.json`。
+5. 確認命令使用專案內版本，不是 PATH 上的舊全域版本。
+
+## 新專案
+
+依 `npm exec -- clasp --help` 顯示的目前版本語法建立專案。建立後檢查：
+
+- `.clasp.json` 指向新建立的正確專案。
+- `rootDir` 與來源目錄一致。
+- `src/appsscript.json` 存在且 JSON 格式正確。
+- `.claspignore` 排除 README、測試、套件與建置設定。
+
+## 既有專案
+
+複製既有 Apps Script 專案前：
+
+- 從使用者或 Apps Script 專案設定取得 Script ID。
+- 不要從猜測、搜尋結果或另一個專案複製 Script ID。
+- 先建立空目錄，再在正確目錄執行 clone。
+- clone 後比較遠端檔案與本機預期結構。
+
+## 推送前檢查
+
+依目前版本提供的狀態命令列出待同步檔案，確認 `.claspignore` 生效。接著再次確認：
+
+- 當前工作目錄。
+- `.clasp.json` 的目標。
+- 目前 Git 變更。
+- 是否可能覆寫遠端使用者剛修改的內容。
+
+取得使用者確認後才執行 `clasp push`。若工具回報跳過、衝突或權限不足，不要改用強制推送掩蓋原因；先查明本機與遠端差異。
+
+## Agent-first 教學循環
+
+教學時不要求使用者複製貼上或修改 Apps Script 程式。每次修改固定由 Agent：
+
+1. 在本機撰寫程式、繁體中文註解、中文 Log 與測試。
+2. 執行語法、型別、格式及可在本機完成的測試。
+3. 檢查敏感資料，並為通過驗證的本次變更建立本機 Git commit；使用者明確停用 Git 時除外。
+4. 列出 Git commit、待上傳檔案、目標 Script 專案與可能新增的 OAuth 權限。
+5. 取得使用者確認後執行 `clasp push`。
+6. 引導執行 Apps Script 測試函式，並查看編輯器下方的執行記錄。
+
+Script Properties 的實際值不由 `clasp` 專案檔管理。Agent 只建立屬性讀取與檢查程式；API Key、第三方 Token 等敏感值由使用者直接在 Apps Script 專案設定輸入，不經對話、原始碼、測試或 Git。
+
+## 拉取與部署
+
+- `pull` 可能覆寫本機內容，執行前先保存或提交使用者變更。
+- 部署前先建立可辨識的版本與說明。
+- 部署完成後查驗 deployment 列表及實際入口。
+- 需要使用者在瀏覽器完成 OAuth 授權時，明確交還操作並等待確認。
+
+## 官方資料
+
+- [Use the command-line interface with clasp](https://developers.google.com/apps-script/guides/clasp)
+- [google/clasp](https://github.com/google/clasp)
+
+命令與旗標可能隨版本調整；以目前安裝版本的 `--help` 與 Google 官方文件為準。
