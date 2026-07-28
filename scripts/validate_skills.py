@@ -32,6 +32,7 @@ def validate_required_files() -> list[str]:
         TEACHING_ROOT / "references" / "teaching-workflow.md",
         TEACHING_ROOT / "references" / "teaching-examples.md",
         TEACHING_ROOT / "references" / "learning-path.md",
+        TEACHING_ROOT / "references" / "beginner-application-path.md",
         TEACHING_ROOT / "references" / "course-execution-protocol.md",
         TEACHING_ROOT / "references" / "apps-script-ui-zh-tw.md",
         TEACHING_ROOT
@@ -270,6 +271,9 @@ def validate_teaching_course() -> list[str]:
     protocol = (
         TEACHING_ROOT / "references" / "course-execution-protocol.md"
     ).read_text(encoding="utf-8")
+    beginner_path = (
+        TEACHING_ROOT / "references" / "beginner-application-path.md"
+    ).read_text(encoding="utf-8")
     examples = (
         TEACHING_ROOT / "references" / "teaching-examples.md"
     ).read_text(encoding="utf-8")
@@ -279,7 +283,9 @@ def validate_teaching_course() -> list[str]:
     errors: list[str] = []
 
     for fragment in [
-        "第一版教學只維護一條固定路線",
+        "第一版教學分成兩層",
+        "生活應用入門課程",
+        "整合專案課程",
         "第 2 課：Script Properties 與設定檢查",
         "第 6 課：使用 Gmail 寄送測試郵件",
         "收件人只能使用使用者自己的測試信箱",
@@ -287,6 +293,19 @@ def validate_teaching_course() -> list[str]:
     ]:
         if fragment not in learning_path:
             errors.append(f"學習路徑缺少必要內容：{fragment}")
+
+    for fragment in [
+        "家庭支出記錄表",
+        "批次信封版面產生器",
+        "Google Docs",
+        "Google Sheets 只擔任",
+        "直式",
+        "橫式",
+        "generateEnvelopeDocuments",
+        "目前不先寫 Code",
+    ]:
+        if fragment not in beginner_path:
+            errors.append(f"生活應用入門課程缺少必要內容：{fragment}")
 
     for fragment in [
         "每課固定對話循環",

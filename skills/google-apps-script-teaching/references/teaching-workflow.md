@@ -12,7 +12,7 @@
 
 選擇教學模式後，再判斷使用者屬於哪一種情境：
 
-1. **完全初學**：先使用 `google-apps-script-project-development` 完成第 0 課開發環境，再從活動報名與通知系統的 Google Sheets 基礎開始。
+1. **完全初學**：先使用 `google-apps-script-project-development` 完成開發環境，再從[生活應用入門課程](beginner-application-path.md)中已確認的真實案例開始。
 2. **會寫程式但沒用過 Apps Script**：快速介紹執行環境、Google 服務、授權、配額與觸發器。
 3. **已有免費基礎自動化需求**：把真實需求拆成小節，以實際專案教學；先確認輸入、輸出、內建服務與執行入口。
 4. **已有基礎專案要維護**：先讀取現有程式、資訊清單與同步設定，再用現有架構解說。
@@ -21,7 +21,11 @@
 
 教學案例、Script Properties、中文 Log 與測試的詳細規格統一使用 [教學案例與共同規格](teaching-examples.md)。
 
-## 第一版固定教學路線
+## 第一版兩層教學路線
+
+第一階段是生活應用入門課程。每個案例以一個主要 Google App 為核心；必要時允許另一個 App 擔任資料來源。函式、執行記錄及 Script Properties 都在案例第一次需要時才教，不獨立成沒有情境的課程。
+
+第二階段才進入以下整合專案課程：
 
 1. Sheets 基礎讀寫。
 2. Script Properties 與設定檢查。
