@@ -6,9 +6,11 @@
 
 ## 核心概念
 
-1. `getValues()` 一次讀取二維陣列。
-2. 純 JavaScript 在記憶體中處理資料，避免迴圈中逐格呼叫 Sheets。
-3. `setValues()` 一次寫回相同大小的結果範圍。
+1. 一次把整批資料讀出來。
+2. 整理完成後，再一次把結果寫回去。
+3. 不要每處理一格就往返一次 Google Sheets。
+
+本課主要檔案是 `04_Batch.gs`。可以把批次處理想成「一次拿出整籃資料，整理好，再一次放回去」。使用者不需要理解二維陣列語法。
 
 ## Agent 實作
 
@@ -17,13 +19,12 @@
 - 將資料讀取、純資料轉換與 Sheets 寫回分開。
 - 有效資料標記為待產生文件；無效資料保留中文原因；已處理資料略過。
 - 寫回前檢查列數與欄數，避免範圍大小不一致。
-- 建立以下測試入口：
+- 只建立以下給使用者操作的入口：
   - `checkLesson04Settings()`
-  - `testLesson04ZeroRows()`
-  - `testLesson04OneRow()`
-  - `testLesson04ManyRows()`
-  - `testLesson04InvalidRow()`
-  - `testLesson04Repeat()`
+  - `runLesson04Tests()`
+  - `processPendingRegistrations()`
+- `runLesson04Tests()` 依序驗證零筆、一筆、多筆、錯誤與重複執行，每項都輸出清楚的中文結果。
+- 個別測試函式留在 `04_Batch.gs` 並以底線結尾，標示為內部使用；只把測試總入口列給使用者。
 - 測試資料使用獨立測試區或可回復的假資料，不覆蓋使用者剛填寫的回覆。
 
 ## Script Properties
@@ -44,14 +45,13 @@
 
 ## 遠端測試順序
 
-1. 執行 `checkLesson04Settings()`。
-2. 執行 `testLesson04ZeroRows()`。
-3. 執行 `testLesson04OneRow()`。
-4. 執行 `testLesson04ManyRows()`。
-5. 執行 `testLesson04InvalidRow()`。
-6. 執行 `testLesson04Repeat()`。
-7. 在試算表查看有效、無效及已略過資料的狀態。
-8. 在編輯器下方展開「執行記錄」。
+每次操作前，Agent 都先說明檔案、函式、用途與預期結果：
+
+1. 點開 `04_Batch.gs`，執行 `checkLesson04Settings`。
+2. 執行 `runLesson04Tests`，從 Log 確認零筆、一筆、多筆、錯誤與重複執行全部通過。
+3. 執行 `processPendingRegistrations`，處理試算表中的練習資料。
+4. 在試算表查看有效、無效及已略過資料的狀態。
+5. 在編輯器下方展開「執行記錄」。
 
 ## 預期 Log
 
@@ -74,9 +74,10 @@ Log 只記錄數量、測試列號或報名編號的非敏感縮寫，不輸出�
 - 錯誤：範圍或欄位不一致時，在寫回前停止。
 - 重複：已處理資料被略過，結果數量不增加。
 - 效率：主要處理流程沒有在逐列迴圈中呼叫 `getValue()` 或 `setValue()`。
+- UI：使用者只需在 `04_Batch.gs` 操作三個公開函式，不需要逐一操作內部測試。
 
 ## 使用者檢查點
 
-請使用者用自己的話說明：「為什麼一次 `getValues()`／`setValues()` 通常比逐格讀寫適合 Apps Script？」並從 Log 找出有效、無效與略過筆數。
+請使用者用自己的話說明：「為什麼整批讀取與寫回，比逐格來回處理更適合 Apps Script？」並從 Log 找出有效、無效與略過筆數。
 
 通過後才進入第 5 課。

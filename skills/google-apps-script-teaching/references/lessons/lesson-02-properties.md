@@ -6,9 +6,11 @@
 
 ## 核心概念
 
-1. 程式碼描述行為，Script Properties 保存每個專案不同的設定。
-2. Script Properties 是字串鍵值，不是專業秘密管理系統。
-3. 程式應先檢查設定，再進行任何遠端讀寫。
+1. 程式負責做事情；Script Properties 負責保存這個專案會用到的設定。
+2. 程式開始工作前，應先確認必要設定是否存在。
+3. Script Properties 不是專業秘密管理系統。
+
+本課主要檔案是 `02_Config.gs`。設定讀取、設定檢查及本課測試都集中在這個檔案，不另外增加零碎測試檔。
 
 ## Agent 實作
 
@@ -25,12 +27,13 @@
 
 ## 使用者操作
 
-使用者只在 Apps Script 編輯器完成：
+Agent 預設不操作使用者 UI。使用者親自完成：
 
-1. 開啟「專案設定」。
-2. 在「指令碼屬性」新增 `SPREADSHEET_ID`。
-3. 從自己的練習試算表網址辨識 ID，直接貼入屬性值。
-4. 儲存後不要把該值貼進對話或截圖公開。
+1. 先在尚未設定 `SPREADSHEET_ID` 時執行設定檢查。
+2. 開啟「專案設定」。
+3. 在「指令碼屬性」新增 `SPREADSHEET_ID`。
+4. 從自己的練習試算表網址辨識 ID，直接貼入屬性值。
+5. 儲存後不要把該值貼進對話或截圖公開。
 
 Agent 應用畫面位置與範例網址結構說明如何辨識 ID，但不得要求使用者回傳實際值。
 
@@ -54,12 +57,15 @@ Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git
 
 ## 遠端測試順序
 
-1. 使用者完成 `SPREADSHEET_ID` 設定。
-2. 執行 `checkLesson02Settings()`，只確認已設定。
-3. 執行 `testLesson02Normal()`，確認能開啟正確試算表。
-4. 執行 `testLesson02MissingSetting()`，確認注入的缺漏設定被拒絕。
-5. 執行 `testLesson02Repeat()`，確認重複讀取不改變資料。
-6. 查看編輯器下方的「執行記錄」。
+每次操作前，Agent 都先說明檔案、函式、用途與預期結果：
+
+1. 點開 `02_Config.gs`，在尚未設定 `SPREADSHEET_ID` 時選擇 `checkLesson02Settings` 並執行，確認看到缺少設定且沒有資料寫入。
+2. 使用者到「專案設定 → 指令碼屬性」新增並儲存 `SPREADSHEET_ID`。
+3. 回到 `02_Config.gs`，再次執行 `checkLesson02Settings`，確認只顯示「已設定」，不顯示實際值。
+4. 執行 `testLesson02Normal`，確認能開啟正確試算表。
+5. 執行 `testLesson02MissingSetting`，使用注入的缺漏值測試錯誤處理，不刪除真實設定。
+6. 執行 `testLesson02Repeat`，確認重複讀取不改變資料。
+7. 查看編輯器下方的「執行記錄」。
 
 ## 預期 Log
 
@@ -74,6 +80,7 @@ Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git
 ## 驗收
 
 - 正常：程式能從設定開啟正確試算表。
+- UI：使用者親自新增 Script Property，並能從 `02_Config.gs` 找到 Agent 指定的測試函式。
 - 錯誤：缺少設定的測試會停止，而且沒有資料寫入。
 - 重複：設定檢查可重跑，不改變 Script Properties 或工作表。
 - 安全：原始碼、Git diff 與 Log 都沒有實際 ID。

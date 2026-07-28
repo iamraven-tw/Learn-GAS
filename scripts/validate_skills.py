@@ -311,7 +311,12 @@ def validate_teaching_course() -> list[str]:
         "lesson-01-sheets.md": ["testLesson01Normal", "testLesson01Repeat"],
         "lesson-02-properties.md": ["SPREADSHEET_ID", "MissingSetting"],
         "lesson-03-forms.md": ["FORM_ID", "InvalidEmail"],
-        "lesson-04-batch.md": ["ZeroRows", "OneRow", "ManyRows"],
+        "lesson-04-batch.md": [
+            "runLesson04Tests",
+            "零筆",
+            "一筆",
+            "多筆",
+        ],
         "lesson-05-docs-drive.md": ["DOC_TEMPLATE_ID", "OUTPUT_FOLDER_ID"],
         "lesson-06-gmail.md": ["TEST_EMAIL", "只建立草稿，不寄信"],
         "lesson-07-triggers.md": [
