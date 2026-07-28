@@ -2,7 +2,7 @@
 
 ## 適用範圍
 
-本流程適用於 `google-apps-script-teaching` 與 `google-apps-script-project-development` 建立、接管、遷移、教學或維護的所有 Google Apps Script 專案，不限於「活動報名與通知系統」。
+本流程適用於 `google-apps-script-teaching` 與 `google-apps-script-project-development` 建立、接管、教學或維護的所有 Google Apps Script 專案，不限於「活動報名與通知系統」。
 
 除錯由 AI Agent 主導：Agent 讀取程式、執行本機檢查、分析 Log、提出單一假設、修改程式、補測試並建立 Git commit。使用者只負責必要的 Google 授權、提供實際畫面結果，以及確認 `clasp push`、觸發器、部署或其他遠端操作。
 

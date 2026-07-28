@@ -539,10 +539,8 @@ def validate_project_policy() -> list[str]:
         PROJECT_ROOT / "references" / "project-mode-workflows.md": [
             "建立實際專案",
             "接管既有 Apps Script",
-            "遷移 Excel VBA／既有自動化",
             "唯讀盤點",
             "建立安全基線",
-            "行為對照表",
             "回復方式",
         ],
         PROJECT_ROOT / "references" / "project-quality-standard.md": [
@@ -603,7 +601,6 @@ def validate_project_policy() -> list[str]:
         PROJECT_ROOT / "references" / "basic-application-routing.md": [
             "建立實際專案",
             "接管既有 Apps Script",
-            "遷移 Excel VBA／既有自動化",
             "進入教學模式",
             "google-apps-script-teaching",
         ],
@@ -627,11 +624,7 @@ def validate_application_route_order() -> list[str]:
     expected_routes = [
         ("1. 建立實際專案", "## 分支一：建立免費基礎專案"),
         ("2. 接管既有 Apps Script", "## 分支二：接管既有基礎專案"),
-        (
-            "3. 遷移 Excel VBA／既有自動化",
-            "## 分支三：遷移 Excel VBA／既有自動化",
-        ),
-        ("4. 進入教學模式", "## 分支四：教學模式"),
+        ("3. 進入教學模式", "## 分支三：教學模式"),
     ]
     errors: list[str] = []
     menu_positions: list[int] = []
@@ -658,6 +651,36 @@ def validate_application_route_order() -> list[str]:
         branch_positions
     ):
         errors.append("免費基礎應用分流的後續分支順序不正確")
+
+    return errors
+
+
+def validate_removed_vba_migration_mode() -> list[str]:
+    """確認已移除的 VBA／既有自動化遷移模式沒有殘留在入口流程。"""
+    paths = [
+        REPOSITORY_ROOT / "README.md",
+        PROJECT_ROOT / "SKILL.md",
+        PROJECT_ROOT / "agents" / "openai.yaml",
+        PROJECT_ROOT / "references" / "basic-application-routing.md",
+        PROJECT_ROOT / "references" / "development-environment.md",
+        PROJECT_ROOT / "references" / "project-mode-workflows.md",
+        PROJECT_ROOT / "references" / "project-workflow.md",
+    ]
+    forbidden_fragments = [
+        "遷移 Excel VBA",
+        "VBA／既有自動化",
+        "遷移既有自動化",
+    ]
+    errors: list[str] = []
+
+    for path in paths:
+        content = path.read_text(encoding="utf-8")
+        for fragment in forbidden_fragments:
+            if fragment in content:
+                errors.append(
+                    f"已移除的遷移模式仍有殘留："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
 
     return errors
 
@@ -730,6 +753,7 @@ def main() -> int:
         *validate_teaching_course(),
         *validate_project_policy(),
         *validate_application_route_order(),
+        *validate_removed_vba_migration_mode(),
         *validate_debugging_policy(),
         *validate_local_markdown_links(),
     ]

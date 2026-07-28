@@ -163,4 +163,4 @@
 - Workspace 管理員與 Admin SDK。
 - Vertex AI、BigQuery、Cloud SQL 與其他 Cloud Billing 功能。
 - API executable、標準 Google Cloud 專案與自訂 OAuth Client。
-- VBA 遷移、大型既有專案與正式高流量後端。
+- 大型既有專案與正式高流量後端。

@@ -13,7 +13,7 @@
 
 ## 本機 Git 預設規則
 
-- 每份新建、接管、遷移或教學專案都先確認 Git 狀態。
+- 每份新建、接管或教學專案都先確認 Git 狀態。
 - 除非使用者明確說不用 Git，否則 Git 必須在第一次程式修改前可用。
 - 每個可獨立驗收的修改通過測試後，由 Agent 主動建立本機 commit。
 - 一次 commit 只包含本次 Agent 修改的檔案，不得混入使用者原有的 staged、unstaged 或 untracked 變更。
@@ -42,7 +42,7 @@
 
 ## Script Properties 與 Log
 
-- 所有建立、接管、遷移與後續修改都必須遵守 [專案品質標準](project-quality-standard.md)；以下是不可放寬的安全底線。
+- 所有建立、接管與後續修改都必須遵守 [專案品質標準](project-quality-standard.md)；以下是不可放寬的安全底線。
 - Spreadsheet ID、Form ID、文件範本 ID、Folder ID、API Key 與第三方 Token 不得硬寫進原始碼。
 - Agent 建立 Script Properties 的讀取、必要欄位檢查與中文錯誤訊息；實際敏感值由使用者直接在 Apps Script 專案設定輸入。
 - Agent 不得要求使用者把 API Key、Token、密碼或 OAuth 憑證貼進對話。
