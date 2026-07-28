@@ -65,11 +65,13 @@ project/
 ├── src/
 │   ├── appsscript.json
 │   ├── 00_Log.gs
-│   └── Main.gs
-└── tests/
+│   ├── 01_Config.gs
+│   ├── Main.gs
+│   └── Tests.gs
+└── docs/                 # 只有複雜專案才建立
 ```
 
-依功能拆分檔案，但不要為每個小函式建立新檔。若專案規模很小，可以省略不必要的測試工具，但仍需保留 README、資訊清單與安全忽略規則。
+依功能拆分檔案，但不要為每個小函式建立新檔。需要安裝型觸發器時才加入 `Triggers.gs`。若專案規模很小，不建立空白 `docs/` 或額外測試框架，但仍需保留 README、資訊清單、設定檢查、Apps Script 測試函式與安全忽略規則。
 
 ### TypeScript 例外
 

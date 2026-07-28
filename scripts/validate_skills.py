@@ -50,8 +50,15 @@ def validate_required_files() -> list[str]:
         PROJECT_ROOT / "references" / "project-quality-standard.md",
         PROJECT_ROOT / "references" / "ui-operation-policy.md",
         PROJECT_ROOT / "references" / "clasp-workflow.md",
+        PROJECT_ROOT / "references" / "deployment-workflow.md",
         PROJECT_ROOT / "references" / "security-and-github.md",
-        PROJECT_ROOT / "examples" / "basic-project" / "src" / "Code.gs",
+        PROJECT_ROOT / "examples" / "basic-project" / "README.md",
+        PROJECT_ROOT / "examples" / "basic-project" / ".claspignore",
+        PROJECT_ROOT / "examples" / "basic-project" / ".gitignore",
+        PROJECT_ROOT / "examples" / "basic-project" / "src" / "00_Log.gs",
+        PROJECT_ROOT / "examples" / "basic-project" / "src" / "01_Config.gs",
+        PROJECT_ROOT / "examples" / "basic-project" / "src" / "Main.gs",
+        PROJECT_ROOT / "examples" / "basic-project" / "src" / "Tests.gs",
         PROJECT_ROOT
         / "examples"
         / "basic-project"
@@ -122,6 +129,7 @@ def validate_skill_boundaries() -> list[str]:
             "教學技能的 Script Properties",
             "可驗證的繁體中文 Log",
             "觸發器",
+            "部署、版本與回復流程",
             "google-apps-script-teaching",
             "google-apps-script-debugging",
             "遠端確認",
@@ -247,6 +255,70 @@ def validate_first_lesson() -> list[str]:
         for fragment in required_fragments
         if fragment not in content
     ]
+
+
+def validate_basic_project_template() -> list[str]:
+    """確認最小專案範本符合設定、中文 Log 與強制測試標準。"""
+    template_root = PROJECT_ROOT / "examples" / "basic-project"
+    checks = {
+        template_root / "README.md": [
+            "Script Properties",
+            "runProjectTests",
+            "正常、錯誤與重複執行測試",
+            "Triggers.gs",
+            "執行記錄",
+        ],
+        template_root / ".claspignore": [
+            "!src/appsscript.json",
+            "!src/**/*.gs",
+            "!src/**/*.html",
+        ],
+        template_root / "src" / "00_Log.gs": [
+            "function writeProjectLog_",
+            "console.error",
+            "console.warn",
+            "console.info",
+            "/**",
+        ],
+        template_root / "src" / "01_Config.gs": [
+            "PROJECT_PROPERTY_SPECS",
+            "function checkProjectSettings()",
+            "function validateProjectSettings_",
+            "PropertiesService.getScriptProperties()",
+            "'設定'",
+            "/**",
+        ],
+        template_root / "src" / "Main.gs": [
+            "function healthCheck()",
+            "checkProjectSettings()",
+            "writeProjectLog_('開始'",
+            "writeProjectLog_('成功'",
+            "//",
+        ],
+        template_root / "src" / "Tests.gs": [
+            "function runProjectTests()",
+            "function testProjectNormal()",
+            "function testProjectError()",
+            "function testProjectRepeat()",
+            "throw error",
+            "/**",
+        ],
+    }
+    errors: list[str] = []
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"基本專案範本缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    old_code = template_root / "src" / "Code.gs"
+    if old_code.exists():
+        errors.append("基本專案範本仍保留舊的 Code.gs")
+
+    return errors
 
 
 def validate_development_environment() -> list[str]:
@@ -482,6 +554,12 @@ def validate_project_policy() -> list[str]:
             "避免重複建立",
             "觸發條件",
             "執行項目",
+            "預設測試形式",
+            "runProjectTests()",
+            "Vitest",
+            "專案文件位置",
+            "docs/project-spec.md",
+            "docs/test-report.md",
         ],
         PROJECT_ROOT / "references" / "ui-operation-policy.md": [
             "Agent 預設不操作使用者的電腦或瀏覽器 UI",
@@ -499,6 +577,17 @@ def validate_project_policy() -> list[str]:
             "專案品質標準",
             "建立本機 Git commit",
             "取得使用者確認後執行 `clasp push`",
+            "綁定 Sheets、Docs、Forms 或 Slides",
+            "部署、版本與回復流程",
+        ],
+        PROJECT_ROOT / "references" / "deployment-workflow.md": [
+            "新增部署作業",
+            "管理部署作業",
+            "建立新版本",
+            "上一個穩定版本",
+            "回復 deployment 不會自動還原",
+            "封存部署作業",
+            "使用者確認後",
         ],
         PROJECT_ROOT / "references" / "security-and-github.md": [
             "本機 Git 預設規則",
@@ -579,6 +668,7 @@ def main() -> int:
         *validate_manifest(),
         *validate_sensitive_files(),
         *validate_first_lesson(),
+        *validate_basic_project_template(),
         *validate_development_environment(),
         *validate_teaching_course(),
         *validate_project_policy(),

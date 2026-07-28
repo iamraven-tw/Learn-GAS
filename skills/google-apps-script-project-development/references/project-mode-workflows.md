@@ -26,6 +26,13 @@
 4. 使用新建測試資源，不直接用正式資料開始開發。
 5. 建立專案目錄、Git、忽略規則、專案內固定版本的 `clasp` 與安全的 Apps Script 結構。
 
+### 遠端建立分工
+
+- 獨立式 Apps Script 專案：預設由 Agent 準備 `clasp` 建立命令，顯示專案名稱、類型、父層資料夾與影響；取得使用者確認後才建立。
+- 綁定 Google Sheets、Docs、Forms 或 Slides 的專案：預設由使用者親自建立目標 Google 檔案，再依 Agent 的繁體中文指引開啟其 Apps Script 專案。使用者提供私人對話所需的 URL 或 Script ID 後，Agent 只在本機使用，不在回覆、Log 或 Git 重複顯示。
+- 使用者明確要求 Agent 以命令建立綁定型檔案時，仍須先說明會建立的 Google 檔案與 Apps Script 專案，取得當次確認後才能執行。
+- 遠端專案建立完成後，必須重新核對 `.clasp.json`、`rootDir`、專案名稱與綁定目標；命令沒有報錯不等於目標正確。
+
 ### 實作
 
 1. 先完成最小可見成果，再逐項加入功能。

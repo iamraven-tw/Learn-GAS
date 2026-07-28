@@ -18,8 +18,9 @@ description: 建立、接管、遷移、同步與準備部署 Google Apps Script
 5. 寫程式前完整讀取 [專案品質標準](references/project-quality-standard.md)，套用 Script Properties、測試、繁體中文 Log 與觸發器設定函式規則。
 6. 需要引導使用者操作 Google 介面時，讀取 [UI 操作原則](references/ui-operation-policy.md)；預設只提供已核對的繁體中文操作指引。
 7. 需要操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
-8. 只要涉及 Git、GitHub、帳號、OAuth、私人 ID、觸發器或部署，就讀取 [安全與 GitHub](references/security-and-github.md)。
-9. 遇到任何錯誤或異常結果，使用 `google-apps-script-debugging`；不得用強制推送、過寬權限或公開部署掩蓋問題。
+8. 需要建立、更新、回復或封存 deployment 時，讀取 [部署、版本與回復流程](references/deployment-workflow.md)。
+9. 只要涉及 Git、GitHub、帳號、OAuth、私人 ID、觸發器或部署，就讀取 [安全與 GitHub](references/security-and-github.md)。
+10. 遇到任何錯誤或異常結果，使用 `google-apps-script-debugging`；不得用強制推送、過寬權限或公開部署掩蓋問題。
 
 ## 開發原則
 

@@ -23,7 +23,9 @@ npm exec -- clasp --help
 - `.clasp.json` 指向新建立的正確專案。
 - `rootDir` 與來源目錄一致。
 - `src/appsscript.json` 存在且 JSON 格式正確。
-- `.claspignore` 排除 README、測試、套件與建置設定。
+- `.claspignore` 排除 README、Node／Vitest 等本機測試、套件與建置設定，但保留需要推送到 Apps Script、讓使用者從函式選單執行的 `src/Tests.gs`。
+
+獨立式專案預設由 Agent 顯示摘要並取得確認後使用 `clasp` 建立。綁定 Sheets、Docs、Forms 或 Slides 的專案，預設由使用者先親自建立 Google 檔案與 Apps Script 專案，再由 Agent 接管本機程式；不得為了省一步而在未確認時建立遠端檔案。
 
 ## 既有專案
 
@@ -77,8 +79,7 @@ npm exec -- clasp --help
 ## 拉取與部署
 
 - `pull` 可能覆寫本機內容，執行前先保存或提交使用者變更。
-- 部署前先建立可辨識的版本與說明。
-- 部署完成後查驗 deployment 列表及實際入口。
+- 建立、更新、回復或封存 deployment 時，完整使用 [部署、版本與回復流程](deployment-workflow.md)。
 - 需要使用者在瀏覽器完成 OAuth 授權時，明確交還操作並等待確認。
 
 ## 官方資料
