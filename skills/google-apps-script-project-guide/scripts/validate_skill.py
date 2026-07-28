@@ -20,6 +20,7 @@ def validate_required_files() -> list[str]:
         SKILL_ROOT / "agents" / "openai.yaml",
         SKILL_ROOT / "references" / "project-workflow.md",
         SKILL_ROOT / "references" / "teaching-workflow.md",
+        SKILL_ROOT / "references" / "debugging-workflow.md",
         SKILL_ROOT / "references" / "development-environment.md",
         SKILL_ROOT / "references" / "basic-application-routing.md",
         SKILL_ROOT / "references" / "teaching-examples.md",
@@ -169,6 +170,7 @@ def validate_agent_first_prompt() -> list[str]:
         "Script Properties",
         "繁體中文 Log",
         "每個可驗收修改通過測試後",
+        "全域除錯流程",
     ]
     return [
         f"預設提示缺少 Agent-first 內容：{fragment}"
@@ -287,6 +289,34 @@ def validate_git_policy() -> list[str]:
     return errors
 
 
+def validate_debugging_policy() -> list[str]:
+    """確認除錯流程套用所有 Apps Script 專案並保留完整證據鏈。"""
+    path = SKILL_ROOT / "references" / "debugging-workflow.md"
+    content = path.read_text(encoding="utf-8")
+    required_fragments = [
+        "適用於使用此技能建立、接管、遷移、教學或維護",
+        "先重現，再修正",
+        "一次驗證一個假設",
+        "Apps Script 編輯器下方的「執行記錄」",
+        "觸發器、Web App 與 Webhook",
+        "錯誤分類",
+        "Script Properties",
+        "建立可重現測試",
+        "最小修正",
+        "git diff --cached --check",
+        "取得使用者確認後才執行 `clasp push`",
+        "遠端驗證",
+        "完成標準",
+        "全域客製規則",
+        "預設更新為此技能的全域規則",
+    ]
+    return [
+        f"全域除錯流程缺少必要內容：{fragment}"
+        for fragment in required_fragments
+        if fragment not in content
+    ]
+
+
 def main() -> int:
     """執行全部驗證並回傳適合 CI 使用的結束碼。"""
     errors = [
@@ -301,6 +331,7 @@ def main() -> int:
         *validate_learning_path(),
         *validate_teaching_examples(),
         *validate_git_policy(),
+        *validate_debugging_policy(),
     ]
 
     if errors:

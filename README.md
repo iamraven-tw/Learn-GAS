@@ -14,6 +14,7 @@
 - 教學以同一個活動報名與通知系統逐步操作 Forms、Sheets、Docs、Drive、Gmail、觸發器、Web App 與 Webhook。
 - 每課都由 Agent 管理程式與 `clasp`，並包含 Script Properties、測試、防止重複執行及繁體中文 Log。
 - Git 預設列入開發環境；除非使用者明確停用，Agent 會在每個可驗收修改通過測試後主動建立本機 commit。
+- 所有教學與實際專案共用全域除錯流程：重現、蒐集 Log、分類、最小修正、回歸測試、Git 上版及遠端驗證。
 - 協助建立全新專案，或安全接管既有專案。
 - 使用 `clasp` 管理本機與 Apps Script 遠端專案。
 - 預設採最小 OAuth 權限，避免憑證與專案識別資訊進入版本控制。
@@ -38,6 +39,7 @@
         │   ├── basic-application-routing.md
         │   ├── clasp-workflow.md
         │   ├── development-environment.md
+        │   ├── debugging-workflow.md
         │   ├── learning-path.md
         │   ├── project-workflow.md
         │   ├── teaching-examples.md

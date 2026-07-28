@@ -16,9 +16,10 @@ description: 教導使用者學習 Google Apps Script，並引導規劃、建立
 3. 如果使用者要學習、練習或理解 Apps Script，讀取 [教學工作流程](references/teaching-workflow.md)、[教學案例與共同規格](references/teaching-examples.md)、[開發環境](references/development-environment.md) 與 [學習路徑](references/learning-path.md)。
 4. 需要安裝、登入或操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
 5. 只要涉及 Git、GitHub、帳號、Script ID、OAuth 或部署，就必須讀取 [安全與 GitHub](references/security-and-github.md)。
-6. 進入任何專案後先確認 Git 狀態；除非使用者明確指示不用 Git，否則在修改前建立安全基線，並在每個可驗收修改通過驗證後主動建立本機 commit。
-7. 建立或修改檔案後，執行適合該專案的驗證。
-8. 清楚列出已完成項目、Git commit、未驗證項目，以及需要使用者親自完成的 Google 授權或發布動作。
+6. 只要遇到錯誤、異常結果、觸發器失敗、部署問題或使用者要求除錯，就必須讀取並完整遵循 [全域除錯工作流程](references/debugging-workflow.md)。
+7. 進入任何專案後先確認 Git 狀態；除非使用者明確指示不用 Git，否則在修改前建立安全基線，並在每個可驗收修改通過驗證後主動建立本機 commit。
+8. 建立或修改檔案後，執行適合該專案的驗證。
+9. 清楚列出已完成項目、Git commit、未驗證項目，以及需要使用者親自完成的 Google 授權或發布動作。
 
 ## 第一版範圍
 
@@ -73,6 +74,8 @@ description: 教導使用者學習 Google Apps Script，並引導規劃、建立
 
 ## 實作原則
 
+- 所有專案共用同一套除錯流程；教學案例、實際專案與既有專案不得各自省略證據、回歸測試或遠端驗證。
+- 使用者新增除錯、Log、測試、安全或上版規則時，若未限定專案，預設將規則更新為所有 Apps Script 專案共用。
 - 新程式優先使用 TypeScript；輕量或既有 `.gs`／`.js` 專案則遵循現有慣例。
 - 所有新程式碼加入必要的繁體中文註解。
 - 將原始碼、設定、測試與文件分開，避免把整個儲存庫直接推送到 Apps Script。
