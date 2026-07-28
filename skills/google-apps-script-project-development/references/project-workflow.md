@@ -54,7 +54,7 @@ Google Workspace Add-on、Google Chat App、API executable、進階 Google 服�
 
 ## 4. 建立本機結構
 
-建議結構：
+一般 Apps Script 專案預設使用分檔 `.gs`：
 
 ```text
 project/
@@ -62,20 +62,44 @@ project/
 ├── .gitignore
 ├── .claspignore
 ├── package.json
-├── tsconfig.json
 ├── src/
 │   ├── appsscript.json
-│   └── Code.ts
+│   ├── 00_Log.gs
+│   └── Main.gs
 └── tests/
 ```
 
-若專案規模很小，可以省略不必要的建置與測試工具，但仍需保留 README、資訊清單與安全忽略規則。
+依功能拆分檔案，但不要為每個小函式建立新檔。若專案規模很小，可以省略不必要的測試工具，但仍需保留 README、資訊清單與安全忽略規則。
+
+### TypeScript 例外
+
+`clasp` 3.x 不再負責轉譯 TypeScript。只有專案複雜度確實需要型別檢查、npm 套件或模組化建置時，才採用 TypeScript，並建立以下完整流程：
+
+```text
+src/*.ts
+   ↓ TypeScript + bundler
+build/*.js
+   ↓ clasp push
+Apps Script
+```
+
+TypeScript 專案必須：
+
+- 使用 Rollup 或經驗證的同類 bundler，把模組轉成 Apps Script V8 可執行的 JavaScript。
+- 保留 Sheets 按鈕、選單、觸發器、`doGet`、`doPost` 等入口函式於 Apps Script 全域範圍。
+- 將 `appsscript.json` 複製到建置輸出目錄。
+- 讓 `.clasp.json` 的 `rootDir` 指向 `build` 或 `dist`，並用 `.claspignore` 排除原始 `.ts`、測試與套件。
+- 在每次推送前依序完成建置、型別檢查、測試與輸出檔案檢查。
+- 不假設單獨執行 `tsc` 就能處理 `import`、`export` 或 npm 套件。
+
+未建立並驗證以上流程時，改用 `.gs`，不得直接把原始 `.ts` 交給 `clasp push`。
 
 ## 5. 實作與驗證
 
 - 發生錯誤或驗證失敗時，完整使用 `google-apps-script-debugging`，不得只在教學模式使用除錯規則。
 - 將業務邏輯拆成可測試函式。
 - 將 Apps Script 全域服務呼叫集中在邊界層。
+- `.gs` 專案直接檢查待推送來源；TypeScript 專案先建置，再檢查建置輸出與全域入口函式。
 - 對空資料、重複執行、時區、配額與部分失敗建立明確處理。
 - 觸發器函式保持簡短，並記錄可追蹤的錯誤資訊。
 - 所有日期與排程都明確指定時區。

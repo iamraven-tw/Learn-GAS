@@ -48,7 +48,7 @@ def validate_required_files() -> list[str]:
         PROJECT_ROOT / "references" / "basic-application-routing.md",
         PROJECT_ROOT / "references" / "clasp-workflow.md",
         PROJECT_ROOT / "references" / "security-and-github.md",
-        PROJECT_ROOT / "examples" / "basic-project" / "src" / "Code.ts",
+        PROJECT_ROOT / "examples" / "basic-project" / "src" / "Code.gs",
         PROJECT_ROOT
         / "examples"
         / "basic-project"
@@ -114,6 +114,7 @@ def validate_skill_boundaries() -> list[str]:
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
             "共用首次使用環境關卡",
+            "預設使用依功能分檔的 `.gs`",
             "google-apps-script-teaching",
             "google-apps-script-debugging",
             "遠端確認",
@@ -438,11 +439,15 @@ def validate_project_policy() -> list[str]:
     checks = {
         PROJECT_ROOT / "references" / "project-workflow.md": [
             "建立 Git 安全基線",
+            "TypeScript 例外",
+            "不得直接把原始 `.ts`",
             "只 stage 本次由 Agent 修改的檔案",
             "GitHub repository、remote 與 `git push`",
             "google-apps-script-debugging",
         ],
         PROJECT_ROOT / "references" / "clasp-workflow.md": [
+            "`clasp` 3.x 不再轉譯 TypeScript",
+            "`rootDir` 指向編譯輸出",
             "建立本機 Git commit",
             "取得使用者確認後執行 `clasp push`",
         ],

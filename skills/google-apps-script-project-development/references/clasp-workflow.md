@@ -45,6 +45,22 @@ npm exec -- clasp --help
 
 取得使用者確認後才執行 `clasp push`。若工具回報跳過、衝突或權限不足，不要改用強制推送掩蓋原因；先查明本機與遠端差異。
 
+## `.gs` 與 TypeScript
+
+一般專案預設直接維護依功能拆分的 `.gs` 檔案。`clasp` 3.x 不再轉譯 TypeScript，因此不得把原始 `.ts` 當成可直接執行的 Apps Script 推送。
+
+只有已建立 TypeScript 與 bundler 流程的專案才可使用 `.ts`。此時必須：
+
+1. 執行專案定義的建置命令，將 `src/*.ts` 轉成 `build` 或 `dist` 中的 JavaScript。
+2. 執行型別檢查、測試及建置輸出檢查。
+3. 確認 Apps Script 需要的全域入口函式仍存在。
+4. 確認 `appsscript.json` 位於編譯輸出中。
+5. 確認 `.clasp.json` 的 `rootDir` 指向編譯輸出，而不是 TypeScript 原始碼。
+6. 使用狀態命令確認待推送清單只有執行檔、資訊清單與必要 HTML。
+7. 建立本機 Git commit，取得使用者確認後才執行 `clasp push`。
+
+沒有 bundler、建置命令或輸出驗證時，停止推送並改用 `.gs`，不得臨時把副檔名從 `.ts` 改成 `.gs` 假裝完成轉譯。
+
 ## Agent-first 教學循環
 
 教學時不要求使用者複製貼上或修改 Apps Script 程式。每次修改固定由 Agent：
@@ -69,5 +85,6 @@ Script Properties 的實際值不由 `clasp` 專案檔管理。Agent 只建立�
 
 - [Use the command-line interface with clasp](https://developers.google.com/apps-script/guides/clasp)
 - [google/clasp](https://github.com/google/clasp)
+- [clasp 3.x：移除 TypeScript 轉譯](https://github.com/google/clasp#migrating-from-2x-to-3x)
 
 命令與旗標可能隨版本調整；以目前安裝版本的 `--help` 與 Google 官方文件為準。

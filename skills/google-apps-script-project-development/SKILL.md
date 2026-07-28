@@ -26,7 +26,8 @@ description: 建立、接管、遷移、同步與準備部署 Google Apps Script
 - 使用者未指定位置時，查詢作業系統真正的「文件」資料夾，使用其中的 `GoogleAppsScript/<專案名稱>`。
 - `clasp` 預設安裝於專案內並固定版本，不以全域安裝為預設。
 - OAuth 與 Apps Script API 已由唯讀命令驗證時直接沿用，不重複詢問 Google 帳號。
-- 新程式優先使用 TypeScript；輕量 `.gs` 專案依現有慣例。
+- 新專案預設使用依功能分檔的 `.gs`，避免為一般 Apps Script 增加不必要的編譯流程。
+- 只有專案複雜度確實需要型別檢查、npm 套件或模組化建置時，才使用 TypeScript；此時必須同時建立 bundler、建置輸出檢查與專用推送目錄，絕不直接推送原始 `.ts`。
 - 所有新程式碼加入必要的繁體中文註解與可診斷的繁體中文 Log。
 - `appsscript.json` 只使用完成需求所需的最小 OAuth scopes。
 - `.clasprc.json`、`.clasp.json`、OAuth 憑證、API Key、Token、私人 ID 與測試個資不得進入 Git 或回覆。
