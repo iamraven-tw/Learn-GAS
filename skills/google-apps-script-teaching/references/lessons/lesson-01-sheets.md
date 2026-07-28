@@ -23,6 +23,13 @@
 
 本課不介紹專案總覽、檔案管理、執行項目、觸發條件或部署介面。這些介面只有在後續課程實際需要時才教。
 
+## 本課檔案
+
+- `00_Log.gs`：放共用的繁體中文 Log 功能。
+- `01_Sheets.gs`：放 Sheets 功能及第一課測試。
+
+第一課只使用這兩個程式檔，不把所有內容放進單一 `Code.gs`，也不為每個測試建立新檔案。使用者執行測試前先點開 `01_Sheets.gs`；函式選單仍屬於整個專案。
+
 ## 給使用者的第一段說明
 
 Agent 在第一次請使用者執行測試前，只說：
@@ -31,22 +38,22 @@ Agent 在第一次請使用者執行測試前，只說：
 
 接著直接指出上方函式選單與「執行」按鈕，不展開說明程式語法。
 
-本課四個函式只用一句話介紹：
+本課四個函式只用一句話介紹。Agent 每次都先說明檔案、函式、用途與預期結果：
 
-| 函式 | 給使用者的說明 |
-|---|---|
-| `checkLesson01Settings` | 檢查本課需要的設定。 |
-| `testLesson01Normal` | 測試正常情況，建立兩筆練習資料。 |
-| `testLesson01Error` | 測試錯誤情況，確認程式會安全停止。 |
-| `testLesson01Repeat` | 測試重複執行，確認不會新增重複資料。 |
+| 檔案 | 函式 | 用途 | 預期結果 |
+|---|---|---|---|
+| `01_Sheets.gs` | `checkLesson01Settings` | 檢查本課需要的設定。 | Log 顯示本課不需要 Script Properties。 |
+| `01_Sheets.gs` | `testLesson01Normal` | 測試正常情況。 | 工作表出現兩筆練習資料。 |
+| `01_Sheets.gs` | `testLesson01Error` | 測試錯誤情況。 | Log 顯示安全停止，資料沒有改變。 |
+| `01_Sheets.gs` | `testLesson01Repeat` | 測試重複執行。 | 工作表仍只有兩筆練習資料。 |
 
 ## Agent 實作
 
 - 建立最小 `src/appsscript.json`，使用 V8 runtime 與使用者時區。
-- 建立共用中文 Log 輔助函式。
-- 建立 `setupLessonSheet()`，安全建立或沿用「活動報名資料」。
+- 在 `00_Log.gs` 建立共用中文 Log 輔助函式。
+- 在 `01_Sheets.gs` 建立 `setupLessonSheet()`，安全建立或沿用「活動報名資料」。
 - 只更新本課需要的標題與兩筆 `example.com` 假資料。
-- 建立以下測試入口：
+- 在 `01_Sheets.gs` 建立以下測試入口：
   - `testLesson01Normal()`
   - `testLesson01Error()`
   - `testLesson01Repeat()`
@@ -81,15 +88,16 @@ Agent 在第一次請使用者執行測試前，只說：
 
 ## 遠端測試順序
 
-以下步驟由使用者本人操作，Agent 逐步說明但不代替驗證：
+以下步驟由使用者本人操作。Agent 預設只用文字說明，不操作 UI；只有使用者明確指定時才協助：
 
 1. 從 Google Sheets 開啟綁定的 Apps Script 專案。
 2. Agent 用一句話說明什麼是函式，並指出畫面上方的函式選單與「執行」按鈕。
-3. 在函式選單選擇 `checkLesson01Settings`，按下「執行」並查看編輯器下方的執行記錄。
-4. 選擇 `testLesson01Normal`，按下「執行」；第一次需要時閱讀並完成 OAuth 授權。
-5. 回到試算表查看「活動報名資料」與兩筆假資料。
-6. 選擇 `testLesson01Error` 並執行，確認 Log 顯示失敗且試算表沒有新增資料。
-7. 選擇 `testLesson01Repeat` 並執行，確認 Log 顯示略過且結果仍只有兩筆。
+3. 點開 `01_Sheets.gs`，確認本課測試函式放在這個檔案。
+4. Agent 說明 `checkLesson01Settings` 的用途與預期結果；使用者從函式選單選擇它，按下「執行」並查看執行記錄。
+5. Agent 說明 `testLesson01Normal` 的用途與預期結果；使用者選擇並執行，第一次需要時閱讀並完成 OAuth 授權。
+6. 回到試算表查看「活動報名資料」與兩筆假資料。
+7. Agent 說明 `testLesson01Error` 的用途與預期結果；使用者執行後確認 Log 顯示失敗且試算表沒有新增資料。
+8. Agent 說明 `testLesson01Repeat` 的用途與預期結果；使用者執行後確認 Log 顯示略過且結果仍只有兩筆。
 
 ## 預期 Log
 
@@ -106,7 +114,7 @@ Log 不輸出試算表 ID 或使用者帳號。
 ## 驗收
 
 - 概念：使用者能用自己的話說明函式是什麼。
-- UI：使用者能從 Sheets 開啟 Apps Script，親自在上方函式選單選擇函式、按下「執行」，並找到編輯器下方的執行記錄。
+- UI：使用者能從 Sheets 開啟 Apps Script，點開 `01_Sheets.gs`，親自在上方函式選單選擇函式、按下「執行」，並找到編輯器下方的執行記錄。
 - 正常：工作表顯示兩筆預期假資料。
 - 錯誤：空白名稱被拒絕，原資料不變。
 - 重複：連續執行兩次仍只有兩筆假資料。

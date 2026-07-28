@@ -308,7 +308,12 @@ def validate_teaching_course() -> list[str]:
             errors.append(f"教學案例缺少必要內容：{fragment}")
 
     lesson_specs = {
-        "lesson-01-sheets.md": ["testLesson01Normal", "testLesson01Repeat"],
+        "lesson-01-sheets.md": [
+            "00_Log.gs",
+            "01_Sheets.gs",
+            "testLesson01Normal",
+            "testLesson01Repeat",
+        ],
         "lesson-02-properties.md": ["SPREADSHEET_ID", "MissingSetting"],
         "lesson-03-forms.md": ["FORM_ID", "InvalidEmail"],
         "lesson-04-batch.md": [
