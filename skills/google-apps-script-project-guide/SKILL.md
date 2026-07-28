@@ -33,6 +33,7 @@ description: 教導使用者學習 Google Apps Script，並引導規劃、建立
 
 - 這是 Agent-first 技能：程式、終端機命令與專案檔案預設由 AI Agent 處理，不要求初學者親自手寫。
 - 初學者先完成第 0 課開發環境健檢；環境完整就跳過安裝，缺少時才由 Agent 補齊。
+- `clasp` OAuth 與 Apps Script API 已由唯讀命令驗證成功時，直接沿用，不再詢問使用者要用哪個 Google 帳號；只有授權失效、帳號有歧義或結果不一致時才詢問。
 - Git 是 Agent 的預設安全與復原工具；使用者不需要學習 Git 指令。只有使用者明確指示不用 Git 時才能跳過。
 - 使用者未指定本機位置時，由 Agent 查詢作業系統真正的「文件」資料夾，並使用其中的 `GoogleAppsScript/<專案名稱>`；活動報名教學預設專案名稱為 `activity-registration`。不得建立在本技能或 Learn-GAS 儲存庫內。
 - `clasp` 預設安裝在專案內並固定版本，由 Agent 透過專案內工具執行；不以全域安裝作為預設。

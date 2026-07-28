@@ -7,7 +7,7 @@
 使用者只在以下情況親自操作：
 
 - 核准作業系統的管理員權限或軟體安裝提示。
-- 確認要使用的 Google 帳號。
+- 既有 OAuth 無法驗證、帳號有歧義或即將進行遠端寫入時，確認要使用的 Google 帳號。
 - 在瀏覽器完成 Google 登入與 OAuth 授權。
 - 處理 CAPTCHA、兩步驟驗證或組織管理員政策。
 - 決定可能影響既有專案或帳號的操作。
@@ -24,7 +24,7 @@
 - 安裝在專案內、版本已固定的 `@google/clasp`。
 - 已安裝並驗證的 Git；除非使用者明確停用，專案已有安全基線 commit。
 - 已啟用的 Apps Script API。
-- 已由使用者確認正確帳號的 `clasp` OAuth 登入。
+- 已用唯讀命令驗證有效的 `clasp` OAuth；只有帳號有歧義時才要求使用者選擇。
 - 保護 `.clasprc.json`、`.clasp.json`、`node_modules` 與秘密資料的忽略規則。
 
 本課不建立或接管遠端 Apps Script 專案，也不執行 `clasp pull`、`clasp push`、部署或觸發器操作。
@@ -53,7 +53,7 @@
 | Git | 命令可用、路徑可確認、repository 狀態已盤點，而且預設上版規則可執行；不重裝既有 Git |
 | 忽略規則 | 必要項目已存在；只補缺少規則，不覆寫使用者原有內容 |
 | Apps Script API | 目前帳號的開啟狀態已實際確認，或已由成功的唯讀 API 呼叫證明 |
-| clasp OAuth | 預期帳號的既有授權仍有效，且唯讀驗證命令成功 |
+| clasp OAuth | 既有授權仍有效，而且 `show-authorized-user` 與 `list` 等唯讀驗證命令成功；帳號沒有歧義 |
 
 因此，已完整設定過的使用者可能在唯讀健檢後直接進入第一個 Sheets 專案，不需要再次安裝 Node.js、`clasp` 或重新執行 OAuth。
 
@@ -121,12 +121,14 @@ Agent 解析出完整路徑後：
 
 不得把使用者的新專案建立在本技能的來源目錄、`skills/google-apps-script-project-guide` 目錄或 Learn-GAS 儲存庫內。技能目錄只保存教材、範例與驗證工具，不作為使用者專案的工作位置。
 
-## 開始前只確認兩件事
+## 開始前不要重複詢問可驗證項目
 
-Agent 能自行偵測的資訊不要反問使用者。開始前只確認：
+Agent 能自行偵測的資訊不要反問使用者：
 
-1. 顯示 Agent 解析出的預設專案目錄；使用者沒有提出其他位置時就採用，不要求使用者自己尋找或輸入路徑。
-2. 預計使用哪一個 Google 帳號，以及該帳號是否受公司或學校管理。
+1. 顯示 Agent 解析出的預設專案目錄；使用者沒有提出其他位置時就採用，不要求回覆確認。
+2. 先用 `show-authorized-user` 與 `list` 等唯讀命令驗證既有 OAuth。驗證成功且沒有帳號歧義時，直接沿用並進入下一步，不再詢問「要使用哪個 Google 帳號」。
+3. 只有未登入、授權失效、存在多組 named credentials、組織政策限制、偵測結果與使用者指定帳號不一致，或使用者主動要求換帳號時，才詢問帳號。
+4. 即將建立遠端專案、執行 `clasp push` 或部署時，把實際帳號列在該次遠端操作摘要中一起確認，不另外插入一個沒有必要的帳號問題。
 
 不要要求使用者提供密碼、OAuth 權杖、完整 `.clasprc.json` 或私人 Script ID。
 
@@ -370,7 +372,9 @@ npm.cmd exec -- clasp --help
 
 ### 1. 啟用 Apps Script API
 
-開啟 [Apps Script 使用者設定](https://script.google.com/home/usersettings)，由使用者確認目前瀏覽器登入的是預期帳號，再啟用 Apps Script API。
+先執行 `list` 等唯讀命令。若成功列出可存取專案，代表現有 OAuth 與 Apps Script API 足以使用，本步直接通過，不另外要求開啟設定頁或確認帳號。
+
+只有唯讀驗證顯示 Apps Script API 未啟用時，才開啟 [Apps Script 使用者設定](https://script.google.com/home/usersettings)，由使用者確認目前瀏覽器登入帳號，再啟用 Apps Script API。
 
 這是 Google 帳號設定變更。Agent 可以協助開啟正確頁面與辨識狀態，但不能只因設定頁已開啟就宣稱 API 已啟用；必須看見實際開啟狀態或取得使用者明確確認。
 
@@ -391,12 +395,13 @@ Agent 在執行前先提醒：
 
 Windows 若遇到 PowerShell shim 問題，使用 `npm.cmd exec -- clasp login`。
 
-若既有授權已由唯讀命令證明仍有效，而且使用者確認是預期帳號，跳過 `clasp login`，不要要求使用者重複 OAuth。
+若既有授權已由唯讀命令證明仍有效，而且沒有帳號歧義，跳過 `clasp login` 並直接繼續，不要求使用者重複確認帳號或 OAuth。
 
 ### 3. 驗證登入
 
 - 確認 OAuth 流程明確完成，不能只以瀏覽器已開啟判斷。
-- 使用目前版本 `--help` 中支援的唯讀命令驗證授權，例如列出可存取專案。
+- 使用目前版本 `--help` 中支援的 `show-authorized-user` 與 `list` 等唯讀命令驗證授權。
+- 唯讀驗證成功時直接記錄「沿用有效授權」，不要再把帳號確認變成教學模式的阻塞問題。
 - 驗證輸出若含專案名稱、Script ID 或帳號資料，只在本機判斷，不在回覆中逐字轉貼。
 - 組織帳號若封鎖第三方 OAuth，停止並說明需要管理員允許 `clasp`，不要改用私人 OAuth 憑證繞過政策。
 
@@ -470,7 +475,7 @@ Agent 必須用簡短表格回報：
 | clasp | 專案內固定版本與實際驗證結果 |
 | Git | 版本、repository、分支、基線 commit；或使用者明確停用 Git |
 | Apps Script API | 已實際確認開啟，或尚未完成 |
-| Google OAuth | 預期帳號已由使用者確認並完成，或尚未完成 |
+| Google OAuth | 唯讀驗證成功並沿用有效授權；帳號有歧義時才標記待使用者選擇 |
 | 遠端操作 | 明確寫「未執行 pull、push 或部署」 |
 
 只有所有必要項目符合本課成果，才能宣布第 0 課完成並進入第一個 Sheets 專案。若原有環境已全部通過，完成報告必須明確寫「沿用既有環境，未重新安裝」。

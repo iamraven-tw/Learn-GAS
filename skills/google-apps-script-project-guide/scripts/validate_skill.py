@@ -149,6 +149,9 @@ def validate_development_environment() -> list[str]:
         "npm.cmd exec -- clasp --version",
         "Apps Script API",
         "OAuth",
+        "直接沿用並進入下一步",
+        "不再詢問「要使用哪個 Google 帳號」",
+        "沿用有效授權",
         "未執行 pull、push 或部署",
     ]
     for fragment in required_fragments:
