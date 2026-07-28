@@ -107,11 +107,13 @@ def validate_skill_boundaries() -> list[str]:
             "本技能只負責教學內容",
             "google-apps-script-project-development",
             "google-apps-script-debugging",
+            "共用的首次使用環境關卡",
             "一次載入或展示八課內容",
             "正常測試、錯誤測試、重複執行測試",
         ],
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
+            "共用首次使用環境關卡",
             "google-apps-script-teaching",
             "google-apps-script-debugging",
             "遠端確認",
@@ -119,6 +121,7 @@ def validate_skill_boundaries() -> list[str]:
         ],
         DEBUGGING_ROOT / "SKILL.md": [
             "本技能負責所有 Apps Script",
+            "首次使用環境關卡",
             "一次驗證一個假設",
             "google-apps-script-project-development",
             "回歸測試",
@@ -241,6 +244,8 @@ def validate_development_environment() -> list[str]:
     content = path.read_text(encoding="utf-8")
     required_fragments = [
         "Agent-first",
+        "共用首次使用關卡",
+        "兩層環境關卡",
         "核心原則：先檢查，再決定是否安裝",
         "GoogleAppsScript/<專案名稱>",
         "osascript -e 'POSIX path of (path to documents folder)'",
@@ -248,7 +253,7 @@ def validate_development_environment() -> list[str]:
         "activity-registration",
         "skills/google-apps-script-*",
         "WSL 解析方式",
-        "第三階段：安裝 Git 並建立安全基線",
+        "環境步驟三：安裝 Git 並建立安全基線",
         "git diff --cached --check",
         "本機 commit 是版本紀錄，不是異機備份",
         "npm exec -- clasp --version",
@@ -284,7 +289,10 @@ def validate_teaching_course() -> list[str]:
 
     for fragment in [
         "第一版教學分成兩層",
+        "全技能共用入口：開發環境關卡",
         "生活應用入門課程",
+        "指定資料夾檔案上傳紀錄器",
+        "個人化批次郵件寄送器",
         "整合專案課程",
         "第 2 課：Script Properties 與設定檢查",
         "第 6 課：使用 Gmail 寄送測試郵件",

@@ -8,11 +8,12 @@
 - `google-apps-script-project-development`：處理環境、Git、`clasp`、建立、接管、同步與部署。
 - `google-apps-script-debugging`：處理重現、Log、錯誤分類、最小修正與回歸測試。
 - 三個技能共同採 Agent-first；使用者不必親自手寫程式或操作終端機。
-- 初學者先由 Agent 唯讀檢查既有環境；完整就沿用，缺少時才補齊 Node.js 與專案內 `clasp`，再進入免費基礎應用分流。
+- 整組技能第一次使用時，不論使用者要教學、建立／接管專案、遷移或除錯，都先由 Agent 觸發共用開發環境關卡；完整就沿用，缺少時才補齊。
+- 共用關卡先檢查電腦層的 Node.js、npm、Git、文件資料夾、Apps Script API 與 OAuth；目標專案確定後，再完成該專案的目錄、忽略規則、Git 與專案內 `clasp`。
 - 使用者未指定位置時，由 Agent 查詢 macOS／Windows 真正的「文件」資料夾，並使用其中的 `GoogleAppsScript/<專案名稱>`；活動報名教學預設為 `activity-registration`，不得建立在本技能儲存庫內。
 - 第一版以個人 Google 帳號可免費使用的 Apps Script 內建服務為範圍，不要求信用卡、付費 Workspace 或管理員身分。
-- 環境完成後，分流為建立實際專案、接管既有 Apps Script、遷移 Excel VBA／既有自動化或固定路線教學。
-- 教學以同一個活動報名與通知系統逐步操作 Forms、Sheets、Docs、Drive、Gmail、觸發器、Web App 與 Webhook。
+- 共用流程先完成電腦層唯讀健檢，再分流為建立實際專案、接管既有 Apps Script、遷移 Excel VBA／既有自動化或固定路線教學；目標確定後完成專案層環境建置。
+- 第一階段使用五個單一主要 App 的生活案例；第二階段再以同一個活動報名與通知系統逐步整合 Forms、Sheets、Docs、Drive、Gmail、觸發器、Web App 與 Webhook。
 - 每課都由 Agent 管理程式與 `clasp`，並包含 Script Properties、測試、防止重複執行及繁體中文 Log。
 - Git 預設列入開發環境；除非使用者明確停用，Agent 會在每個可驗收修改通過測試後主動建立本機 commit。
 - 所有教學與實際專案共用全域除錯流程：重現、蒐集 Log、分類、最小修正、回歸測試、Git 上版及遠端驗證。
@@ -74,7 +75,7 @@ skills/google-apps-script-debugging/SKILL.md
 skills/google-apps-script-teaching/SKILL.md
 ```
 
-教學技能會先轉交專案開發技能完成第 0 課環境健檢；既有環境完整就跳過安裝，缺少時才補齊。進入課程後沿用同一個「活動報名與通知系統」，發生錯誤時轉用除錯技能。
+任何一個技能入口第一次啟動時，都會先轉交專案開發技能完成共用環境關卡；既有環境完整就跳過安裝，缺少時才補齊。使用者選擇教學後，先進入生活應用入門課程，再進入「活動報名與通知系統」整合課程；發生錯誤時轉用除錯技能。
 
 ## 主要參考資料
 

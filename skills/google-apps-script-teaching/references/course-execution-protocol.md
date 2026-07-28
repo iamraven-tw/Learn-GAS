@@ -4,7 +4,7 @@
 
 本文件把八課學習路線轉成 AI Agent 可以逐步執行的狀態機。選擇教學模式後，Agent 先讀本文件，再只讀取目前課次的教案；不要一次把八課內容全部丟給初學者。
 
-第 0 課由 `google-apps-script-project-development` 處理。本文件適用於第 1 至第 8 課。
+共用開發環境關卡由 `google-apps-script-project-development` 處理，不列入課程進度。本文件適用於第二階段第 1 至第 8 課。
 
 ## 固定專案
 

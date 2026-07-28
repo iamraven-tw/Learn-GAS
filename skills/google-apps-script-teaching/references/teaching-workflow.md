@@ -8,7 +8,7 @@
 
 ## 開始前判斷
 
-由 `google-apps-script-project-development` 完成第 0 課與免費基礎應用分流；使用者選擇教學模式後，再由本技能接手。
+整組技能第一次使用時，由 `google-apps-script-project-development` 完成共用開發環境關卡與免費基礎應用分流；使用者選擇教學模式後，再由本技能接手。共用環境關卡不是教學課程，也不列入第一或第二階段。
 
 選擇教學模式後，再判斷使用者屬於哪一種情境：
 
@@ -164,11 +164,11 @@
 - 通過驗證後先建立只包含本課變更的 Git commit，再準備遠端同步。
 - 每次準備 `clasp push` 前，重新顯示目標 Script 專案與待上傳摘要並取得確認。
 
-## 第 0 課預設教材
+## 共用開發環境關卡
 
 若使用者沒有指定專案，先使用 `google-apps-script-project-development` 檢查開發環境並建立安全專案基線。
 
-第 0 課完成標準：
+共用環境關卡完成標準：
 
 - Agent 已確認作業系統、架構、Shell、Node.js、npm／npx 與 Git 狀態。
 - 目標目錄已確認，專案內的 `clasp` 已固定並驗證版本。
@@ -180,7 +180,7 @@
 
 ## 第一個實作教材
 
-第 0 課驗收後，使用 [第一個 Sheets 自動化練習](../examples/first-sheet-lesson/README.md)。
+共用環境關卡驗收且使用者選擇教學後，依第一階段案例開始教學；進入第二階段整合專案時，再使用 [第一個 Sheets 自動化練習](../examples/first-sheet-lesson/README.md)。
 
 第一節完成標準：
 

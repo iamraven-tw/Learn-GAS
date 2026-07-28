@@ -11,9 +11,9 @@ description: 建立、接管、遷移、同步與準備部署 Google Apps Script
 
 ## 執行順序
 
-1. 讀取 [專案工作流程](references/project-workflow.md)。
-2. 第一次使用或環境狀態不明時，讀取 [開發環境](references/development-environment.md)，先檢查再決定是否安裝。
-3. 讀取 [免費基礎應用分流](references/basic-application-routing.md)，判斷建立、接管、遷移盤點或轉入教學技能。
+1. 每次從這組技能開始工作，都先讀取 [共用首次使用環境關卡](references/development-environment.md)。首次使用或環境狀態不明時完整健檢；已有本次可驗證的健康結果時只快速複核，不重複安裝。
+2. 讀取 [免費基礎應用分流](references/basic-application-routing.md)，判斷建立、接管、遷移盤點或轉入教學技能。
+3. 目標專案確定後，讀取 [專案工作流程](references/project-workflow.md)，完成該專案的目錄、Git、忽略規則及專案內 `clasp` 檢查。
 4. 需要操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
 5. 只要涉及 Git、GitHub、帳號、OAuth、私人 ID、觸發器或部署，就讀取 [安全與 GitHub](references/security-and-github.md)。
 6. 遇到任何錯誤或異常結果，使用 `google-apps-script-debugging`；不得用強制推送、過寬權限或公開部署掩蓋問題。

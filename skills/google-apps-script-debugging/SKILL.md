@@ -11,12 +11,13 @@ description: 診斷與修正 Google Apps Script 錯誤。當使用者提到除�
 
 ## 執行順序
 
-1. 完整讀取並遵循 [全域除錯工作流程](references/debugging-workflow.md)。
-2. 確認預期結果、實際結果、執行入口、函式、時間、時區、執行身分及最近已知正常版本。
-3. 修改前保護 Git 與本機／遠端狀態，不覆蓋使用者既有變更。
-4. 先重現，取得執行記錄或執行項目證據，一次驗證一個假設。
-5. 建立最小失敗案例，完成最小修正並補回歸測試。
-6. 本機驗證通過後建立 Git commit；需要 `clasp push`、觸發器或部署時，轉由 `google-apps-script-project-development` 顯示摘要並取得確認。
+1. 先由 `google-apps-script-project-development` 執行共用的首次使用環境關卡。即使使用者第一次就是要求除錯，也不得略過；先保存現有錯誤證據，再進行唯讀健檢，缺少工具時才補齊。
+2. 完整讀取並遵循 [全域除錯工作流程](references/debugging-workflow.md)。
+3. 確認預期結果、實際結果、執行入口、函式、時間、時區、執行身分及最近已知正常版本。
+4. 修改前保護 Git 與本機／遠端狀態，不覆蓋使用者既有變更。
+5. 先重現，取得執行記錄或執行項目證據，一次驗證一個假設。
+6. 建立最小失敗案例，完成最小修正並補回歸測試。
+7. 本機驗證通過後建立 Git commit；需要 `clasp push`、觸發器或部署時，轉由 `google-apps-script-project-development` 顯示摘要並取得確認。
 
 ## 強制原則
 

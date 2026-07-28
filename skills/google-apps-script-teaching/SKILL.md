@@ -11,12 +11,13 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 
 ## 執行順序
 
-1. 先讀取 [Apps Script 繁體中文介面用語](references/apps-script-ui-zh-tw.md)。所有 UI 指示都使用其中核對過的畫面名稱。
-2. 讀取 [教學工作流程](references/teaching-workflow.md)、[生活應用入門課程](references/beginner-application-path.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
-3. 讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次。
-4. 只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
-5. 第 0 課、Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
-6. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
+1. 在讀取課程前，先由 `google-apps-script-project-development` 執行共用的首次使用環境關卡。這項規則不因使用者選擇教學、專案開發或除錯而改變；已有本次可驗證的健康結果時只做快速複核，不重複安裝。
+2. 讀取 [Apps Script 繁體中文介面用語](references/apps-script-ui-zh-tw.md)。所有 UI 指示都使用其中核對過的畫面名稱。
+3. 讀取 [教學工作流程](references/teaching-workflow.md)、[生活應用入門課程](references/beginner-application-path.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
+4. 讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次。
+5. 只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
+6. Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
+7. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
 
 ## 教學原則
 
@@ -42,11 +43,10 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 
 ## 第一階段：生活應用入門課程
 
-使用已與使用者確認的真實生活小專案。第 0 課的 UI 基本操作與 Script Properties 直接融入第一次需要它們的案例，不獨立成課。詳細規劃使用[生活應用入門課程](references/beginner-application-path.md)。
+使用已與使用者確認的真實生活小專案。函式選單、執行記錄等 UI 基本操作與 Script Properties 直接融入第一次需要它們的案例，不獨立成課。詳細規劃使用[生活應用入門課程](references/beginner-application-path.md)。
 
 ## 第二階段：整合專案課程
 
-0. 開發環境檢查與設定。
 1. Google Sheets 基礎讀寫。
 2. Script Properties 與設定檢查。
 3. Google Forms 收集資料與資料驗證。

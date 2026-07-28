@@ -6,6 +6,7 @@
 - 專案類型：Google Sheets 綁定型 Apps Script
 - Git 分支：由 Agent 填入
 - 遠端專案：已確認／未確認
+- 共用開發環境關卡：已確認／待確認（不列入課次）
 - 最近檢查日期：YYYY-MM-DD
 
 本文件不得記錄 Script ID、Deployment ID、Spreadsheet ID、Form ID、Folder ID、Email、Token 或其他私人資料。
@@ -14,7 +15,6 @@
 
 | 課次 | 狀態 | 本機 commit | 遠端證據 | 下一個檢查點 |
 |---|---|---|---|---|
-| 0. 開發環境 | `not_started` | — | — | 完成唯讀健檢 |
 | 1. Sheets 基礎讀寫 | `not_started` | — | — | 建立兩筆假資料 |
 | 2. Script Properties | `not_started` | — | — | 驗證設定缺漏 |
 | 3. Forms 與驗證 | `not_started` | — | — | 測試有效與無效回覆 |
