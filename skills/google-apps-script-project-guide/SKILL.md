@@ -14,12 +14,13 @@ description: 教導使用者學習 Google Apps Script，並引導規劃、建立
 1. 讀取 [專案工作流程](references/project-workflow.md)。
 2. 完成環境檢查後，讀取 [免費基礎應用分流](references/basic-application-routing.md)，讓使用者選擇建立實際專案、接管既有 Apps Script、遷移 Excel VBA／既有自動化或進入教學模式。
 3. 如果使用者要學習、練習或理解 Apps Script，讀取 [教學工作流程](references/teaching-workflow.md)、[教學案例與共同規格](references/teaching-examples.md)、[開發環境](references/development-environment.md) 與 [學習路徑](references/learning-path.md)。
-4. 需要安裝、登入或操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
-5. 只要涉及 Git、GitHub、帳號、Script ID、OAuth 或部署，就必須讀取 [安全與 GitHub](references/security-and-github.md)。
-6. 只要遇到錯誤、異常結果、觸發器失敗、部署問題或使用者要求除錯，就必須讀取並完整遵循 [全域除錯工作流程](references/debugging-workflow.md)。
-7. 進入任何專案後先確認 Git 狀態；除非使用者明確指示不用 Git，否則在修改前建立安全基線，並在每個可驗收修改通過驗證後主動建立本機 commit。
-8. 建立或修改檔案後，執行適合該專案的驗證。
-9. 清楚列出已完成項目、Git commit、未驗證項目，以及需要使用者親自完成的 Google 授權或發布動作。
+4. 使用者選擇固定教學路線後，讀取 [教學執行協定](references/course-execution-protocol.md)，再只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要在同一輪把八份教案全部傾倒給初學者。
+5. 需要安裝、登入或操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
+6. 只要涉及 Git、GitHub、帳號、Script ID、OAuth 或部署，就必須讀取 [安全與 GitHub](references/security-and-github.md)。
+7. 只要遇到錯誤、異常結果、觸發器失敗、部署問題或使用者要求除錯，就必須讀取並完整遵循 [全域除錯工作流程](references/debugging-workflow.md)。
+8. 進入任何專案後先確認 Git 狀態；除非使用者明確指示不用 Git，否則在修改前建立安全基線，並在每個可驗收修改通過驗證後主動建立本機 commit。
+9. 建立或修改檔案後，執行適合該專案的驗證。
+10. 清楚列出已完成項目、Git commit、未驗證項目，以及需要使用者親自完成的 Google 授權或發布動作。
 
 ## 第一版範圍
 
@@ -42,6 +43,7 @@ description: 教導使用者學習 Google Apps Script，並引導規劃、建立
 - 清楚區分「使用者需要在 Google 介面完成的動作」與「Agent 可在本機完成的動作」。
 - 第一次要求 Google 資料權限前，先解釋程式要存取什麼，以及為什麼需要該權限。
 - 教學使用同一個「活動報名與通知系統」逐步涵蓋 Forms、Sheets、Docs、Drive、Gmail、觸發器、Web App 與 Webhook，不為每一課另造無關情境。
+- 使用 `docs/course-progress.md` 保存不含私人 ID 或個資的課程狀態；恢復教學時先用 Git、本機檔案、`clasp status` 與遠端結果核對，不只相信進度文字。
 - 每一課都要檢查必要的 Script Properties、完成正常與錯誤測試、驗證重複執行，並輸出初學者看得懂的繁體中文 Log。
 - API Key、第三方 Token、Spreadsheet ID、Folder ID 等設定不得硬寫進原始碼；Agent 建立屬性讀取與檢查程式，由使用者在 Apps Script 專案設定中輸入實際值。
 - Agent 不得要求使用者把密碼、API Key、Token 或 OAuth 憑證貼進對話，也不得把敏感值輸出到 Log。

@@ -33,13 +33,16 @@
         ├── agents/
         │   └── openai.yaml
         ├── examples/
+        │   ├── activity-registration-course/
         │   ├── basic-project/
         │   └── first-sheet-lesson/
         ├── references/
         │   ├── basic-application-routing.md
         │   ├── clasp-workflow.md
+        │   ├── course-execution-protocol.md
         │   ├── development-environment.md
         │   ├── debugging-workflow.md
+        │   ├── lessons/
         │   ├── learning-path.md
         │   ├── project-workflow.md
         │   ├── teaching-examples.md

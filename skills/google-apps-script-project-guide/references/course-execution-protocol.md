@@ -1,0 +1,224 @@
+# 活動報名與通知系統：教學執行協定
+
+## 用途
+
+本文件把八課學習路線轉成 AI Agent 可以逐步執行的狀態機。選擇教學模式後，Agent 先讀本文件，再只讀取目前課次的教案；不要一次把八課內容全部丟給初學者。
+
+第 0 課仍使用 [開發環境](development-environment.md)。本文件適用於第 1 至第 8 課。
+
+## 固定專案
+
+- 專案名稱：`活動報名與通知系統`
+- 預設本機目錄：作業系統「文件」資料夾下的 `GoogleAppsScript/activity-registration`
+- 專案類型：綁定 Google Sheets 的 Apps Script 專案
+- 教學資料：假姓名、`example.com` 測試信箱及測試場次
+- 第一版限制：不使用付費 Workspace、進階服務、標準 Google Cloud 專案或外部付費 API
+
+所有課程都沿用同一個本機 Git repository、同一個遠端 Apps Script 專案、同一份練習試算表與同一套報名資料。不得為每一課重新建立互不相關的專案。
+
+## 專案演進
+
+Agent 依課程需要逐步增加檔案，不要求初學者理解所有檔案：
+
+```text
+activity-registration/
+├── README.md
+├── .gitignore
+├── .claspignore
+├── package.json
+├── package-lock.json
+├── docs/
+│   └── course-progress.md
+├── src/
+│   ├── appsscript.json
+│   ├── 00_Log.gs
+│   ├── 01_Sheets.gs
+│   ├── 02_Config.gs
+│   ├── 03_Forms.gs
+│   ├── 04_Batch.gs
+│   ├── 05_Documents.gs
+│   ├── 06_Gmail.gs
+│   ├── 07_Triggers.gs
+│   └── 08_WebApp.gs
+└── tests/
+    └── README.md
+```
+
+這條初學路線使用 Apps Script 原生 `.gs` 檔，避免先加入 TypeScript 編譯負擔；程式仍需拆分、加入繁體中文註解並保留可測試的純函式。實際專案需要工程化時再改用 TypeScript。
+
+## 課程進度狀態
+
+Agent 在 `docs/course-progress.md` 只記錄不含私人 ID 或個資的狀態：
+
+| 狀態 | 意義 |
+|---|---|
+| `not_started` | 尚未開始 |
+| `local_ready` | 本機程式與測試通過，已有本機 Git commit |
+| `awaiting_push_confirmation` | 已顯示推送摘要，等待使用者確認 |
+| `remote_testing` | 已推送，正在執行 Apps Script 測試 |
+| `blocked` | 發現錯誤，留在本課依全域除錯流程處理 |
+| `completed` | 可見結果、Log、測試與檢查點都有證據 |
+
+不得只因檔案已建立、`clasp push` 沒有報錯或編輯器已出現程式，就把課程標記為 `completed`。
+
+每次開始教學時，Agent 依序檢查：
+
+1. `docs/course-progress.md` 的記錄。
+2. Git 最新 commit 與工作目錄是否乾淨。
+3. 本機目前存在的課程檔案。
+4. `clasp status` 顯示的待推送檔案。
+5. 上一課是否已有遠端可見結果與測試證據。
+
+如果記錄與實際狀態不一致，以可驗證的本機與遠端證據為準，修正記錄後才繼續。
+
+## 每課固定對話循環
+
+### A. 開場
+
+Agent 只告訴使用者三件事：
+
+1. 目前是第幾課。
+2. 完成後會看到什麼。
+3. 這一步由 Agent 做什麼、使用者稍後只需做什麼。
+
+不要一開始貼出整課程式、八課列表或大量背景知識。
+
+### B. 本機實作
+
+Agent：
+
+1. 檢查 Git 狀態與上一課成果。
+2. 只修改本課需要的程式、測試與文件。
+3. 加入必要的繁體中文註解。
+4. 執行語法、格式、本機可執行測試與 `clasp status`。
+5. 搜尋憑證、Token、私人 ID、真實 Email 及其他個資。
+6. 通過後只提交本課變更，建立本機 Git commit。
+
+如果測試失敗，使用 [全域除錯工作流程](debugging-workflow.md)，不得先要求使用者推送試試看。
+
+### C. Script Properties 檢查
+
+每課都要有 Script Properties 檢查點，但不得為了形式建立沒有用途的屬性：
+
+- 本課需要新屬性：列出名稱、用途、敏感性與設定位置。
+- 本課沿用既有屬性：驗證「已設定／未設定」，不輸出值。
+- 本課不需要屬性：明確記錄「本課沒有必要的 Script Properties」，並確認程式沒有硬寫私人 ID 或秘密。
+
+實際值只由使用者在 Apps Script「專案設定 → 指令碼屬性」輸入。Agent 不要求使用者把值貼進對話；Log、Git 與測試也不得保存實際值。
+
+### D. `clasp push` 確認
+
+每一課的程式都必須先完成本機驗證與 commit，才可提出推送確認。Agent 顯示：
+
+- 本機專案絕對路徑。
+- 遠端專案名稱與綁定類型；Script ID 只在本機核對，不逐字顯示。
+- 本課 Git commit。
+- `clasp status` 的待推送檔案摘要。
+- 新增或改變的 Google 服務與 OAuth 權限。
+- 明確寫出「只更新程式，不會部署、不會建立觸發器、不會寄信」，或列出真正會發生的其他影響。
+
+接著只問一次：
+
+> 本機檢查已通過。是否同意由 Agent 將上述檔案推送到這個練習用 Apps Script 專案？
+
+沒有使用者明確同意，不得執行 `clasp push`。確認只適用於當次摘要；後續課程需再次確認。
+
+### E. 遠端測試
+
+推送後，Agent 引導使用者完成最少的人類操作：
+
+1. 在 Apps Script 編輯器選擇本課測試函式。
+2. 第一次需要時閱讀 OAuth 權限並完成授權。
+3. 依序執行正常、錯誤與重複執行測試。
+4. 展開編輯器下方的「執行記錄」。
+5. 回到對應的 Sheets、Forms、Drive、Docs、Gmail 或 Web App 查看可見結果。
+
+如果 Agent 能直接安全操作瀏覽器，可以代為開啟頁面或執行非主觀步驟；OAuth、CAPTCHA、兩步驟驗證及權限同意仍由使用者完成。
+
+### F. Log 判讀
+
+每個主要入口至少有：
+
+- `[開始]`：正在處理什麼。
+- `[設定]`：必要屬性是否齊全。
+- `[成功]`：實際完成數量或結果。
+- `[失敗]`：失敗步驟、中文原因及下一個檢查動作。
+
+依需要加入 `[進度]`、`[略過]` 與 `[警告]`。Log 不得出現 Script Properties 實際值、完整 Webhook 內容、完整郵件本文或不必要的個資。
+
+### G. 驗收與檢查點
+
+每課至少完成：
+
+1. 正常測試。
+2. 錯誤測試，並證明錯誤發生後沒有繼續寫入。
+3. 重複執行測試，並證明沒有重複業務結果。
+4. Script Properties 檢查。
+5. 可見結果。
+6. 繁體中文執行記錄。
+7. 一個讓使用者用自己的話判讀結果的檢查點。
+
+第 4 課另需測試零筆、一筆與多筆。第 7 課需手動測試與一次真實觸發。第 8 課需用實際部署網址測試正常、錯誤及重送請求。
+
+完成後，Agent 更新 `docs/course-progress.md`，通過檢查後建立只記錄本課驗收狀態的本機 commit。
+
+## 共用資料欄位
+
+工作表會隨課程逐步擴充，最終使用以下欄位：
+
+| 欄位 | 用途 | 首次使用 |
+|---|---|---|
+| 報名編號 | 每筆報名的穩定識別碼 | 第 3 課 |
+| 提交時間 | 表單或 Webhook 收到資料的時間 | 第 3 課 |
+| 姓名 | 假報名者姓名 | 第 1 課 |
+| Email | `example.com` 假信箱或使用者自己的測試信箱 | 第 1 課 |
+| 活動場次 | 上午場／下午場 | 第 1 課 |
+| 驗證狀態 | 有效／無效及原因 | 第 3 課 |
+| 處理狀態 | 待處理／文件已建立／草稿已建立 | 第 1 課 |
+| 文件 ID | 避免重複建立文件 | 第 5 課 |
+| 草稿 ID | 避免重複建立 Gmail 草稿 | 第 6 課 |
+| 資料來源 | 表單／Webhook | 第 3、8 課 |
+| 請求 ID | Webhook 重送去重 | 第 8 課 |
+| 最後更新時間 | 追蹤最近一次處理 | 第 4 課 |
+
+欄位調整必須由遷移函式安全完成，不得清空使用者已完成的前課資料。
+
+## Script Properties 演進
+
+| 屬性 | 首次使用 | 用途 | 是否敏感 |
+|---|---|---|---|
+| `SPREADSHEET_ID` | 第 2 課 | 指定練習試算表 | 否，但不公開 |
+| `FORM_ID` | 第 3 課 | 指定活動報名表單 | 否，但不公開 |
+| `DOC_TEMPLATE_ID` | 第 5 課 | 指定文件範本 | 否，但不公開 |
+| `OUTPUT_FOLDER_ID` | 第 5 課 | 指定測試輸出資料夾 | 否，但不公開 |
+| `TEST_EMAIL` | 第 6 課 | 指定使用者自己的測試收件地址 | 個人資料 |
+| `PROCESSING_BATCH_SIZE` | 第 7 課 | 限制一次處理筆數 | 否 |
+| `WEBHOOK_TOKEN` | 第 8 課 | 驗證測試 Webhook | 是 |
+
+屬性名稱可以進入 Git；實際值不得進入原始碼、測試、Log、對話或 Git。Google 帳號密碼、OAuth access token 與 refresh token 永遠不得存入 Script Properties。
+
+## 逐課教案
+
+Agent 依目前課次只讀取一份：
+
+1. [第 1 課：Google Sheets 基礎讀寫](lessons/lesson-01-sheets.md)
+2. [第 2 課：Script Properties 與設定檢查](lessons/lesson-02-properties.md)
+3. [第 3 課：Google Forms 與資料驗證](lessons/lesson-03-forms.md)
+4. [第 4 課：Google Sheets 批次處理](lessons/lesson-04-batch.md)
+5. [第 5 課：Google Docs／Drive 產生文件](lessons/lesson-05-docs-drive.md)
+6. [第 6 課：Gmail 建立郵件草稿](lessons/lesson-06-gmail.md)
+7. [第 7 課：表單觸發器與時間觸發器](lessons/lesson-07-triggers.md)
+8. [第 8 課：Web App／Webhook](lessons/lesson-08-webapp-webhook.md)
+
+## 課程中斷與恢復
+
+使用者日後回來時，Agent 不要求重做整套課程。先檢查課程狀態、Git、`clasp status` 與上一課的遠端結果，再從最早未通過的檢查點恢復。
+
+如果使用者要改成自己的實際專案，保留本協定的 Agent-first、Git、Script Properties、測試、中文 Log、除錯與遠端確認規則；只替換案例資料與驗收結果。
+
+## 官方依據
+
+- [Properties Service](https://developers.google.com/apps-script/guides/properties)
+- [Logging](https://developers.google.com/apps-script/guides/logging)
+- [Installable Triggers](https://developers.google.com/apps-script/guides/triggers/installable)
+- [Web Apps](https://developers.google.com/apps-script/guides/web)

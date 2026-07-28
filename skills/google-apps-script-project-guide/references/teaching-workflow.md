@@ -38,9 +38,13 @@
 - 文件與通知產生：Sheets、Docs、Drive、Gmail 草稿與批次處理。
 - 外部資料入口：Web App、Webhook、Sheets 與錯誤回應。
 
+實際帶課時完整遵循 [活動報名與通知系統：教學執行協定](course-execution-protocol.md)。Agent 先判斷目前課次，再只讀取該課教案；不得一次把八課程式與操作全部交給初學者。
+
 ## 每一節的固定結構
 
 每節都使用以下順序：
+
+每課狀態使用 `not_started`、`local_ready`、`awaiting_push_confirmation`、`remote_testing`、`blocked` 或 `completed`。只有可見結果、Script Properties、正常／錯誤／重複測試、繁體中文 Log 與使用者檢查點都有證據時，才能標記完成。
 
 ### 1. 本節成果
 

@@ -28,6 +28,8 @@
 
 每課都必須完成 Script Properties 檢查、正常案例、錯誤案例、重複執行驗證及繁體中文 Log。使用者主要在 Apps Script 編輯器下方的「執行記錄」查看本次結果。
 
+實際逐步操作、課程狀態、每次推送確認與八份教案使用 [教學執行協定](course-execution-protocol.md)。本文件只負責路線摘要，不取代逐課完成門檻。
+
 ## 階段一：Sheets 與專案設定
 
 ### 第 1 課：用 Apps Script 改動 Google Sheets

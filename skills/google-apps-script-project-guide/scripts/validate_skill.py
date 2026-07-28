@@ -25,8 +25,13 @@ def validate_required_files() -> list[str]:
         SKILL_ROOT / "references" / "basic-application-routing.md",
         SKILL_ROOT / "references" / "teaching-examples.md",
         SKILL_ROOT / "references" / "learning-path.md",
+        SKILL_ROOT / "references" / "course-execution-protocol.md",
         SKILL_ROOT / "references" / "clasp-workflow.md",
         SKILL_ROOT / "references" / "security-and-github.md",
+        SKILL_ROOT
+        / "examples"
+        / "activity-registration-course"
+        / "course-progress-template.md",
         SKILL_ROOT / "examples" / "basic-project" / "src" / "Code.ts",
         SKILL_ROOT / "examples" / "basic-project" / "src" / "appsscript.json",
         SKILL_ROOT / "examples" / "first-sheet-lesson" / "README.md",
@@ -101,13 +106,18 @@ def validate_first_lesson() -> list[str]:
 
     required_fragments = [
         "function setupLessonSheet()",
+        "function checkLesson01Settings()",
+        "function testLesson01Normal()",
+        "function testLesson01Error()",
+        "function testLesson01Repeat()",
         "活動報名資料",
         "getSheetByName",
         "setValues",
         "[開始]",
         "[成功]",
         "[失敗]",
-        "clearContents",
+        "[略過]",
+        "clearContent",
         "//",
     ]
     for fragment in required_fragments:
@@ -257,6 +267,97 @@ def validate_teaching_examples() -> list[str]:
     ]
 
 
+def validate_course_execution_protocol() -> list[str]:
+    """確認教學協定與八份教案都能驅動 Agent 逐課操作。"""
+    protocol_path = (
+        SKILL_ROOT / "references" / "course-execution-protocol.md"
+    )
+    protocol = protocol_path.read_text(encoding="utf-8")
+    errors: list[str] = []
+
+    protocol_fragments = [
+        "一次把八課內容全部丟給初學者",
+        "docs/course-progress.md",
+        "awaiting_push_confirmation",
+        "每課固定對話循環",
+        "Script Properties 檢查點",
+        "`clasp push` 確認",
+        "正常測試",
+        "錯誤測試",
+        "重複執行測試",
+        "編輯器下方的「執行記錄」",
+        "WEBHOOK_TOKEN",
+    ]
+    for fragment in protocol_fragments:
+        if fragment not in protocol:
+            errors.append(f"教學執行協定缺少必要內容：{fragment}")
+
+    lesson_specs = {
+        "lesson-01-sheets.md": [
+            "testLesson01Normal",
+            "testLesson01Error",
+            "testLesson01Repeat",
+        ],
+        "lesson-02-properties.md": [
+            "SPREADSHEET_ID",
+            "testLesson02MissingSetting",
+        ],
+        "lesson-03-forms.md": [
+            "FORM_ID",
+            "testLesson03InvalidEmail",
+        ],
+        "lesson-04-batch.md": [
+            "testLesson04ZeroRows",
+            "testLesson04OneRow",
+            "testLesson04ManyRows",
+        ],
+        "lesson-05-docs-drive.md": [
+            "DOC_TEMPLATE_ID",
+            "OUTPUT_FOLDER_ID",
+            "testLesson05Repeat",
+        ],
+        "lesson-06-gmail.md": [
+            "TEST_EMAIL",
+            "只建立草稿，不寄信",
+            "testLesson06Repeat",
+        ],
+        "lesson-07-triggers.md": [
+            "onRegistrationFormSubmit",
+            "processPendingRegistrationsByTimer",
+            "實際背景觸發",
+        ],
+        "lesson-08-webapp-webhook.md": [
+            "doGet(e)",
+            "doPost(e)",
+            "WEBHOOK_TOKEN",
+            "實際部署網址",
+        ],
+    }
+    common_fragments = [
+        "本課成果",
+        "Agent 實作",
+        "Script Properties",
+        "`clasp push`",
+        "遠端測試順序",
+        "預期 Log",
+        "驗收",
+        "使用者檢查點",
+    ]
+    lessons_root = SKILL_ROOT / "references" / "lessons"
+    for filename, lesson_fragments in lesson_specs.items():
+        lesson_path = lessons_root / filename
+        if not lesson_path.is_file():
+            errors.append(f"缺少逐課教案：{filename}")
+            continue
+
+        content = lesson_path.read_text(encoding="utf-8")
+        for fragment in [*common_fragments, *lesson_fragments]:
+            if fragment not in content:
+                errors.append(f"{filename} 缺少必要內容：{fragment}")
+
+    return errors
+
+
 def validate_git_policy() -> list[str]:
     """確認所有專案預設使用 Git，且本機提交不會擴大成遠端發布。"""
     checks = {
@@ -333,6 +434,7 @@ def main() -> int:
         *validate_basic_application_routing(),
         *validate_learning_path(),
         *validate_teaching_examples(),
+        *validate_course_execution_protocol(),
         *validate_git_policy(),
         *validate_debugging_policy(),
     ]
