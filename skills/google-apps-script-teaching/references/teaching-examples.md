@@ -94,7 +94,7 @@ Agent 從尚未處理的報名資料批次建立 Google Docs，存入指定 Goog
 1. Agent 先列出本課需要的屬性名稱、用途及是否敏感。
 2. Agent 建立讀取設定及檢查缺漏的程式，但不得把實際值寫入原始碼。
 3. 一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent；Agent 擷取後說明 ID 位於 URL 的哪一段，並提供可複製的值。
-4. 使用者在 Apps Script「專案設定 → 指令碼屬性」親自輸入實際值。
+4. 使用者到 Apps Script「專案設定」的「指令碼屬性」，依序使用「編輯指令碼屬性」、「新增指令碼屬性」及「儲存指令碼屬性」親自輸入實際值。
 5. Agent 不要求使用者把 API Key、Token、密碼、Client Secret、Webhook Secret、Private Key 或 OAuth 憑證貼進對話；這些值由使用者自行輸入。
 6. `clasp`、Git 與範例檔案只保存屬性名稱或 placeholder，不保存實際值。
 7. 程式只記錄「已設定／未設定」，不得把實際值輸出到 Log。

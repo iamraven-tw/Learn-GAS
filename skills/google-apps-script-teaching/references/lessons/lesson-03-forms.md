@@ -35,7 +35,7 @@
 | `SPREADSHEET_ID` | 沿用第 2 課練習試算表 | 必須已設定 |
 | `FORM_ID` | 沿用同一份活動報名表單 | Agent 從編輯網址擷取；使用者自行輸入；Log 只記錄已設定 |
 
-使用者先親自建立一份空白練習表單，再將 Forms「編輯畫面 URL」貼給 Agent。Agent 擷取 ID，並說明它位於 `/forms/d/「表單 ID」/edit`；不能使用提供給填表者的 `/forms/d/e/.../viewform` 網址。Agent 提供可複製的完整 ID，使用者再親自到 Apps Script「專案設定 → 指令碼屬性」填入 `FORM_ID` 並儲存。
+使用者先親自建立一份空白練習表單，再將 Forms「編輯畫面 URL」貼給 Agent。Agent 擷取 ID，並說明它位於 `/forms/d/「表單 ID」/edit`；不能使用提供給填表者的 `/forms/d/e/.../viewform` 網址。Agent 提供可複製的完整 ID，使用者再親自到 Apps Script「專案設定」的「指令碼屬性」，使用「編輯指令碼屬性」及「新增指令碼屬性」填入 `FORM_ID`，最後點擊「儲存指令碼屬性」。
 
 一般表單編輯 URL／ID 可由使用者主動提供給 Agent，但不得寫入程式、測試、Log 或 Git。Agent 預設不操作 Forms UI；只有使用者明確要求時才可協助，而且遠端測試與成果判讀仍由使用者親自完成。
 
@@ -56,7 +56,7 @@
 每次操作前，Agent 都先說明檔案、函式、用途與預期結果：
 
 1. 使用者建立空白練習表單，將編輯畫面 URL 貼給 Agent；Agent 擷取並說明 `FORM_ID` 所在位置。
-2. 使用者親自到「專案設定 → 指令碼屬性」新增並儲存 `FORM_ID`。
+2. 使用者親自到「專案設定」的「指令碼屬性」，使用「編輯指令碼屬性」及「新增指令碼屬性」輸入 `FORM_ID`，再點擊「儲存指令碼屬性」。
 3. 點開 `03_Forms.gs`，執行 `checkLesson03Settings`。
 4. 執行 `setupLesson03Form`，確認只設定並沿用指定的一份表單。
 5. 執行 `testLesson03Normal`，手動驗證一筆正確資料。

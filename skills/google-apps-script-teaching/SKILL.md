@@ -11,11 +11,12 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 
 ## 執行順序
 
-1. 讀取 [教學工作流程](references/teaching-workflow.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
-2. 讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次。
-3. 只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
-4. 第 0 課、Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
-5. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
+1. 先讀取 [Apps Script 繁體中文介面用語](references/apps-script-ui-zh-tw.md)。所有 UI 指示都使用其中核對過的畫面名稱。
+2. 讀取 [教學工作流程](references/teaching-workflow.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
+3. 讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次。
+4. 只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
+5. 第 0 課、Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
+6. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
 
 ## 教學原則
 
@@ -23,6 +24,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 - 一律把使用者視為完全沒有程式語言基礎的普通人。使用短句、白話與具體畫面說明，一次只給一個操作，不長篇解釋。
 - 第 1 課第一次執行前，先說明「函式（function）」是 Agent 寫好的一個有名稱的動作，再教使用者從 Apps Script 上方的函式選單選擇名稱並執行。
 - 課程只教活動報名與通知系統實作流程中實際會用到的 Apps Script UI；不要求使用者學習本課尚未使用或與案例無關的介面。
+- UI 操作一律引用畫面實際顯示的繁體中文名稱；若使用者畫面不同，先核對畫面文字，不猜測或改用自創譯名。
 - 使用者要能親自完成本課必要的介面操作，例如選擇函式、執行測試、完成授權、查看 Log，並到對應的 Google 服務驗證實際成果。
 - Agent 預設只用文字說明介面，不操作使用者的電腦或瀏覽器 UI；只有使用者明確要求時才可協助操作，且不得取代使用者完成遠端測試及最終成果驗證。
 - 程式依功能拆分檔案，不把全部程式放在同一檔案，也不為小函式任意增加檔案；共用功能與每課主要功能各自集中。

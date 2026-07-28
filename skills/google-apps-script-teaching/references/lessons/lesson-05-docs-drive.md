@@ -46,7 +46,7 @@
 4. Agent 擷取 ID，並用短句說明 ID 在 URL 的位置：
    - Docs：`/document/d/「文件 ID」/edit`
    - Drive 資料夾：`/folders/「資料夾 ID」`
-5. Agent 提供可複製的完整 ID；使用者親自開啟 Apps Script「專案設定 → 指令碼屬性」填入並儲存。
+5. Agent 提供可複製的完整 ID；使用者親自開啟 Apps Script「專案設定」，找到「指令碼屬性」，依序點擊「編輯指令碼屬性」及「新增指令碼屬性」填入資料，最後點擊「儲存指令碼屬性」。
 
 一般 Google 資源 URL／ID 不是密碼，可由使用者主動提供給 Agent 協助擷取，但不得寫入程式、Log 或 Git。若網址含 Token、簽章或其他驗證資料，則視為敏感值，不可貼進對話。
 

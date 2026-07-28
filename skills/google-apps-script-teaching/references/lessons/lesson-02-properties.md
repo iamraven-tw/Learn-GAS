@@ -33,8 +33,8 @@ Agent 預設不操作使用者 UI。使用者親自完成：
 2. 將一般 Google Sheets 練習試算表 URL 貼給 Agent。
 3. Agent 擷取 ID，並說明它位於 `/spreadsheets/d/「試算表 ID」/edit`。
 4. Agent 提供可複製的完整 ID。
-5. 開啟「專案設定」，在「指令碼屬性」新增 `SPREADSHEET_ID`。
-6. 使用者親自貼入 ID 並儲存。
+5. 開啟「專案設定」，找到「指令碼屬性」，點擊「編輯指令碼屬性」。
+6. 點擊「新增指令碼屬性」，輸入 `SPREADSHEET_ID` 與 ID，再點擊「儲存指令碼屬性」。
 
 一般 Google 資源 URL／ID 不是密碼，可由使用者主動提供給 Agent 協助擷取；仍不得寫入程式、測試、Log、Git 或公開截圖。若網址含 Token、簽章或其他驗證資料，則視為敏感值，不可貼進對話。
 
@@ -62,7 +62,7 @@ Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git
 
 1. 點開 `02_Config.gs`，在尚未設定 `SPREADSHEET_ID` 時選擇 `checkLesson02Settings` 並執行，確認看到缺少設定且沒有資料寫入。
 2. 使用者將練習試算表 URL 貼給 Agent；Agent 擷取並說明 `SPREADSHEET_ID` 所在位置。
-3. 使用者到「專案設定 → 指令碼屬性」新增並儲存 `SPREADSHEET_ID`。
+3. 使用者到「專案設定」的「指令碼屬性」，使用「編輯指令碼屬性」及「新增指令碼屬性」輸入 `SPREADSHEET_ID`，再點擊「儲存指令碼屬性」。
 4. 回到 `02_Config.gs`，再次執行 `checkLesson02Settings`，確認只顯示「已設定」，不顯示實際值。
 5. 執行 `testLesson02Normal`，確認能開啟正確試算表。
 6. 執行 `testLesson02MissingSetting`，使用注入的缺漏值測試錯誤處理，不刪除真實設定。

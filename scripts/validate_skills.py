@@ -33,6 +33,7 @@ def validate_required_files() -> list[str]:
         TEACHING_ROOT / "references" / "teaching-examples.md",
         TEACHING_ROOT / "references" / "learning-path.md",
         TEACHING_ROOT / "references" / "course-execution-protocol.md",
+        TEACHING_ROOT / "references" / "apps-script-ui-zh-tw.md",
         TEACHING_ROOT
         / "examples"
         / "activity-registration-course"
@@ -272,6 +273,9 @@ def validate_teaching_course() -> list[str]:
     examples = (
         TEACHING_ROOT / "references" / "teaching-examples.md"
     ).read_text(encoding="utf-8")
+    ui_terms = (
+        TEACHING_ROOT / "references" / "apps-script-ui-zh-tw.md"
+    ).read_text(encoding="utf-8")
     errors: list[str] = []
 
     for fragment in [
@@ -306,6 +310,22 @@ def validate_teaching_course() -> list[str]:
     ]:
         if fragment not in examples:
             errors.append(f"教學案例缺少必要內容：{fragment}")
+
+    for fragment in [
+        "請選取要執行的函式",
+        "編輯指令碼屬性",
+        "新增指令碼屬性",
+        "儲存指令碼屬性",
+        "選擇您要執行的功能",
+        "選取活動來源",
+        "執行項目",
+        "新增部署作業",
+        "網頁應用程式",
+        "誰可以存取",
+        "所有人",
+    ]:
+        if fragment not in ui_terms:
+            errors.append(f"繁體中文介面用語缺少必要內容：{fragment}")
 
     lesson_specs = {
         "lesson-01-sheets.md": [
