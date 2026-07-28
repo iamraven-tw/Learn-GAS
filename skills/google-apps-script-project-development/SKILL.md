@@ -14,13 +14,16 @@ description: 建立、接管、遷移、同步與準備部署 Google Apps Script
 1. 每次從這組技能開始工作，都先讀取 [共用首次使用環境關卡](references/development-environment.md)。首次使用或環境狀態不明時完整健檢；已有本次可驗證的健康結果時只快速複核，不重複安裝。
 2. 讀取 [免費基礎應用分流](references/basic-application-routing.md)，判斷建立、接管、遷移盤點或轉入教學技能。
 3. 目標專案確定後，讀取 [專案工作流程](references/project-workflow.md)，完成該專案的目錄、Git、忽略規則及專案內 `clasp` 檢查。
-4. 需要操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
-5. 只要涉及 Git、GitHub、帳號、OAuth、私人 ID、觸發器或部署，就讀取 [安全與 GitHub](references/security-and-github.md)。
-6. 遇到任何錯誤或異常結果，使用 `google-apps-script-debugging`；不得用強制推送、過寬權限或公開部署掩蓋問題。
+4. 需要引導使用者操作 Google 介面時，讀取 [UI 操作原則](references/ui-operation-policy.md)；預設只提供已核對的繁體中文操作指引。
+5. 需要操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
+6. 只要涉及 Git、GitHub、帳號、OAuth、私人 ID、觸發器或部署，就讀取 [安全與 GitHub](references/security-and-github.md)。
+7. 遇到任何錯誤或異常結果，使用 `google-apps-script-debugging`；不得用強制推送、過寬權限或公開部署掩蓋問題。
 
 ## 開發原則
 
 - Agent 處理終端機命令、程式、本機檔案、驗證與 Git；使用者只處理系統授權、Google OAuth、必要設定值與遠端操作確認。
+- Agent 預設不操作使用者的電腦或瀏覽器 UI。應使用已核對的繁體中文介面名稱，一次提供一個操作步驟與成功判斷；只有使用者明確要求時，才協助操作當次指定的 UI。
+- 使用者親自完成 UI 測試並判斷實際成果；Agent 可以說明檢查位置、預期畫面與異常時應提供的非敏感資訊。
 - 進入專案後先檢查 Git repository、分支與既有變更。
 - 除非使用者明確指示不用 Git，每個可獨立驗收的修改通過測試後，主動建立只包含本次變更的本機 commit。
 - 使用者未指定位置時，查詢作業系統真正的「文件」資料夾，使用其中的 `GoogleAppsScript/<專案名稱>`。
