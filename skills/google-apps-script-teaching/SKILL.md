@@ -1,6 +1,6 @@
 ---
 name: google-apps-script-teaching
-description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Script。當使用者提到學習、教學模式、第幾課、活動報名與通知系統，或想練習 Sheets、Script Properties、Forms、批次處理、Docs、Drive、Gmail 草稿、觸發器、Web App 或 Webhook 時使用。
+description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Script。當使用者提到學習、教學模式、第幾課、活動報名與通知系統，或想練習 Sheets、Script Properties、Forms、批次處理、Docs、Drive、Gmail 測試郵件、觸發器、Web App 或 Webhook 時使用。
 ---
 
 # Google Apps Script 教學
@@ -46,7 +46,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 3. Google Forms 收集資料與資料驗證。
 4. Google Sheets 批次處理。
 5. Google Docs／Drive 產生文件。
-6. Gmail 建立郵件草稿。
+6. Gmail 寄送測試郵件。
 7. 表單觸發器與時間觸發器。
 8. Web App／Webhook。
 

@@ -277,8 +277,8 @@ def validate_teaching_course() -> list[str]:
     for fragment in [
         "第一版教學只維護一條固定路線",
         "第 2 課：Script Properties 與設定檢查",
-        "第 6 課：使用 Gmail 建立草稿",
-        "第一版教學不直接寄信",
+        "第 6 課：使用 Gmail 寄送測試郵件",
+        "收件人只能使用使用者自己的測試信箱",
         "第 8 課：簡單 Web App／Webhook",
     ]:
         if fragment not in learning_path:
@@ -323,10 +323,16 @@ def validate_teaching_course() -> list[str]:
             "多筆",
         ],
         "lesson-05-docs-drive.md": ["DOC_TEMPLATE_ID", "OUTPUT_FOLDER_ID"],
-        "lesson-06-gmail.md": ["TEST_EMAIL", "只建立草稿，不寄信"],
+        "lesson-06-gmail.md": [
+            "TEST_EMAIL",
+            "sendLesson06TestEmail",
+            "寄送中",
+            "郵件已寄出",
+        ],
         "lesson-07-triggers.md": [
             "onRegistrationFormSubmit",
             "processPendingRegistrationsByTimer",
+            "TEST_EMAIL",
         ],
         "lesson-08-webapp-webhook.md": [
             "doGet(e)",

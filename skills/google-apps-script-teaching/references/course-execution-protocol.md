@@ -197,9 +197,10 @@ Agent 預設只用文字指出操作位置，不操作使用者的 UI。只有�
 | Email | `example.com` 假信箱或使用者自己的測試信箱 | 第 1 課 |
 | 活動場次 | 上午場／下午場 | 第 1 課 |
 | 驗證狀態 | 有效／無效及原因 | 第 3 課 |
-| 處理狀態 | 待處理／文件已建立／草稿已建立 | 第 1 課 |
+| 處理狀態 | 待處理／文件已建立／寄送中／郵件已寄出 | 第 1 課 |
 | 文件 ID | 避免重複建立文件 | 第 5 課 |
-| 草稿 ID | 避免重複建立 Gmail 草稿 | 第 6 課 |
+| 郵件 ID | 記錄 Gmail 已寄出郵件 | 第 6 課 |
+| 寄送時間 | 記錄測試郵件實際寄送時間 | 第 6 課 |
 | 資料來源 | 表單／Webhook | 第 3、8 課 |
 | 請求 ID | Webhook 重送去重 | 第 8 課 |
 | 最後更新時間 | 追蹤最近一次處理 | 第 4 課 |
@@ -229,7 +230,7 @@ Agent 依目前課次只讀取一份：
 3. [第 3 課：Google Forms 與資料驗證](lessons/lesson-03-forms.md)
 4. [第 4 課：Google Sheets 批次處理](lessons/lesson-04-batch.md)
 5. [第 5 課：Google Docs／Drive 產生文件](lessons/lesson-05-docs-drive.md)
-6. [第 6 課：Gmail 建立郵件草稿](lessons/lesson-06-gmail.md)
+6. [第 6 課：Gmail 寄送測試郵件](lessons/lesson-06-gmail.md)
 7. [第 7 課：表單觸發器與時間觸發器](lessons/lesson-07-triggers.md)
 8. [第 8 課：Web App／Webhook](lessons/lesson-08-webapp-webhook.md)
 

@@ -20,7 +20,7 @@
 | 3. Forms 與驗證 | `not_started` | — | — | 測試有效與無效回覆 |
 | 4. Sheets 批次處理 | `not_started` | — | — | 測試零筆、一筆與多筆 |
 | 5. Docs／Drive | `not_started` | — | — | 建立且不重複建立文件 |
-| 6. Gmail 草稿 | `not_started` | — | — | 建立草稿但不寄信 |
+| 6. Gmail 測試郵件 | `not_started` | — | — | 真實寄出一封且不重複寄送 |
 | 7. 觸發器 | `not_started` | — | — | 驗證兩種真實觸發 |
 | 8. Web App／Webhook | `not_started` | — | — | 驗證實際網址與重送 |
 

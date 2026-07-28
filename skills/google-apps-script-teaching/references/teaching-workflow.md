@@ -28,7 +28,7 @@
 3. Forms 收集資料與資料驗證。
 4. Sheets 批次處理資料。
 5. Docs／Drive 產生文件。
-6. Gmail 建立草稿。
+6. Gmail 寄送測試郵件。
 7. 表單或時間觸發器。
 8. 簡單 Web App／Webhook。
 
@@ -37,7 +37,7 @@
 八課使用同一個「活動報名與通知系統」逐步擴充：
 
 - 報名資料收集：Forms、Sheets、資料驗證與表單觸發器。
-- 文件與通知產生：Sheets、Docs、Drive、Gmail 草稿與批次處理。
+- 文件與通知產生：Sheets、Docs、Drive、Gmail 測試郵件與批次處理。
 - 外部資料入口：Web App、Webhook、Sheets 與錯誤回應。
 
 實際帶課時完整遵循 [活動報名與通知系統：教學執行協定](course-execution-protocol.md)。Agent 先判斷目前課次，再只讀取該課教案；不得一次把八課程式與操作全部交給初學者。
