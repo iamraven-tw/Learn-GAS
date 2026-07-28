@@ -96,6 +96,8 @@ Agent 先做唯讀盤點：
 
 若專案完全落在第一版範圍內，才繼續接管流程。
 
+接管後續必須使用 [建立／接管／遷移流程](project-mode-workflows.md) 中的「接管既有 Apps Script」，先建立唯讀盤點、可回復基線與既有行為測試，再進行修改。
+
 若發現進階或付費依賴：
 
 1. 不刪除、不降級，也不擅自改成基礎版本。
@@ -131,6 +133,8 @@ Agent 先做唯讀盤點：
 
 大型 VBA 遷移及含複雜外部依賴的既有自動化仍屬下一版範圍。
 
+使用者確認可先完成的免費基礎範圍後，必須使用 [建立／接管／遷移流程](project-mode-workflows.md) 中的「遷移 Excel VBA／既有自動化」，建立行為對照表並分階段驗證。
+
 ## 第一版允許的架構
 
 - 獨立 Apps Script 專案。
@@ -153,7 +157,7 @@ Agent 先做唯讀盤點：
 - API executable。
 - 標準 Google Cloud 專案與自訂 OAuth Client。
 - Vertex AI、BigQuery、Cloud SQL。
-- VBA 遷移。
+- 大型 VBA 完整遷移、桌面 UI 與複雜外部依賴。
 - 大型既有專案與高流量後端。
 
 需要信用卡、付費訂閱、Workspace Business／Enterprise、管理員權限或付費 SaaS 的功能也一律延後。

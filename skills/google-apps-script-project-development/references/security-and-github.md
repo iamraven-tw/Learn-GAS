@@ -42,6 +42,7 @@
 
 ## Script Properties 與 Log
 
+- 所有建立、接管、遷移與後續修改都必須遵守 [專案品質標準](project-quality-standard.md)；以下是不可放寬的安全底線。
 - Spreadsheet ID、Form ID、文件範本 ID、Folder ID、API Key 與第三方 Token 不得硬寫進原始碼。
 - Agent 建立 Script Properties 的讀取、必要欄位檢查與中文錯誤訊息；實際敏感值由使用者直接在 Apps Script 專案設定輸入。
 - Agent 不得要求使用者把 API Key、Token、密碼或 OAuth 憑證貼進對話。
@@ -60,3 +61,5 @@
 - 建立 GitHub repository
 - 設定 Git remote
 - `git push`
+
+若由 Agent 撰寫設定函式讓使用者建立觸發條件，仍須先顯示處理函式、事件來源、事件類型、執行帳號及頻率。設定函式必須先檢查既有觸發條件，重複執行不得建立副本；實際執行與 UI 驗證由使用者完成。

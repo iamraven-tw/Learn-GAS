@@ -61,9 +61,9 @@ npm exec -- clasp --help
 
 沒有 bundler、建置命令或輸出驗證時，停止推送並改用 `.gs`，不得臨時把副檔名從 `.ts` 改成 `.gs` 假裝完成轉譯。
 
-## Agent-first 教學循環
+## Agent-first 修改循環
 
-教學時不要求使用者複製貼上或修改 Apps Script 程式。每次修改固定由 Agent：
+教學與實際專案都不要求使用者複製貼上或修改 Apps Script 程式。每次修改固定由 Agent：
 
 1. 在本機撰寫程式、繁體中文註解、中文 Log 與測試。
 2. 執行語法、型別、格式及可在本機完成的測試。
@@ -72,7 +72,7 @@ npm exec -- clasp --help
 5. 取得使用者確認後執行 `clasp push`。
 6. 引導執行 Apps Script 測試函式，並查看編輯器下方的執行記錄。
 
-Script Properties 的實際值不由 `clasp` 專案檔管理。Agent 只建立屬性讀取與檢查程式；API Key、第三方 Token 等敏感值由使用者直接在 Apps Script 專案設定輸入，不經對話、原始碼、測試或 Git。
+實際專案的 Script Properties、測試、繁體中文 Log 與觸發器函式必須遵守 [專案品質標準](project-quality-standard.md)。Script Properties 的實際值不由 `clasp` 專案檔管理。Agent 只建立屬性讀取與檢查程式；API Key、第三方 Token 等敏感值由使用者直接在 Apps Script 專案設定輸入，不經對話、原始碼、測試或 Git。
 
 ## 拉取與部署
 

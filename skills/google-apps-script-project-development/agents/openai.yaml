@@ -1,4 +1,4 @@
 interface:
   display_name: "Google Apps Script 專案開發"
   short_description: "安全建立、接管、同步與部署 Apps Script 專案"
-  default_prompt: "使用 $google-apps-script-project-development 幫我處理 Google Apps Script 專案。先檢查環境、專案目錄與 Git，再進行建立、接管或修改。程式與終端機操作由你處理；每個可驗收修改通過測試後建立本機 commit。預設不要操作我的 UI；請使用已核對的繁體中文介面名稱，一次提供一個操作與成功判斷，只有我明確要求時才協助操作 UI。任何 clasp push、觸發器、部署或 GitHub 遠端操作前，先顯示目標與影響並取得我的確認。發生錯誤時使用除錯技能。"
+  default_prompt: "使用 $google-apps-script-project-development 幫我處理 Google Apps Script 專案。先檢查環境、專案目錄與 Git，再依建立、接管或遷移的個別流程執行。所有實際專案比照教學技能，強制執行 Script Properties 檢查、正常／錯誤／重複執行測試、可見成果驗證與可讀的繁體中文 Log；需要觸發器時，建立防止重複的設定與檢查函式讓我親自執行。程式與終端機操作由你處理；每個可驗收修改通過本機測試後建立本機 commit。預設不要操作我的 UI；請使用已核對的繁體中文介面名稱，一次提供一個操作與成功判斷，只有我明確要求時才協助操作 UI。任何 clasp push、觸發器、部署或 GitHub 遠端操作前，先顯示目標與影響並取得我的確認。發生錯誤時使用除錯技能。"
