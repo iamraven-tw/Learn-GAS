@@ -30,20 +30,21 @@
 Agent 預設不操作使用者 UI。使用者親自完成：
 
 1. 先在尚未設定 `SPREADSHEET_ID` 時執行設定檢查。
-2. 開啟「專案設定」。
-3. 在「指令碼屬性」新增 `SPREADSHEET_ID`。
-4. 從自己的練習試算表網址辨識 ID，直接貼入屬性值。
-5. 儲存後不要把該值貼進對話或截圖公開。
+2. 將一般 Google Sheets 練習試算表 URL 貼給 Agent。
+3. Agent 擷取 ID，並說明它位於 `/spreadsheets/d/「試算表 ID」/edit`。
+4. Agent 提供可複製的完整 ID。
+5. 開啟「專案設定」，在「指令碼屬性」新增 `SPREADSHEET_ID`。
+6. 使用者親自貼入 ID 並儲存。
 
-Agent 應用畫面位置與範例網址結構說明如何辨識 ID，但不得要求使用者回傳實際值。
+一般 Google 資源 URL／ID 不是密碼，可由使用者主動提供給 Agent 協助擷取；仍不得寫入程式、測試、Log、Git 或公開截圖。若網址含 Token、簽章或其他驗證資料，則視為敏感值，不可貼進對話。
 
 ## Script Properties
 
 | 名稱 | 用途 | 敏感性 | Log |
 |---|---|---|---|
-| `SPREADSHEET_ID` | 指定本課共用試算表 | 不是密碼，但不公開 | 只顯示已設定／未設定 |
+| `SPREADSHEET_ID` | 指定本課共用試算表 | 非密碼，仍不寫入程式、Log 或 Git | 只顯示已設定／未設定 |
 
-同時說明未來的 `FORM_ID`、`DOC_TEMPLATE_ID`、`OUTPUT_FOLDER_ID`、`TEST_EMAIL`、API Key 與第三方 Token 都採同一原則。Google 密碼與 OAuth Token 永遠不得存入。
+未來的 `FORM_ID`、`DOC_TEMPLATE_ID`、`OUTPUT_FOLDER_ID` 等非敏感 Google 資源設定，都使用相同的 URL 擷取與使用者自行輸入流程。`TEST_EMAIL` 是個人資料；API Key、第三方 Token、Client Secret、Webhook Secret 與 Private Key 是敏感值，Agent 只提供屬性名稱，由使用者自行輸入。Google 密碼與 OAuth Token 永遠不得存入。
 
 ## 權限說明
 
@@ -60,12 +61,13 @@ Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git
 每次操作前，Agent 都先說明檔案、函式、用途與預期結果：
 
 1. 點開 `02_Config.gs`，在尚未設定 `SPREADSHEET_ID` 時選擇 `checkLesson02Settings` 並執行，確認看到缺少設定且沒有資料寫入。
-2. 使用者到「專案設定 → 指令碼屬性」新增並儲存 `SPREADSHEET_ID`。
-3. 回到 `02_Config.gs`，再次執行 `checkLesson02Settings`，確認只顯示「已設定」，不顯示實際值。
-4. 執行 `testLesson02Normal`，確認能開啟正確試算表。
-5. 執行 `testLesson02MissingSetting`，使用注入的缺漏值測試錯誤處理，不刪除真實設定。
-6. 執行 `testLesson02Repeat`，確認重複讀取不改變資料。
-7. 查看編輯器下方的「執行記錄」。
+2. 使用者將練習試算表 URL 貼給 Agent；Agent 擷取並說明 `SPREADSHEET_ID` 所在位置。
+3. 使用者到「專案設定 → 指令碼屬性」新增並儲存 `SPREADSHEET_ID`。
+4. 回到 `02_Config.gs`，再次執行 `checkLesson02Settings`，確認只顯示「已設定」，不顯示實際值。
+5. 執行 `testLesson02Normal`，確認能開啟正確試算表。
+6. 執行 `testLesson02MissingSetting`，使用注入的缺漏值測試錯誤處理，不刪除真實設定。
+7. 執行 `testLesson02Repeat`，確認重複讀取不改變資料。
+8. 查看編輯器下方的「執行記錄」。
 
 ## 預期 Log
 
