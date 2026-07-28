@@ -620,6 +620,48 @@ def validate_project_policy() -> list[str]:
     return errors
 
 
+def validate_application_route_order() -> list[str]:
+    """確認首頁選項與後續分支使用相同的名稱及編號順序。"""
+    path = PROJECT_ROOT / "references" / "basic-application-routing.md"
+    content = path.read_text(encoding="utf-8")
+    expected_routes = [
+        ("1. 建立實際專案", "## 分支一：建立免費基礎專案"),
+        ("2. 接管既有 Apps Script", "## 分支二：接管既有基礎專案"),
+        (
+            "3. 遷移 Excel VBA／既有自動化",
+            "## 分支三：遷移 Excel VBA／既有自動化",
+        ),
+        ("4. 進入教學模式", "## 分支四：教學模式"),
+    ]
+    errors: list[str] = []
+    menu_positions: list[int] = []
+    branch_positions: list[int] = []
+
+    for menu_item, branch_heading in expected_routes:
+        menu_position = content.find(menu_item)
+        branch_position = content.find(branch_heading)
+        if menu_position == -1:
+            errors.append(f"免費基礎應用分流缺少選項：{menu_item}")
+        else:
+            menu_positions.append(menu_position)
+        if branch_position == -1:
+            errors.append(f"免費基礎應用分流缺少對應分支：{branch_heading}")
+        else:
+            branch_positions.append(branch_position)
+
+    # 不只檢查文字存在，也要避免選單與文件分支再次出現順序不一致。
+    if len(menu_positions) == len(expected_routes) and menu_positions != sorted(
+        menu_positions
+    ):
+        errors.append("免費基礎應用分流的首頁選項順序不正確")
+    if len(branch_positions) == len(expected_routes) and branch_positions != sorted(
+        branch_positions
+    ):
+        errors.append("免費基礎應用分流的後續分支順序不正確")
+
+    return errors
+
+
 def validate_debugging_policy() -> list[str]:
     """確認除錯技能保留完整證據鏈與遠端確認。"""
     path = DEBUGGING_ROOT / "references" / "debugging-workflow.md"
@@ -687,6 +729,7 @@ def main() -> int:
         *validate_development_environment(),
         *validate_teaching_course(),
         *validate_project_policy(),
+        *validate_application_route_order(),
         *validate_debugging_policy(),
         *validate_local_markdown_links(),
     ]
