@@ -2,7 +2,7 @@
 
 ## 路線原則
 
-先由 AI Agent 建立可重現的本機 `clasp` 環境，再依 [免費基礎應用分流](basic-application-routing.md) 選擇建立實際專案、接管既有 Apps Script、遷移 Excel VBA／既有自動化或進入教學模式。
+先由 `google-apps-script-project-development` 建立可重現的本機 `clasp` 環境並完成免費基礎應用分流；使用者選擇教學模式後，再由本技能接手固定課程。
 
 第一版教學只維護一條固定路線，以個人 Google 帳號、不需信用卡、不需付費 Workspace、不需管理員身分為基線。各階段都以一個可驗證成果收尾，未通過驗收就不增加下一個服務。
 
@@ -18,7 +18,7 @@
 - 建立敏感檔案忽略規則。
 - 啟用 Apps Script API。
 - 由使用者完成正確 Google 帳號的 OAuth。
-- 教材：[開發環境](development-environment.md)。
+- 第 0 課教材與操作由 `google-apps-script-project-development` 提供。
 
 驗收：Agent 能證明專案內 `clasp` 可執行、API 與 OAuth 已完成，說明本次是沿用或補齊環境，且尚未發生遠端專案同步。
 

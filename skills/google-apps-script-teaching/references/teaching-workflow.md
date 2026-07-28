@@ -6,11 +6,11 @@
 
 ## 開始前判斷
 
-完成第 0 課後，先依 [免費基礎應用分流](basic-application-routing.md) 讓使用者選擇建立實際專案、接管既有 Apps Script、遷移 Excel VBA／既有自動化或進入教學模式。
+由 `google-apps-script-project-development` 完成第 0 課與免費基礎應用分流；使用者選擇教學模式後，再由本技能接手。
 
 選擇教學模式後，再判斷使用者屬於哪一種情境：
 
-1. **完全初學**：先完成 [第 0 課開發環境](development-environment.md)，再從活動報名與通知系統的 Google Sheets 基礎開始。
+1. **完全初學**：先使用 `google-apps-script-project-development` 完成第 0 課開發環境，再從活動報名與通知系統的 Google Sheets 基礎開始。
 2. **會寫程式但沒用過 Apps Script**：快速介紹執行環境、Google 服務、授權、配額與觸發器。
 3. **已有免費基礎自動化需求**：把真實需求拆成小節，以實際專案教學；先確認輸入、輸出、內建服務與執行入口。
 4. **已有基礎專案要維護**：先讀取現有程式、資訊清單與同步設定，再用現有架構解說。
@@ -112,7 +112,7 @@
 
 ### 8. 錯誤分流
 
-發生錯誤時完整使用 [Apps Script 全域除錯工作流程](debugging-workflow.md)。以下是初學者對話時的最小資訊，不取代全域流程。
+發生錯誤時完整使用 `google-apps-script-debugging`。以下是初學者對話時的最小資訊，不取代獨立除錯技能。
 
 先取得：
 
@@ -150,7 +150,7 @@
 
 ## 第 0 課預設教材
 
-若使用者沒有指定專案，先使用 [開發環境](development-environment.md)。
+若使用者沒有指定專案，先使用 `google-apps-script-project-development` 檢查開發環境並建立安全專案基線。
 
 第 0 課完成標準：
 

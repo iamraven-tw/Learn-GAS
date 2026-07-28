@@ -1,0 +1,4 @@
+interface:
+  display_name: "Google Apps Script 除錯"
+  short_description: "用執行證據、中文 Log 與回歸測試修正 Apps Script"
+  default_prompt: "使用 $google-apps-script-debugging 幫我診斷 Apps Script。先保護 Git 與同步狀態，再取得可重現案例和中文 Log，一次驗證一個假設，完成最小修正與回歸測試。需要 clasp push、觸發器或部署時，改由專案開發技能取得我的確認。"

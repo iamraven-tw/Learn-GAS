@@ -4,7 +4,7 @@
 
 本文件把八課學習路線轉成 AI Agent 可以逐步執行的狀態機。選擇教學模式後，Agent 先讀本文件，再只讀取目前課次的教案；不要一次把八課內容全部丟給初學者。
 
-第 0 課仍使用 [開發環境](development-environment.md)。本文件適用於第 1 至第 8 課。
+第 0 課由 `google-apps-script-project-development` 處理。本文件適用於第 1 至第 8 課。
 
 ## 固定專案
 
@@ -94,7 +94,7 @@ Agent：
 5. 搜尋憑證、Token、私人 ID、真實 Email 及其他個資。
 6. 通過後只提交本課變更，建立本機 Git commit。
 
-如果測試失敗，使用 [全域除錯工作流程](debugging-workflow.md)，不得先要求使用者推送試試看。
+如果測試失敗，使用 `google-apps-script-debugging`，不得先要求使用者推送試試看。
 
 ### C. Script Properties 檢查
 

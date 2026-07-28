@@ -1,12 +1,13 @@
-# Google Apps Script Project Guide
+# Google Apps Script Agent Skills
 
-這是一個準備公開到 GitHub 的 Agent Skill 專案，用來逐步教導使用者學習 Google Apps Script，並引導規劃、建立、驗證與維護實際專案。
+這是一組準備公開到 GitHub 的 Agent Skills，將 Google Apps Script 工作拆成「教學」「專案開發」「除錯」三個清楚責任。
 
 ## 專案目標
 
-- 先釐清 Apps Script 類型、資料來源、觸發方式與部署形式。
-- 以可見成果、權限說明、驗證與檢查點組成逐課教學。
-- 以 AI Agent 代寫程式與操作本機工具，初學者不必親自手寫。
+- `google-apps-script-teaching`：以可見成果、權限說明、測試與檢查點帶領固定課程。
+- `google-apps-script-project-development`：處理環境、Git、`clasp`、建立、接管、同步與部署。
+- `google-apps-script-debugging`：處理重現、Log、錯誤分類、最小修正與回歸測試。
+- 三個技能共同採 Agent-first；使用者不必親自手寫程式或操作終端機。
 - 初學者先由 Agent 唯讀檢查既有環境；完整就沿用，缺少時才補齊 Node.js 與專案內 `clasp`，再進入免費基礎應用分流。
 - 使用者未指定位置時，由 Agent 查詢 macOS／Windows 真正的「文件」資料夾，並使用其中的 `GoogleAppsScript/<專案名稱>`；活動報名教學預設為 `activity-registration`，不得建立在本技能儲存庫內。
 - 第一版以個人 Google 帳號可免費使用的 Apps Script 內建服務為範圍，不要求信用卡、付費 Workspace 或管理員身分。
@@ -27,56 +28,53 @@
 ├── README.md
 ├── AGENTS.md
 ├── .gitignore
+├── scripts/
+│   └── validate_skills.py
 └── skills/
-    └── google-apps-script-project-guide/
+    ├── google-apps-script-teaching/
+    │   ├── SKILL.md
+    │   ├── agents/
+    │   ├── examples/
+    │   └── references/
+    │       └── lessons/
+    ├── google-apps-script-project-development/
+    │   ├── SKILL.md
+    │   ├── agents/
+    │   ├── examples/
+    │   └── references/
+    └── google-apps-script-debugging/
         ├── SKILL.md
         ├── agents/
-        │   └── openai.yaml
-        ├── examples/
-        │   ├── activity-registration-course/
-        │   ├── basic-project/
-        │   └── first-sheet-lesson/
-        ├── references/
-        │   ├── basic-application-routing.md
-        │   ├── clasp-workflow.md
-        │   ├── course-execution-protocol.md
-        │   ├── development-environment.md
-        │   ├── debugging-workflow.md
-        │   ├── lessons/
-        │   ├── learning-path.md
-        │   ├── project-workflow.md
-        │   ├── teaching-examples.md
-        │   ├── teaching-workflow.md
-        │   └── security-and-github.md
-        └── scripts/
-            └── validate_skill.py
+        └── references/
 ```
 
 ## 驗證
 
 ```bash
-python3 skills/google-apps-script-project-guide/scripts/validate_skill.py
+python3 scripts/validate_skills.py
 ```
 
 ## 使用技能
 
-目前可直接讀取：
+依需求使用其中一個入口：
 
 ```text
-skills/google-apps-script-project-guide/SKILL.md
+skills/google-apps-script-teaching/SKILL.md
+skills/google-apps-script-project-development/SKILL.md
+skills/google-apps-script-debugging/SKILL.md
 ```
 
 正式發布前，仍需要決定授權條款、補齊實際使用測試，並檢查公開內容中沒有帳號、Script ID、OAuth 憑證或其他私人資訊。
 
 ## 預設教學起點
 
-當使用者沒有指定程度或專案時，先使用：
+使用者要學習時，先使用：
 
 ```text
-skills/google-apps-script-project-guide/references/development-environment.md
+skills/google-apps-script-teaching/SKILL.md
 ```
 
-由 Agent 完成系統健檢；既有環境完整就跳過安裝，缺少時才準備專案內 `clasp`。確認 Apps Script API 與 OAuth 後，依免費基礎應用分流選擇建立、接管、遷移盤點或教學模式。
+教學技能會先轉交專案開發技能完成第 0 課環境健檢；既有環境完整就跳過安裝，缺少時才補齊。進入課程後沿用同一個「活動報名與通知系統」，發生錯誤時轉用除錯技能。
 
 ## 主要參考資料
 

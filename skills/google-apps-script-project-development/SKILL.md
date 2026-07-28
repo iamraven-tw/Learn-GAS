@@ -1,0 +1,55 @@
+---
+name: google-apps-script-project-development
+description: 建立、接管、遷移、同步與準備部署 Google Apps Script 專案。當使用者提到開發環境、Node.js、Git、clasp、appsscript.json、新專案、既有專案、Script ID、OAuth、push、trigger、deployment、GitHub 或實際自動化需求時使用。
+---
+
+# Google Apps Script 專案開發
+
+## 責任
+
+本技能負責開發環境、需求分流、專案架構、本機檔案、Git、`clasp`、OAuth、遠端同步、觸發器與部署確認。逐課教學內容交由 `google-apps-script-teaching`；發生錯誤時使用 `google-apps-script-debugging`。
+
+## 執行順序
+
+1. 讀取 [專案工作流程](references/project-workflow.md)。
+2. 第一次使用或環境狀態不明時，讀取 [開發環境](references/development-environment.md)，先檢查再決定是否安裝。
+3. 讀取 [免費基礎應用分流](references/basic-application-routing.md)，判斷建立、接管、遷移盤點或轉入教學技能。
+4. 需要操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
+5. 只要涉及 Git、GitHub、帳號、OAuth、私人 ID、觸發器或部署，就讀取 [安全與 GitHub](references/security-and-github.md)。
+6. 遇到任何錯誤或異常結果，使用 `google-apps-script-debugging`；不得用強制推送、過寬權限或公開部署掩蓋問題。
+
+## 開發原則
+
+- Agent 處理終端機命令、程式、本機檔案、驗證與 Git；使用者只處理系統授權、Google OAuth、必要設定值與遠端操作確認。
+- 進入專案後先檢查 Git repository、分支與既有變更。
+- 除非使用者明確指示不用 Git，每個可獨立驗收的修改通過測試後，主動建立只包含本次變更的本機 commit。
+- 使用者未指定位置時，查詢作業系統真正的「文件」資料夾，使用其中的 `GoogleAppsScript/<專案名稱>`。
+- `clasp` 預設安裝於專案內並固定版本，不以全域安裝為預設。
+- OAuth 與 Apps Script API 已由唯讀命令驗證時直接沿用，不重複詢問 Google 帳號。
+- 新程式優先使用 TypeScript；輕量 `.gs` 專案依現有慣例。
+- 所有新程式碼加入必要的繁體中文註解與可診斷的繁體中文 Log。
+- `appsscript.json` 只使用完成需求所需的最小 OAuth scopes。
+- `.clasprc.json`、`.clasp.json`、OAuth 憑證、API Key、Token、私人 ID 與測試個資不得進入 Git 或回覆。
+
+## 遠端確認
+
+執行以下動作前必須顯示目標、影響與待處理摘要，取得使用者明確確認：
+
+- 建立遠端 Apps Script 或綁定型 Google 檔案。
+- `clasp pull` 或 `clasp push`。
+- 建立、更新或刪除觸發器。
+- 建立、更新或刪除 deployment。
+- 建立 GitHub repository、設定 remote 或執行 `git push`。
+
+確認只適用於當次摘要，不延伸到後續操作。
+
+## 第一版範圍
+
+- 個人 Google 帳號可使用。
+- 不需要信用卡、付費 Workspace 或管理員身分。
+- 使用 Apps Script 內建服務、基礎觸發器及簡單 Web App／Webhook。
+- 進階 Google 服務、Add-on、Google Chat App、Admin SDK、標準 Google Cloud 專案、外部付費 API 與 Marketplace 留待下一版。
+
+## 交付
+
+回報本機路徑、專案類型、Git commit、測試結果、待推送檔案、OAuth 影響、已完成遠端操作與尚未驗證項目。命令成功不等於遠端完成，必須查驗實際 Apps Script 與 Google Workspace 結果。

@@ -1,0 +1,57 @@
+---
+name: google-apps-script-teaching
+description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Script。當使用者提到學習、教學模式、第幾課、活動報名與通知系統，或想練習 Sheets、Script Properties、Forms、批次處理、Docs、Drive、Gmail 草稿、觸發器、Web App 或 Webhook 時使用。
+---
+
+# Google Apps Script 教學
+
+## 責任
+
+本技能只負責教學內容、課程進度、逐課驗收及初學者說明。開發環境、Git、`clasp`、建立或接管遠端專案與部署操作交由 `google-apps-script-project-development`；發生錯誤時使用 `google-apps-script-debugging`。
+
+## 執行順序
+
+1. 讀取 [教學工作流程](references/teaching-workflow.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
+2. 讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次。
+3. 只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
+4. 第 0 課、Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
+5. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
+
+## 教學原則
+
+- 這是 Agent-first 課程：Agent 撰寫程式、測試、繁體中文註解與 Log；不要求初學者手寫或貼上程式。
+- 全程沿用同一個「活動報名與通知系統」，預設本機專案名稱為 `activity-registration`。
+- 每次只推進一個可驗收步驟，開頭先說明完成後會看到什麼。
+- 使用者只處理必要的 Google OAuth、Script Properties 輸入、遠端操作確認與結果判讀。
+- 每課都包含 Script Properties 檢查、正常測試、錯誤測試、重複執行測試、繁體中文 Log、可見結果與使用者檢查點。
+- 第 4 課另測試零筆、一筆與多筆；第 7 課驗證真實觸發；第 8 課驗證實際部署網址及 Webhook 重送。
+- 主要 Log 從 Apps Script 編輯器下方的「執行記錄」查看；背景觸發器、Web App 與 Webhook 改看左側「執行項目」。
+- API Key、Token、Email 與各種 Google 資源 ID 不得硬寫進程式、測試、Log、對話或 Git。
+- 不因程式已推送或畫面已出現程式就宣布完成；必須有實際執行與 Google 服務中的可見結果。
+
+## 固定課程
+
+0. 開發環境檢查與設定。
+1. Google Sheets 基礎讀寫。
+2. Script Properties 與設定檢查。
+3. Google Forms 收集資料與資料驗證。
+4. Google Sheets 批次處理。
+5. Google Docs／Drive 產生文件。
+6. Gmail 建立郵件草稿。
+7. 表單觸發器與時間觸發器。
+8. Web App／Webhook。
+
+第一版只使用個人 Google 帳號可使用的免費基礎服務，不加入付費 Workspace、管理員功能、進階服務、標準 Google Cloud 專案或外部付費 API。
+
+## 完成標準
+
+每課只有同時符合以下條件才可標記完成：
+
+- 本課程式與測試已由 Agent 完成。
+- 專案開發技能已完成本機驗證、Git commit 與經確認的 `clasp push`。
+- 必要 Script Properties 已驗證且沒有洩漏實際值。
+- 正常、錯誤與重複執行測試都有證據。
+- 使用者已查看可見結果與繁體中文 Log。
+- 使用者完成本課的理解檢查點。
+
+課程進度只記錄不含 Script ID、Deployment ID、Email、Token 或其他個資的狀態。

@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""驗證三個 Google Apps Script 技能的結構、契約與安全基線。"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+SKILLS_ROOT = REPOSITORY_ROOT / "skills"
+TEACHING_ROOT = SKILLS_ROOT / "google-apps-script-teaching"
+PROJECT_ROOT = SKILLS_ROOT / "google-apps-script-project-development"
+DEBUGGING_ROOT = SKILLS_ROOT / "google-apps-script-debugging"
+
+EXPECTED_SKILLS = {
+    TEACHING_ROOT: "google-apps-script-teaching",
+    PROJECT_ROOT: "google-apps-script-project-development",
+    DEBUGGING_ROOT: "google-apps-script-debugging",
+}
+
+
+def validate_required_files() -> list[str]:
+    """確認三個技能與主要教材都存在。"""
+    required_files = [
+        REPOSITORY_ROOT / "README.md",
+        REPOSITORY_ROOT / ".gitignore",
+        TEACHING_ROOT / "SKILL.md",
+        TEACHING_ROOT / "agents" / "openai.yaml",
+        TEACHING_ROOT / "references" / "teaching-workflow.md",
+        TEACHING_ROOT / "references" / "teaching-examples.md",
+        TEACHING_ROOT / "references" / "learning-path.md",
+        TEACHING_ROOT / "references" / "course-execution-protocol.md",
+        TEACHING_ROOT
+        / "examples"
+        / "activity-registration-course"
+        / "course-progress-template.md",
+        TEACHING_ROOT / "examples" / "first-sheet-lesson" / "README.md",
+        TEACHING_ROOT / "examples" / "first-sheet-lesson" / "Code.gs",
+        PROJECT_ROOT / "SKILL.md",
+        PROJECT_ROOT / "agents" / "openai.yaml",
+        PROJECT_ROOT / "references" / "project-workflow.md",
+        PROJECT_ROOT / "references" / "development-environment.md",
+        PROJECT_ROOT / "references" / "basic-application-routing.md",
+        PROJECT_ROOT / "references" / "clasp-workflow.md",
+        PROJECT_ROOT / "references" / "security-and-github.md",
+        PROJECT_ROOT / "examples" / "basic-project" / "src" / "Code.ts",
+        PROJECT_ROOT
+        / "examples"
+        / "basic-project"
+        / "src"
+        / "appsscript.json",
+        DEBUGGING_ROOT / "SKILL.md",
+        DEBUGGING_ROOT / "agents" / "openai.yaml",
+        DEBUGGING_ROOT / "references" / "debugging-workflow.md",
+    ]
+    return [
+        f"缺少必要檔案：{path.relative_to(REPOSITORY_ROOT)}"
+        for path in required_files
+        if not path.is_file()
+    ]
+
+
+def validate_skill_entrypoints() -> list[str]:
+    """確認 repository 只有三個預期的 SKILL.md 入口。"""
+    expected_paths = {root / "SKILL.md" for root in EXPECTED_SKILLS}
+    actual_paths = set(SKILLS_ROOT.glob("*/SKILL.md"))
+    errors: list[str] = []
+
+    for path in sorted(expected_paths - actual_paths):
+        errors.append(f"缺少技能入口：{path.relative_to(REPOSITORY_ROOT)}")
+    for path in sorted(actual_paths - expected_paths):
+        errors.append(f"發現非預期技能入口：{path.relative_to(REPOSITORY_ROOT)}")
+
+    for root, expected_name in EXPECTED_SKILLS.items():
+        path = root / "SKILL.md"
+        if not path.is_file():
+            continue
+
+        content = path.read_text(encoding="utf-8")
+        match = re.match(
+            r"^---\n(?P<header>.*?)\n---\n",
+            content,
+            re.DOTALL,
+        )
+        if match is None:
+            errors.append(f"{expected_name} 缺少有效 YAML frontmatter")
+            continue
+
+        header = match.group("header")
+        if f"name: {expected_name}" not in header:
+            errors.append(f"{expected_name} 的 frontmatter name 不正確")
+        if not re.search(r"^description:\s*\S+", header, re.MULTILINE):
+            errors.append(f"{expected_name} 缺少 description")
+
+    return errors
+
+
+def validate_skill_boundaries() -> list[str]:
+    """確認教學、專案開發與除錯的責任及轉接文字完整。"""
+    checks = {
+        TEACHING_ROOT / "SKILL.md": [
+            "本技能只負責教學內容",
+            "google-apps-script-project-development",
+            "google-apps-script-debugging",
+            "一次載入或展示八課內容",
+            "正常測試、錯誤測試、重複執行測試",
+        ],
+        PROJECT_ROOT / "SKILL.md": [
+            "本技能負責開發環境",
+            "google-apps-script-teaching",
+            "google-apps-script-debugging",
+            "遠端確認",
+            "clasp push",
+        ],
+        DEBUGGING_ROOT / "SKILL.md": [
+            "本技能負責所有 Apps Script",
+            "一次驗證一個假設",
+            "google-apps-script-project-development",
+            "回歸測試",
+        ],
+    }
+    errors: list[str] = []
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"技能邊界缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    old_root = SKILLS_ROOT / "google-apps-script-project-guide"
+    if (old_root / "SKILL.md").exists():
+        errors.append("舊的 google-apps-script-project-guide 入口仍存在")
+
+    return errors
+
+
+def validate_agent_prompts() -> list[str]:
+    """確認三個預設提示符合各自責任。"""
+    checks = {
+        TEACHING_ROOT / "agents" / "openai.yaml": [
+            "$google-apps-script-teaching",
+            "一次只進行一課",
+            "Script Properties",
+            "clasp push 前",
+        ],
+        PROJECT_ROOT / "agents" / "openai.yaml": [
+            "$google-apps-script-project-development",
+            "先檢查環境",
+            "本機 commit",
+            "遠端操作前",
+        ],
+        DEBUGGING_ROOT / "agents" / "openai.yaml": [
+            "$google-apps-script-debugging",
+            "可重現案例",
+            "一次驗證一個假設",
+            "回歸測試",
+        ],
+    }
+    errors: list[str] = []
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"預設提示缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+    return errors
+
+
+def validate_manifest() -> list[str]:
+    """確認基本專案 manifest 可解析且不預先擴張 OAuth scopes。"""
+    manifest_path = (
+        PROJECT_ROOT
+        / "examples"
+        / "basic-project"
+        / "src"
+        / "appsscript.json"
+    )
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        return [f"範例 appsscript.json 無法解析：{error}"]
+
+    errors: list[str] = []
+    if manifest.get("runtimeVersion") != "V8":
+        errors.append("範例 appsscript.json 必須使用 V8 runtime")
+    if "oauthScopes" in manifest:
+        errors.append("基本範例不應預先加入 OAuth scopes")
+    return errors
+
+
+def validate_sensitive_files() -> list[str]:
+    """避免把 clasp 憑證或私人專案對應檔加入 repository。"""
+    forbidden_names = {".clasprc.json", ".clasp.json"}
+    errors: list[str] = []
+    for path in REPOSITORY_ROOT.rglob("*"):
+        if path.is_file() and path.name in forbidden_names:
+            errors.append(
+                f"發現不應提交的檔案：{path.relative_to(REPOSITORY_ROOT)}"
+            )
+    return errors
+
+
+def validate_first_lesson() -> list[str]:
+    """確認第一課具備設定、正常、錯誤與重複測試。"""
+    path = TEACHING_ROOT / "examples" / "first-sheet-lesson" / "Code.gs"
+    content = path.read_text(encoding="utf-8")
+    required_fragments = [
+        "function setupLessonSheet()",
+        "function checkLesson01Settings()",
+        "function testLesson01Normal()",
+        "function testLesson01Error()",
+        "function testLesson01Repeat()",
+        "活動報名資料",
+        "setValues",
+        "[開始]",
+        "[設定]",
+        "[成功]",
+        "[失敗]",
+        "[略過]",
+        "//",
+    ]
+    return [
+        f"第一課程式缺少必要內容：{fragment}"
+        for fragment in required_fragments
+        if fragment not in content
+    ]
+
+
+def validate_development_environment() -> list[str]:
+    """確認專案開發技能保留跨平台與先檢查再安裝原則。"""
+    path = PROJECT_ROOT / "references" / "development-environment.md"
+    content = path.read_text(encoding="utf-8")
+    required_fragments = [
+        "Agent-first",
+        "核心原則：先檢查，再決定是否安裝",
+        "GoogleAppsScript/<專案名稱>",
+        "osascript -e 'POSIX path of (path to documents folder)'",
+        "[Environment]::GetFolderPath('MyDocuments')",
+        "activity-registration",
+        "skills/google-apps-script-*",
+        "WSL 解析方式",
+        "第三階段：安裝 Git 並建立安全基線",
+        "git diff --cached --check",
+        "本機 commit 是版本紀錄，不是異機備份",
+        "npm exec -- clasp --version",
+        "npm.cmd exec -- clasp --version",
+        "不再詢問「要使用哪個 Google 帳號」",
+        "未執行 pull、push 或部署",
+    ]
+    return [
+        f"開發環境文件缺少必要內容：{fragment}"
+        for fragment in required_fragments
+        if fragment not in content
+    ]
+
+
+def validate_teaching_course() -> list[str]:
+    """確認固定路線、教學協定與八份教案完整。"""
+    learning_path = (
+        TEACHING_ROOT / "references" / "learning-path.md"
+    ).read_text(encoding="utf-8")
+    protocol = (
+        TEACHING_ROOT / "references" / "course-execution-protocol.md"
+    ).read_text(encoding="utf-8")
+    examples = (
+        TEACHING_ROOT / "references" / "teaching-examples.md"
+    ).read_text(encoding="utf-8")
+    errors: list[str] = []
+
+    for fragment in [
+        "第一版教學只維護一條固定路線",
+        "第 2 課：Script Properties 與設定檢查",
+        "第 6 課：使用 Gmail 建立草稿",
+        "第一版教學不直接寄信",
+        "第 8 課：簡單 Web App／Webhook",
+    ]:
+        if fragment not in learning_path:
+            errors.append(f"學習路徑缺少必要內容：{fragment}")
+
+    for fragment in [
+        "每課固定對話循環",
+        "docs/course-progress.md",
+        "awaiting_push_confirmation",
+        "`clasp push` 確認",
+        "正常測試",
+        "錯誤測試",
+        "重複執行測試",
+        "google-apps-script-debugging",
+    ]:
+        if fragment not in protocol:
+            errors.append(f"教學執行協定缺少必要內容：{fragment}")
+
+    for fragment in [
+        "活動報名與通知系統",
+        "Script Properties 共同規格",
+        "中文 Log 共同規格",
+        "每課測試規格",
+        "取得使用者確認後，Agent 才執行 `clasp push`",
+    ]:
+        if fragment not in examples:
+            errors.append(f"教學案例缺少必要內容：{fragment}")
+
+    lesson_specs = {
+        "lesson-01-sheets.md": ["testLesson01Normal", "testLesson01Repeat"],
+        "lesson-02-properties.md": ["SPREADSHEET_ID", "MissingSetting"],
+        "lesson-03-forms.md": ["FORM_ID", "InvalidEmail"],
+        "lesson-04-batch.md": ["ZeroRows", "OneRow", "ManyRows"],
+        "lesson-05-docs-drive.md": ["DOC_TEMPLATE_ID", "OUTPUT_FOLDER_ID"],
+        "lesson-06-gmail.md": ["TEST_EMAIL", "只建立草稿，不寄信"],
+        "lesson-07-triggers.md": [
+            "onRegistrationFormSubmit",
+            "processPendingRegistrationsByTimer",
+        ],
+        "lesson-08-webapp-webhook.md": [
+            "doGet(e)",
+            "doPost(e)",
+            "WEBHOOK_TOKEN",
+        ],
+    }
+    common_fragments = [
+        "本課成果",
+        "Agent 實作",
+        "Script Properties",
+        "`clasp push`",
+        "遠端測試順序",
+        "預期 Log",
+        "驗收",
+        "使用者檢查點",
+    ]
+    lessons_root = TEACHING_ROOT / "references" / "lessons"
+    for filename, specific_fragments in lesson_specs.items():
+        path = lessons_root / filename
+        if not path.is_file():
+            errors.append(f"缺少逐課教案：{filename}")
+            continue
+        content = path.read_text(encoding="utf-8")
+        for fragment in [*common_fragments, *specific_fragments]:
+            if fragment not in content:
+                errors.append(f"{filename} 缺少必要內容：{fragment}")
+
+    return errors
+
+
+def validate_project_policy() -> list[str]:
+    """確認專案開發技能保留 Git、clasp、安全與分流規則。"""
+    checks = {
+        PROJECT_ROOT / "references" / "project-workflow.md": [
+            "建立 Git 安全基線",
+            "只 stage 本次由 Agent 修改的檔案",
+            "GitHub repository、remote 與 `git push`",
+            "google-apps-script-debugging",
+        ],
+        PROJECT_ROOT / "references" / "clasp-workflow.md": [
+            "建立本機 Git commit",
+            "取得使用者確認後執行 `clasp push`",
+        ],
+        PROJECT_ROOT / "references" / "security-and-github.md": [
+            "本機 Git 預設規則",
+            "Git identity 缺少時不得捏造",
+            "遠端操作確認點",
+        ],
+        PROJECT_ROOT / "references" / "basic-application-routing.md": [
+            "建立實際專案",
+            "接管既有 Apps Script",
+            "遷移 Excel VBA／既有自動化",
+            "進入教學模式",
+            "google-apps-script-teaching",
+        ],
+    }
+    errors: list[str] = []
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"專案開發規則缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+    return errors
+
+
+def validate_debugging_policy() -> list[str]:
+    """確認除錯技能保留完整證據鏈與遠端確認。"""
+    path = DEBUGGING_ROOT / "references" / "debugging-workflow.md"
+    content = path.read_text(encoding="utf-8")
+    required_fragments = [
+        "google-apps-script-teaching",
+        "google-apps-script-project-development",
+        "先重現，再修正",
+        "一次驗證一個假設",
+        "Apps Script 編輯器下方的「執行記錄」",
+        "觸發器、Web App 與 Webhook",
+        "錯誤分類",
+        "Script Properties",
+        "建立可重現測試",
+        "最小修正",
+        "git diff --cached --check",
+        "取得使用者確認後才執行 `clasp push`",
+        "遠端驗證",
+        "完成標準",
+        "全域客製規則",
+    ]
+    return [
+        f"除錯流程缺少必要內容：{fragment}"
+        for fragment in required_fragments
+        if fragment not in content
+    ]
+
+
+def validate_local_markdown_links() -> list[str]:
+    """確認 Markdown 指向的本機文件都存在。"""
+    errors: list[str] = []
+    link_pattern = re.compile(r"\[[^\]]+\]\((?!https?://)([^)#]+\.md)(?:#[^)]+)?\)")
+    for path in SKILLS_ROOT.rglob("*.md"):
+        content = path.read_text(encoding="utf-8")
+        for target in link_pattern.findall(content):
+            resolved = (path.parent / target).resolve()
+            if not resolved.is_file():
+                errors.append(
+                    f"失效文件連結：{path.relative_to(REPOSITORY_ROOT)}"
+                    f" -> {target}"
+                )
+    return errors
+
+
+def main() -> int:
+    """執行全部驗證並回傳適合 CI 使用的結束碼。"""
+    errors = [
+        *validate_required_files(),
+        *validate_skill_entrypoints(),
+        *validate_skill_boundaries(),
+        *validate_agent_prompts(),
+        *validate_manifest(),
+        *validate_sensitive_files(),
+        *validate_first_lesson(),
+        *validate_development_environment(),
+        *validate_teaching_course(),
+        *validate_project_policy(),
+        *validate_debugging_policy(),
+        *validate_local_markdown_links(),
+    ]
+
+    if errors:
+        print("技能驗證失敗：")
+        for error in errors:
+            print(f"- {error}")
+        return 1
+
+    print("三個 Google Apps Script 技能驗證通過。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
