@@ -539,6 +539,12 @@ def validate_project_policy() -> list[str]:
         PROJECT_ROOT / "references" / "project-mode-workflows.md": [
             "建立實際專案",
             "接管既有 Apps Script",
+            "從 Google 帳號選擇專案",
+            "list-scripts",
+            "建立本機接管目錄",
+            "GoogleAppsScript/<專案名稱>",
+            "clone-script",
+            "第一次抓取使用 `clone-script`",
             "唯讀盤點",
             "建立安全基線",
             "回復方式",
@@ -577,6 +583,10 @@ def validate_project_policy() -> list[str]:
         PROJECT_ROOT / "references" / "clasp-workflow.md": [
             "`clasp` 3.x 不再轉譯 TypeScript",
             "`rootDir` 指向編譯輸出",
+            "clasp list-scripts",
+            "clasp clone-script",
+            "`clone-script` 用於第一次建立本機連結",
+            "作業系統暫存目錄安裝明確固定版本",
             "教學與實際專案",
             "專案品質標準",
             "建立本機 Git commit",

@@ -86,6 +86,8 @@ Apps Script 配額可能改變。每次建立可能接近配額的郵件、排�
 
 Agent 先做唯讀盤點：
 
+- 使用已驗證的 `clasp` OAuth 執行 `list-scripts`，列出目前 Google 帳號可存取的 Apps Script 專案。
+- 讓使用者依專案名稱選擇接管目標；清單有同名專案或找不到目標時，才請使用者提供專案網址協助核對。Script ID 只在本機使用，不逐字顯示在回覆中。
 - 專案類型、來源檔與 `appsscript.json`。
 - 是否使用 `enabledAdvancedServices`。
 - 是否連接標準 Google Cloud 專案。
@@ -95,7 +97,7 @@ Agent 先做唯讀盤點：
 
 若專案完全落在第一版範圍內，才繼續接管流程。
 
-接管後續必須使用 [建立／接管流程](project-mode-workflows.md) 中的「接管既有 Apps Script」，先建立唯讀盤點、可回復基線與既有行為測試，再進行修改。
+接管後續必須使用 [建立／接管流程](project-mode-workflows.md) 中的「接管既有 Apps Script」，先將選定的遠端專案安全複製到作業系統「文件」資料夾下的 `GoogleAppsScript/<專案名稱>`，再建立唯讀盤點、可回復基線與既有行為測試。
 
 若發現進階或付費依賴：
 

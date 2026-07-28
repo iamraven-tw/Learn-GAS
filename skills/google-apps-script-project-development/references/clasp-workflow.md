@@ -29,12 +29,29 @@ npm exec -- clasp --help
 
 ## 既有專案
 
-複製既有 Apps Script 專案前：
+接管既有 Apps Script 時，先確認 Google 帳號，再由帳號清單選擇遠端專案：
 
-- 從使用者或 Apps Script 專案設定取得 Script ID。
-- 不要從猜測、搜尋結果或另一個專案複製 Script ID。
-- 先建立空目錄，再在正確目錄執行 clone。
-- clone 後比較遠端檔案與本機預期結構。
+```bash
+# 只讀確認目前 OAuth 帳號並列出該帳號可存取的專案。
+npm exec -- clasp show-authorized-user
+npm exec -- clasp list-scripts
+```
+
+- Agent 不要求使用者自行到 Apps Script 專案設定複製 Script ID；只有清單無法辨識目標時，才請使用者提供專案網址協助核對。
+- 清單中的 Script ID 只在本機選定目標，不逐字貼進回覆、Log 或 Git。
+- 使用者選定專案後，解析作業系統真正的「文件」資料夾，預設使用 `GoogleAppsScript/<專案名稱>`。
+- 目錄不存在或為空時，先完成 Git、忽略規則及專案內固定版本的 `clasp`，再執行目前版本支援的 clone：
+
+```bash
+# <選定的 Script ID> 只在本機代入，不輸出實際值。
+npm exec -- clasp clone-script "<選定的 Script ID>" --rootDir src
+```
+
+- clone 後核對 `.clasp.json`、`rootDir`、`src/appsscript.json`、遠端名稱與綁定類型，並將未修改的遠端原始狀態建立為 Git 基線。
+- 目錄已有檔案時不得直接 clone 或 pull。先確認是否已連結同一專案並保護本機變更；目標不同時改用新的安全目錄。
+- `clone-script` 用於第一次建立本機連結；`pull` 用於已有正確 `.clasp.json` 的後續同步。
+
+目標專案尚未選定、因此還沒有專案內 `clasp` 時，唯讀的 `show-authorized-user` 與 `list-scripts` 可以使用已驗證的既有 `clasp`。若電腦沒有可用版本，Agent 可在作業系統暫存目錄安裝明確固定版本，只用於帳號與清單查詢；不得安裝到技能儲存庫，也不得以未固定版本的 `npx` 取代。專案選定後，所有 clone、pull、push 與部署操作都必須改用該專案內固定版本。
 
 ## 推送前檢查
 
