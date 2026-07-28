@@ -50,6 +50,8 @@
 
 Google Workspace Add-on、Google Chat App、API executable、進階 Google 服務、外部 API 與需要標準 Google Cloud 專案的架構留到下一版。
 
+Agent 先用白話簡短說明：「獨立式像一個不固定綁住檔案的小工具；綁定型則附著在某一份 Google 檔案中。」接著根據輸入、輸出、執行入口與使用情境提出建議及理由。使用者只確認實際操作是否符合需求，不需要自行判斷技術架構。
+
 把遠端 Apps Script 專案與本機原始碼視為兩個需要明確同步的狀態，不得假設兩邊自動一致。
 
 ## 4. 建立本機結構

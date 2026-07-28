@@ -540,6 +540,9 @@ def validate_project_policy() -> list[str]:
         PROJECT_ROOT / "references" / "project-mode-workflows.md": [
             "建立實際專案",
             "接管既有 Apps Script",
+            "像一個獨立的小工具",
+            "附著在某一份 Google Sheets",
+            "由 Agent 依需求判斷並提出建議",
             "從 Google 帳號選擇專案",
             "list-scripts",
             "建立本機接管目錄",
