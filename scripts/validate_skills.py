@@ -341,6 +341,10 @@ def validate_teaching_course() -> list[str]:
             "doGet(e)",
             "doPost(e)",
             "WEBHOOK_TOKEN",
+            "WEB_APP_URL",
+            "runLesson08LocalTests",
+            "runLesson08RemoteTests",
+            "封存",
         ],
     }
     common_fragments = [

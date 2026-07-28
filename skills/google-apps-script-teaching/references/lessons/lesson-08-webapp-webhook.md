@@ -2,110 +2,158 @@
 
 ## 本課成果
 
-以實際測試網址取得系統狀態，並用 `doPost(e)` 接收不含敏感資料的假 Webhook；正常請求寫入同一份練習試算表，錯誤請求收到中文回應，相同請求重送不會重複。
+使用者會親自部署一個公開測試 Web App，以實際 `/exec` 網址查看系統狀態；接著由 Apps Script 對該網址送出四個真實 POST，驗證正常、錯誤與重送情境。試算表只新增一筆假資料，完成後封存公開測試 deployment。
 
 ## 核心概念
 
 1. `doGet(e)` 處理瀏覽器或 HTTP GET；`doPost(e)` 處理 HTTP POST。
-2. HTTP 輸入永遠視為不可信，必須先解析、驗證再寫入。
-3. Webhook 可能重送；`requestId`、`LockService` 與既有資料共同防止重複。
+2. 公開網址收到的資料一律先檢查，再決定是否寫入。
+3. Webhook 可能重送；相同 `requestId` 不可新增第二筆資料。
+
+本課主要檔案是 `08_WebApp.gs`；共用 Log 沿用 `00_Log.gs`。使用者不需要理解 HTTP 或 JSON 的程式語法。
 
 ## Agent 實作
 
-- `doGet(e)` 只顯示簡單測試狀態，不輸出設定值、帳號或內部錯誤。
-- `doPost(e)`：
-  1. 限制內容類型與可接受大小。
-  2. 安全解析 JSON。
-  3. 驗證 `WEBHOOK_TOKEN`，比較結果不得寫入 Log。
-  4. 驗證 `requestId`、姓名、Email、場次與資料來源。
-  5. 使用 `LockService` 防止同時寫入。
-  6. 依 `requestId` 去重後才寫入 Sheets。
-  7. 回傳繁體中文 JSON 與適當成功／錯誤狀態資訊。
-- 對外錯誤回應不得包含 stack trace、Script ID、屬性值或內部檔案名稱。
-- 建立以下測試入口：
+- 將 Web App、Webhook、回應與測試輔助函式集中在 `08_WebApp.gs`。
+- `doGet(e)` 只回傳簡單繁體中文 JSON 狀態，不輸出設定值、帳號、資料筆數或內部錯誤。
+- `doPost(e)` 依序完成：
+  1. 確認有 POST 本文，並限制可接受的內容類型與小型教學資料大小。
+  2. 安全解析 `e.postData.contents` 的 JSON。
+  3. 從 JSON 本文取得測試 Token，與 Script Properties 的 `WEBHOOK_TOKEN` 比較；兩者都不得寫入 Log。
+  4. 驗證 `requestId`、姓名、Email、活動場次與資料來源。
+  5. 使用 `LockService` 防止同時寫入，並保證在 `finally` 釋放鎖。
+  6. 依 `requestId` 查找既有資料，確認不存在才批次寫入 Sheets。
+  7. 回傳 `ok`、`code` 與繁體中文 `message`。
+- Token 不放網址查詢參數，也不要求使用者交給 Agent。
+- 對外回應不得包含 stack trace、Script ID、Deployment ID、屬性值、內部檔案名稱或原始例外。
+- Apps Script `TextOutput` 沒有自訂 HTTP 狀態碼的介面；本課使用應用層 `code` 區分結果，例如：
+  - `READY`
+  - `OK`
+  - `INVALID_JSON`
+  - `INVALID_TOKEN`
+  - `INVALID_DATA`
+  - `DUPLICATE`
+  - `BUSY`
+- 只建立以下給使用者操作的入口：
   - `checkLesson08Settings()`
-  - `testLesson08Normal()`
-  - `testLesson08InvalidJson()`
-  - `testLesson08InvalidToken()`
-  - `testLesson08Repeat()`
+  - `runLesson08LocalTests()`
+  - `runLesson08RemoteTests()`
+- `runLesson08LocalTests()` 使用假的 Token、設定與事件，驗證解析、欄位、驗證失敗、鎖定與去重邏輯；不得寫入真實 Sheets，也不得送出 HTTP 請求。
+- `runLesson08RemoteTests()` 從 Script Properties 讀取 `WEB_APP_URL` 與 `WEBHOOK_TOKEN`，使用 `UrlFetchApp` 對實際 `/exec` 網址依序送出：
+  1. 無效 JSON。
+  2. 錯誤的假 Token。
+  3. 一筆包含真實測試 Token 的有效假資料。
+  4. 使用相同 `requestId` 重送有效假資料。
+- 遠端測試只記錄回應的 `ok`、`code` 與中文說明，不記錄 URL、Token 或完整請求本文。
+
+`doGet` 與 `doPost` 會出現在函式選單，但它們只供實際 Web App 呼叫。Agent 必須提醒使用者不要在編輯器手動選擇這兩個函式。
 
 ## Script Properties
 
 | 名稱 | 用途 | 敏感性 |
 |---|---|---|
-| `SPREADSHEET_ID` | 寫入通過驗證的測試資料 | 不公開 |
-| `WEBHOOK_TOKEN` | 驗證測試 Webhook 來源 | 敏感 |
+| `SPREADSHEET_ID` | 寫入通過驗證的測試資料 | 非密碼，沿用第 2 課設定 |
+| `WEBHOOK_TOKEN` | 驗證測試 Webhook 來源 | 敏感，由使用者自行輸入 |
+| `WEB_APP_URL` | 指定版本化 deployment 的 `/exec` 網址 | 非密碼，仍不寫入程式、Log 或 Git |
 
-`WEBHOOK_TOKEN` 不得出現在程式碼、測試常數、Log、Git、網址查詢參數或對話中。使用者若要用外部 HTTP 工具測試，應在自己的工具祕密欄位輸入，不能把值傳給 Agent。
+### `WEBHOOK_TOKEN`
 
-使用者用自己的密碼管理器或可信任的本機產生器建立一組專用隨機測試值，直接輸入 Apps Script「專案設定 → 指令碼屬性」。Agent 不查看、不代收，也不要求使用者回傳。這組值不得重用 Google 密碼或其他服務的正式 Token。
+使用者用自己的密碼管理器或可信任的本機產生器建立一組專用隨機測試值，直接輸入 Apps Script「專案設定 → 指令碼屬性」。Agent 不查看、不代收，也不要求使用者回傳。這組值不得重用 Google 密碼、OAuth Token 或其他正式服務的秘密。
 
-本課藉此複習 API Key 與第三方 Token：它們也應採相同的設定與不輸出原則，但第一版不實際串接外部付費 API。
+Token 只放在 HTTPS POST 的 JSON 本文，不放網址查詢參數、程式、測試常數、Log、Git 或對話。
+
+### `WEB_APP_URL`
+
+部署後，使用者可將 `/exec` URL 貼給 Agent。Agent 說明網址中的 `/s/「Deployment ID」/exec` 結構並提供可複製的完整 URL，再由使用者親自在指令碼屬性填入 `WEB_APP_URL`。不得把 URL 寫進程式、Log 或 Git。
+
+`checkLesson08Settings()` 在部署前允許 `WEB_APP_URL` 尚未設定，並顯示「準備部署」；部署後三項設定都存在時，才顯示「準備遠端測試」。
 
 ## 權限與部署說明
 
-本課新增 Web App 部署。部署前 Agent 必須依目前 Google 介面說明並確認：
+本課新增 Web App deployment 與 `UrlFetchApp` 對外請求權限。使用者建立 deployment 前，Agent 必須說明：
 
-- 執行身分。
-- 哪些人可以存取。
-- 網址是否只用於測試。
-- 公開入口會以建立者權限處理哪些資料。
-- 第一版禁止付款資料、密碼、OAuth Token 或其他敏感個資。
+- 執行身分選擇部署者，外部請求會以部署者權限寫入指定練習試算表。
+- 存取權選擇「任何人，包括未登入者」；介面文字可能因帳號而異。
+- 這會建立一個公開網址，任何人都能送出請求，但只有持有正確測試 Token 的資料才可通過驗證。
+- 第一版禁止付款資料、密碼、OAuth Token、真實個資或正式第三方資料。
+- 如果帳號沒有匿名公開選項，停止本課部署，不改用其他權限假裝完成 Webhook。
 
-開發測試網址與正式部署網址用途不同；必須用實際部署網址驗證，不以部署畫面顯示成功作為完成證據。
+開發測試網址以 `/dev` 結尾，只供專案編輯者測試最新儲存程式；本課實際 Webhook 驗證使用版本化 deployment 的 `/exec` 網址。`clasp push` 只更新專案程式；若部署後再修改程式，使用者必須到「管理部署作業」更新 deployment 至新版本，`/exec` 才會執行新程式。
 
-## 三個確認點
+## 確認點
 
-1. `clasp push`：更新 Web App 程式。
-2. 建立或更新 deployment：顯示執行身分、存取者與資料範圍。
-3. 實際對外 POST：顯示將送出的欄位，確認只是假資料且不包含 Token 以外的秘密。
+以下操作分開確認：
 
-每個確認只適用於當次摘要。未獲確認不得部署、更新部署或送出實際 Webhook。
+1. `clasp push`：只更新程式，不部署，也不送出 HTTP 請求。
+2. 建立公開 deployment：顯示執行身分、匿名存取、資料範圍與公開風險，再由使用者操作 UI。
+3. 實際遠端測試：顯示將送出四個 POST、假資料欄位及預期只新增一筆，再由使用者執行測試函式。
+4. 封存 deployment：全部驗收完成後取得確認，再由使用者操作 UI。
+
+每個確認只適用於當次摘要。未獲確認不得推送、部署、更新 deployment、送出實際 POST 或封存 deployment。
 
 ## 遠端測試順序
 
-1. 使用者在專案設定新增 `WEBHOOK_TOKEN`，不把值貼進對話。
-2. 執行 `checkLesson08Settings()`。
-3. 在編輯器執行 `testLesson08Normal()`。
-4. 執行 `testLesson08InvalidJson()`。
-5. 執行 `testLesson08InvalidToken()`。
-6. 執行 `testLesson08Repeat()`。
-7. 取得使用者確認後建立測試 deployment。
-8. 用實際網址測試 `doGet`。
-9. 由使用者在自己的測試工具或教學測試頁輸入 `WEBHOOK_TOKEN`，送出一筆假 POST。
-10. 用相同 `requestId` 重送一次。
-11. 核對 HTTP 回應、試算表與左側「執行項目」。
+Agent 每次只引導目前這個動作，並先說明檔案、函式、用途與預期結果：
+
+1. 使用者在「專案設定 → 指令碼屬性」新增 `WEBHOOK_TOKEN`，不把值貼進對話。
+2. 點開 `08_WebApp.gs`，選擇 `checkLesson08Settings`。用途是檢查部署前設定；預期顯示「準備部署」，而且不連外、不寫入資料。
+3. 選擇 `runLesson08LocalTests`。用途是測試解析、驗證、鎖定與去重；預期全部通過，而且沒有遠端副作用。
+4. Agent 顯示公開 deployment 摘要並取得使用者確認。
+5. 使用者點擊「部署」→「新增部署作業」→ 類型選擇「網頁應用程式」，設定：
+   - 執行身分：部署者。
+   - 存取權：任何人，包括未登入者。
+6. 使用者完成授權並部署，複製以 `/exec` 結尾的實際網址。
+7. 使用者將 `/exec` URL 貼給 Agent；Agent 說明結構後，使用者親自在指令碼屬性新增 `WEB_APP_URL`。
+8. 再次執行 `checkLesson08Settings`，預期顯示「準備遠端測試」，不顯示 Token 或 URL。
+9. 使用者在瀏覽器開啟 `/exec` URL，確認看到 `READY` 與繁體中文狀態。
+10. Agent 顯示四個實際 POST 的欄位與預期結果，取得使用者確認。
+11. 使用者回到 `08_WebApp.gs`，選擇 `runLesson08RemoteTests`。預期依序得到 `INVALID_JSON`、`INVALID_TOKEN`、`OK`、`DUPLICATE`；若有效測試資料已存在，正常請求也可回傳 `DUPLICATE`，但資料總數不得增加。
+12. 使用者到試算表確認同一個教學 `requestId` 只有一筆資料。
+13. 使用者到左側「執行項目」查看實際 GET 與 POST 的背景執行結果。
+14. Agent 取得封存確認後，使用者點擊「部署」→「管理部署作業」，選取本課公開 deployment 並封存。
+15. 使用者再次開啟原 `/exec` URL，確認公開測試入口已不可使用。
+
+若部署後修正程式，必須先完成本機驗證與新的 Git commit，再經確認執行 `clasp push`，接著由使用者更新 deployment 版本，最後重新執行實際 `/exec` 測試。
 
 ## 預期 Log 與回應
 
 ```text
-[開始] 收到 Webhook 測試請求
-[設定] SPREADSHEET_ID=已設定｜WEBHOOK_TOKEN=已設定
-[成功] Webhook 測試資料已寫入｜新增=1
-[失敗] Webhook JSON 格式不正確｜未寫入資料
-[失敗] Webhook 驗證失敗｜未寫入資料
-[略過] requestId 已處理｜沒有重複新增
+[開始] 檢查第 8 課設定
+[設定] SPREADSHEET_ID=已設定｜WEBHOOK_TOKEN=已設定｜WEB_APP_URL=已設定
+[成功] 本機測試完成｜通過=5｜沒有遠端副作用
+[開始] 準備執行實際 Webhook 測試｜請求數=4
+[失敗] Webhook JSON 格式不正確｜code=INVALID_JSON｜未寫入資料
+[失敗] Webhook 驗證失敗｜code=INVALID_TOKEN｜未寫入資料
+[成功] Webhook 測試資料已寫入｜code=OK｜新增=1
+[略過] requestId 已處理｜code=DUPLICATE｜沒有重複新增
 ```
 
-對外回應使用簡短中文，例如：
+對外回應使用簡短繁體中文 JSON：
 
 ```json
-{"ok":true,"message":"已收到測試報名資料"}
+{"ok":true,"code":"OK","message":"已收到測試報名資料"}
 ```
 
-不得回傳原始例外或屬性值。
+```json
+{"ok":false,"code":"INVALID_TOKEN","message":"Webhook 驗證失敗"}
+```
+
+Log 與回應不得包含 Token、完整 URL、完整請求本文、原始例外或 Script Properties 實際值。
 
 ## 驗收
 
-- 正常：實際網址的 GET 與一筆有效 POST 都成功。
-- 錯誤：無效 JSON 與錯誤 Token 都沒有寫入資料，並收到不洩漏內部資訊的中文回應。
-- 重複：相同 `requestId` 重送不新增第二筆。
-- 設定：Token 只顯示已設定，未出現在任何 Log、Git 或回應。
-- 可見：試算表只新增一筆 Webhook 假資料。
-- 部署：deployment 清單與實際網址都已查驗。
+- 設定：Token 與 URL 只顯示已設定／未設定，不顯示實際值。
+- 本機測試：解析、驗證、鎖定與去重都通過，而且沒有遠端副作用。
+- GET：瀏覽器透過實際 `/exec` 網址看到 `READY` 與繁體中文狀態。
+- 正常 POST：一筆有效假資料寫入練習試算表。
+- 錯誤 POST：無效 JSON 與錯誤 Token 都沒有寫入資料。
+- 重送：相同 `requestId` 沒有新增第二筆。
+- 可診斷：使用者能從回應 `code`、試算表與「執行項目」判斷結果。
+- 安全：Token 未出現在對話、程式、測試、URL、Log、Git 或回應。
+- 部署：使用者理解 `/dev`、`/exec` 與版本更新差異，並已封存公開測試 deployment。
 
 ## 使用者檢查點
 
-請使用者說明：「為什麼 Webhook 即使第一次通常只送一次，程式仍要處理重送？」並指出哪三個地方都不能出現 `WEBHOOK_TOKEN` 實際值。
+請使用者用自己的話回答：「為什麼 `clasp push` 成功，不代表 `/exec` 已經使用新程式？」並指出哪個畫面可以更新或封存 deployment、哪三種證據可以證明 Webhook 重送沒有新增第二筆。
 
-完成後，Agent 回顧八課成果、列出目前仍啟用的觸發器與 deployment，詢問使用者是否要保留或另行清理；未獲確認不得刪除。
+完成後，Agent 回顧八課成果，確認沒有遺留測試觸發器或公開 deployment；若使用者要刪除測試資料或 Script Properties，必須另行取得確認。
