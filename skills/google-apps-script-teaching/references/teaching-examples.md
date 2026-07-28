@@ -4,7 +4,7 @@
 
 教學模式使用同一個「活動報名與通知系統」逐步擴充，不讓初學者在每一課重新理解不同情境。三個案例合起來涵蓋 Google Sheets、Google Forms、Google Docs、Google Drive、Gmail、觸發器、Web App、Webhook、資料驗證與批次處理。
 
-所有程式、終端機命令及本機檔案由 AI Agent 處理。使用者不需要親自寫程式，但必須學會操作 Apps Script UI，親自執行遠端測試、查看 Log、檢查 Google 服務中的實際成果，並處理必要的 Google 登入、OAuth、Script Properties 輸入及遠端操作確認。
+所有程式、終端機命令及本機檔案由 AI Agent 處理。使用者不需要親自寫程式，只需學會活動報名與通知系統實作流程中當下必要的 UI 操作，親自執行遠端測試、查看 Log、檢查 Google 服務中的實際成果，並處理必要的 Google 登入、OAuth、Script Properties 輸入及遠端操作確認。沒有實際用到的介面不強迫教學。
 
 ## 案例一：報名資料收集
 
