@@ -302,6 +302,14 @@ def validate_teaching_course() -> list[str]:
         "直式",
         "橫式",
         "generateEnvelopeDocuments",
+        "教師隨機測驗與成績報表",
+        "100 題題庫",
+        "隨機抽取 20 題",
+        "全班使用同一份",
+        "姓名",
+        "學號",
+        "updateScoreReport",
+        "第一階段不建立提交觸發器",
         "目前不先寫 Code",
     ]:
         if fragment not in beginner_path:
