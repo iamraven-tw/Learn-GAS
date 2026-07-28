@@ -4,7 +4,7 @@
 
 教學模式使用同一個「活動報名與通知系統」逐步擴充，不讓初學者在每一課重新理解不同情境。三個案例合起來涵蓋 Google Sheets、Google Forms、Google Docs、Google Drive、Gmail、觸發器、Web App、Webhook、資料驗證與批次處理。
 
-所有程式、終端機命令及本機檔案由 AI Agent 處理。使用者不需要親自寫程式，只負責必要的 Google 登入、OAuth、Script Properties 輸入、遠端操作確認及結果判讀。
+所有程式、終端機命令及本機檔案由 AI Agent 處理。使用者不需要親自寫程式，但必須學會操作 Apps Script UI，親自執行遠端測試、查看 Log、檢查 Google 服務中的實際成果，並處理必要的 Google 登入、OAuth、Script Properties 輸入及遠端操作確認。
 
 ## 案例一：報名資料收集
 
@@ -147,8 +147,8 @@ console.error('[失敗] 無法建立文件｜原因：找不到指定資料夾')
 4. 通過驗證後，Agent 檢查敏感資料並主動建立只包含本次變更的本機 Git commit；使用者明確停用 Git 時除外。
 5. Agent 說明 Git commit、待上傳檔案、目標 Script 專案及可能新增的 OAuth 權限。
 6. 取得使用者確認後，Agent 才執行 `clasp push`。
-7. Agent 引導或執行 Apps Script 測試函式。
-8. 使用者依 Agent 指示查看編輯器下方的執行記錄。
-9. Agent 根據實際結果判斷完成或留在同一課修正。
+7. Agent 指出本課要使用的 Apps Script UI 位置、測試函式及成功判斷方式。
+8. 使用者親自在 Apps Script UI 執行測試、查看編輯器下方的執行記錄，並檢查 Google 服務中的可見成果。
+9. 使用者回報自己的判讀；Agent 根據實際結果判斷完成或留在同一課修正。
 
-使用者不需要複製貼上或修改程式。若 Agent 無法操作特定 Google 介面，只提供該步驟所需的最短人類操作，不把程式撰寫工作轉交給使用者。
+使用者不需要複製貼上或修改程式。Agent 只提供目前驗證步驟所需的介面操作，不把程式撰寫工作轉交給使用者，也不代替使用者完成教學中的最終驗證。

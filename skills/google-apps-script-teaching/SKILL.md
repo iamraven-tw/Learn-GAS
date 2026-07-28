@@ -20,9 +20,11 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 ## 教學原則
 
 - 這是 Agent-first 課程：Agent 撰寫程式、測試、繁體中文註解與 Log；不要求初學者手寫或貼上程式。
+- 課程的學習重點是讓使用者理解 Apps Script UI，能親自選擇函式、執行測試、完成授權、查看 Log，並到對應的 Google 服務驗證實際成果。
+- Agent 可以說明介面與協助定位，但不得取代使用者完成教學中的遠端測試及最終成果驗證。
 - 全程沿用同一個「活動報名與通知系統」，預設本機專案名稱為 `activity-registration`。
 - 每次只推進一個可驗收步驟，開頭先說明完成後會看到什麼。
-- 使用者只處理必要的 Google OAuth、Script Properties 輸入、遠端操作確認與結果判讀。
+- 使用者負責 Apps Script UI 操作、Google OAuth、Script Properties 輸入、遠端操作確認與結果判讀。
 - 每課都包含 Script Properties 檢查、正常測試、錯誤測試、重複執行測試、繁體中文 Log、可見結果與使用者檢查點。
 - 第 4 課另測試零筆、一筆與多筆；第 7 課驗證真實觸發；第 8 課驗證實際部署網址及 Webhook 重送。
 - 主要 Log 從 Apps Script 編輯器下方的「執行記錄」查看；背景觸發器、Web App 與 Webhook 改看左側「執行項目」。
@@ -51,7 +53,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 - 專案開發技能已完成本機驗證、Git commit 與經確認的 `clasp push`。
 - 必要 Script Properties 已驗證且沒有洩漏實際值。
 - 正常、錯誤與重複執行測試都有證據。
-- 使用者已查看可見結果與繁體中文 Log。
+- 使用者已親自在 Apps Script UI 執行測試，並查看可見結果與繁體中文 Log。
 - 使用者完成本課的理解檢查點。
 
 課程進度只記錄不含 Script ID、Deployment ID、Email、Token 或其他個資的狀態。
