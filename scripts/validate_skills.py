@@ -45,6 +45,7 @@ def validate_required_files() -> list[str]:
         TEACHING_ROOT / "examples" / "first-sheet-lesson" / "Code.gs",
         PROJECT_ROOT / "SKILL.md",
         PROJECT_ROOT / "agents" / "openai.yaml",
+        PROJECT_ROOT / "references" / "agent-first-project-design.md",
         PROJECT_ROOT / "references" / "project-workflow.md",
         PROJECT_ROOT / "references" / "development-environment.md",
         PROJECT_ROOT / "references" / "basic-application-routing.md",
@@ -151,6 +152,8 @@ def validate_skill_boundaries() -> list[str]:
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
             "共用首次使用環境關卡",
+            "Agent First 專案設計",
+            "使用者確認操作方式後才選定技術架構",
             "預設使用依功能分檔的 `.gs`",
             "預設不操作使用者的電腦或瀏覽器 UI",
             "教學技能的 Script Properties",
@@ -1022,7 +1025,23 @@ def validate_teaching_course() -> list[str]:
 def validate_project_policy() -> list[str]:
     """確認專案開發技能保留 Git、clasp、安全與分流規則。"""
     checks = {
+        PROJECT_ROOT / "references" / "agent-first-project-design.md": [
+            "本文件只負責實作前的設計決策",
+            "Agent First 設計摘要",
+            "初始化、日常操作、工程測試與管理／清理",
+            "Google Sheets 能用自訂選單滿足需求時",
+            "使用者可理解且需要經常調整的非敏感設定",
+            "結果不確定時保留待查狀態",
+            "使用者只走一次代表性的真實流程",
+            "先核對 Apps Script 的服務、事件、權限與配額",
+            "專案品質標準",
+            "UI 操作原則",
+            "安全與 GitHub",
+        ],
         PROJECT_ROOT / "references" / "project-workflow.md": [
+            "Agent First 設計摘要",
+            "初始化、日常操作、工程測試與管理／清理入口",
+            "設定位置與 Agent／使用者分工",
             "建立 Git 安全基線",
             "TypeScript 例外",
             "不得直接把原始 `.ts`",
@@ -1055,6 +1074,8 @@ def validate_project_policy() -> list[str]:
         ],
         PROJECT_ROOT / "references" / "project-quality-standard.md": [
             "Script Properties 強制規則",
+            "使用者可理解且需要經常調整的非敏感設定",
+            "Script Properties 保留給資源 ID、低頻技術設定",
             "可驗證的繁體中文 Log",
             "強制測試矩陣",
             "設定檢查",

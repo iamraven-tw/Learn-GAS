@@ -4,15 +4,15 @@
 
 先依 [免費基礎應用分流](basic-application-routing.md) 判斷是建立、接管或教學模式，以及需求是否落在第一版範圍。建立與接管必須使用各自的 [個別流程](project-mode-workflows.md)。
 
-先把使用者的想法整理成：
+再依 [Agent First 專案設計](agent-first-project-design.md)提出簡短的「Agent First 設計摘要」，先確認使用者的日常操作方式，再選擇技術架構。摘要把使用者的想法整理成：
 
 - 專案目標
 - 使用者與使用情境
-- 輸入與輸出
-- 免費的 Apps Script 內建服務
-- 執行入口與執行頻率
-- 錯誤處理與通知方式
-- 驗收標準
+- 輸入、輸出、預計使用的 Apps Script 服務與能力限制
+- 初始化、日常操作、工程測試與管理／清理入口
+- 設定位置與 Agent／使用者分工
+- 外部影響、確認點與執行頻率
+- 錯誤恢復、狀態顯示與可見驗收標準
 
 若是既有專案，先檢查專案根目錄、`appsscript.json`、`.clasp.json`、來源檔、建置設定與 Git 狀態。讀取 `.clasp.json` 時不得在回覆或紀錄中洩漏完整 Script ID。
 
