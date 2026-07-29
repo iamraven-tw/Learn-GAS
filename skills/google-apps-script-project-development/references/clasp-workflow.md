@@ -89,8 +89,8 @@ npm exec -- clasp clone-script "<選定的 Script ID>" --rootDir src
 3. 檢查敏感資料，並為通過驗證的本次變更建立本機 Git commit；使用者明確停用 Git 時除外。
 4. 列出 Git commit、待上傳檔案、目標 Script 專案與可能新增的 OAuth 權限。
 5. 取得使用者確認後執行 `clasp push`。
-6. `clasp push` 完成後，先提醒使用者重新整理已開啟的 Apps Script 編輯器，等左側「檔案」重新載入。
-7. 引導執行 Apps Script 測試函式，並查看編輯器下方的執行記錄。
+6. `clasp push` 完成後，在同一則回覆一次說完重新整理已開啟的 Apps Script 編輯器、等左側「檔案」重新載入、選擇檔案、選擇函式及按「執行」；不得停在重新整理後要求使用者多回一次。
+7. 使用者執行後，引導查看編輯器下方的執行記錄與對應 Google 服務的可見結果。
 
 實際專案的 Script Properties、測試、繁體中文 Log 與觸發器函式必須遵守 [專案品質標準](project-quality-standard.md)。Script Properties 的實際值不由 `clasp` 專案檔管理。Agent 只建立屬性讀取與檢查程式；API Key、第三方 Token 等敏感值由使用者直接在 Apps Script 專案設定輸入，不經對話、原始碼、測試或 Git。
 
