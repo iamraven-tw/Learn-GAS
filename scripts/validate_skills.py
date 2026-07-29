@@ -542,12 +542,16 @@ def validate_high_frequency_teaching_trigger_safety() -> list[str]:
             "程式自動到期保護",
             "高頻設定只供短暫教學",
             "不得停在「已啟用」",
+            "按「使用者」加總",
+            "不是每個專案各自計算",
         ],
         TEACHING_ROOT / "references" / "course-execution-protocol.md": [
             "不能只用文字提醒學生稍後關閉",
             "「已啟用」不是需要停下回報的檢查點",
             "顯示目前是否啟用與安全期限",
             "學生忘記操作時也不會無期限耗用配額",
+            "按建立者帳號跨專案加總",
+            "不得把理論上限直接當成安全值",
         ],
         TEACHING_ROOT / "references" / "beginner-application-path.md": [
             "啟用每分鐘檢查（教學 10 分鐘）",
@@ -559,6 +563,14 @@ def validate_high_frequency_teaching_trigger_safety() -> list[str]:
             "Google 官方配額說明",
             "Apps Script、Sheets 與測試資料夾連結",
             "不得停在「已啟用」要求學生先回覆",
+            "免費額度與正式使用間隔",
+            "每日總執行時間是 90 分鐘",
+            "不是每個專案各有 90 分鐘",
+            "同一個 Google 帳號",
+            "1、5、10、15 或 30 分鐘",
+            "3.75 秒",
+            "30 分鐘：免費帳號的建議預設",
+            "執行時間一起保留安全餘裕",
         ],
     }
     errors: list[str] = []
