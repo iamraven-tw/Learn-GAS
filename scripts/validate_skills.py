@@ -410,6 +410,8 @@ def validate_teaching_course() -> list[str]:
         "直式",
         "橫式",
         "generateEnvelopeDocuments",
+        "五筆政府官網公開的機關名稱與較長地址",
+        "第 2 至 6 列",
         "教師隨機測驗與成績報表",
         "100 題題庫",
         "隨機抽取 20 題",
