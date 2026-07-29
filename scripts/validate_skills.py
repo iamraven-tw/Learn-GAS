@@ -253,6 +253,77 @@ def validate_agent_prompts() -> list[str]:
     return errors
 
 
+def validate_web_operation_links() -> list[str]:
+    """確認所有技能要求網頁操作指示同時提供可點擊連結。"""
+    checks = {
+        REPOSITORY_ROOT / "README.md": [
+            "開啟、切換或操作任何網頁",
+            "已核對且可點擊的目標連結",
+            "不要求使用者自行尋找頁面",
+        ],
+        TEACHING_ROOT / "SKILL.md": [
+            "開啟、切換或操作任何網頁",
+            "已核對且可點擊的目標連結",
+            "在連結可提供前不得要求學生自行尋找",
+        ],
+        PROJECT_ROOT / "SKILL.md": [
+            "開啟、切換或操作任何網頁",
+            "已核對且可點擊的目標連結",
+            "在連結可提供前不得要求使用者自行尋找",
+        ],
+        DEBUGGING_ROOT / "SKILL.md": [
+            "操作任何網頁",
+            "已核對且可點擊的目標連結",
+            "不要求使用者自行尋找頁面",
+        ],
+        DOCS_LAYOUT_ROOT / "SKILL.md": [
+            "操作任何網頁",
+            "已核對且可點擊的目標連結",
+            "不要求使用者自行尋找文件或頁面",
+        ],
+        PROJECT_ROOT / "references" / "ui-operation-policy.md": [
+            "## 網址先行",
+            "同一則指示中提供已核對且可點擊的目標連結",
+            "從 Apps Script 回到 Sheets 驗收",
+            "不得捏造網址",
+        ],
+        TEACHING_ROOT / "references" / "teaching-workflow.md": [
+            "從 Apps Script 回到 Sheets",
+            "必須重新附上目的地連結",
+        ],
+        TEACHING_ROOT / "references" / "course-execution-protocol.md": [
+            "每次從 Apps Script 切換到 Sheets",
+            "不得要求使用者自行尋找頁面",
+        ],
+    }
+    prompt_paths = [
+        TEACHING_ROOT / "agents" / "openai.yaml",
+        PROJECT_ROOT / "agents" / "openai.yaml",
+        DEBUGGING_ROOT / "agents" / "openai.yaml",
+        DOCS_LAYOUT_ROOT / "agents" / "openai.yaml",
+    ]
+    errors: list[str] = []
+
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"網頁操作連結規則缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    for path in prompt_paths:
+        content = path.read_text(encoding="utf-8")
+        if "操作任何網頁" not in content or "可點擊的目標連結" not in content:
+            errors.append(
+                f"預設提示缺少網頁操作連結規則："
+                f"{path.relative_to(REPOSITORY_ROOT)}"
+            )
+
+    return errors
+
+
 def validate_manifest() -> list[str]:
     """確認基本專案 manifest 可解析且不預先擴張 OAuth scopes。"""
     manifest_path = (
@@ -990,6 +1061,7 @@ def main() -> int:
         *validate_skill_entrypoints(),
         *validate_skill_boundaries(),
         *validate_agent_prompts(),
+        *validate_web_operation_links(),
         *validate_manifest(),
         *validate_sensitive_files(),
         *validate_first_lesson(),
