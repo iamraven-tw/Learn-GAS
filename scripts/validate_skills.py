@@ -127,6 +127,9 @@ def validate_skill_boundaries() -> list[str]:
             "不得省略先選檔案的步驟",
             "這個應用程式未經 Google 驗證",
             "前往『<教材名稱>』（不安全）",
+            "提供可點擊網址",
+            "提供可複製的完整 ID",
+            "不得要求學生自己找網址",
         ],
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
@@ -569,6 +572,8 @@ def validate_project_policy() -> list[str]:
             "回復方式",
             "私人教學對話提供可點擊的 Apps Script 編輯器網址",
             "不得另外顯示原始 Script ID",
+            "ID 所在的網址區段",
+            "完整資源 ID",
         ],
         PROJECT_ROOT / "references" / "project-quality-standard.md": [
             "Script Properties 強制規則",

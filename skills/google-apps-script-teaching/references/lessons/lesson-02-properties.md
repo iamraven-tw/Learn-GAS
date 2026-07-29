@@ -30,11 +30,11 @@
 Agent 預設不操作使用者 UI。使用者親自完成：
 
 1. 先在尚未設定 `SPREADSHEET_ID` 時執行設定檢查。
-2. 將一般 Google Sheets 練習試算表 URL 貼給 Agent。
-3. Agent 擷取 ID，並說明它位於 `/spreadsheets/d/「試算表 ID」/edit`。
-4. Agent 提供可複製的完整 ID。
-5. 開啟「專案設定」，找到「指令碼屬性」，點擊「編輯指令碼屬性」。
-6. 點擊「新增指令碼屬性」，輸入 `SPREADSHEET_ID` 與 ID，再點擊「儲存指令碼屬性」。
+2. 若練習試算表由 Agent 建立，Agent 重新核對後直接提供可點擊的試算表網址，不要求學生自己找網址或貼回來；若是使用者原有的試算表，才由使用者提供 URL。
+3. Agent 說明 Spreadsheet ID 是網址中 `/spreadsheets/d/` 與 `/edit` 中間的文字。
+4. Agent 直接提供可複製的完整 ID。
+5. 使用者在 Apps Script 左側選擇「專案設定」，找到「指令碼屬性」，點擊「編輯指令碼屬性」。
+6. 點擊「新增指令碼屬性」，在「屬性」填入 `SPREADSHEET_ID`，在「值」填入 Agent 提供的 ID，再點擊「儲存指令碼屬性」。
 
 一般 Google 資源 URL／ID 不是密碼，可由使用者主動提供給 Agent 協助擷取；仍不得寫入程式、測試、Log、Git 或公開截圖。若網址含 Token、簽章或其他驗證資料，則視為敏感值，不可貼進對話。
 
@@ -44,7 +44,7 @@ Agent 預設不操作使用者 UI。使用者親自完成：
 |---|---|---|---|
 | `SPREADSHEET_ID` | 指定本課共用試算表 | 非密碼，仍不寫入程式、Log 或 Git | 只顯示已設定／未設定 |
 
-未來的 `FORM_ID`、`DOC_TEMPLATE_ID`、`OUTPUT_FOLDER_ID` 等非敏感 Google 資源設定，都使用相同的 URL 擷取與使用者自行輸入流程。`TEST_EMAIL` 是個人資料；API Key、第三方 Token、Client Secret、Webhook Secret 與 Private Key 是敏感值，Agent 只提供屬性名稱，由使用者自行輸入。Google 密碼與 OAuth Token 永遠不得存入。
+未來的 `FORM_ID`、`DOC_TEMPLATE_ID`、`OUTPUT_FOLDER_ID` 等非敏感 Google 資源設定，都使用相同的「已核對網址、ID 所在區段、完整 ID、逐欄填寫」流程。`TEST_EMAIL` 是個人資料；API Key、第三方 Token、Client Secret、Webhook Secret 與 Private Key 是敏感值，Agent 只提供屬性名稱，由使用者自行輸入。Google 密碼與 OAuth Token 永遠不得存入。
 
 ## 權限說明
 

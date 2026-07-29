@@ -113,7 +113,8 @@
 - Agent 先說明屬性名稱、用途及是否敏感。
 - 實際值不得寫進程式碼、測試、Log 或 Git。
 - Agent 不得要求使用者把敏感值貼進對話。
-- 一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent；Agent 擷取後要說明 ID 位於 URL 的哪一段，再讓使用者自行輸入。
+- 一般 Google 資源 URL／ID 等非敏感設定，若資源由 Agent 建立，Agent 先重新核對目標，再直接提供可點擊網址、說明 ID 位於 URL 的哪一段、提供可複製的完整 ID，最後逐欄說明如何填入「指令碼屬性」；不得要求學生自己找網址或把網址貼回來。只有使用者原有的資源，才由使用者主動貼 URL 給 Agent 擷取。
+- 以 Google Sheets 為例，明確說明 Spreadsheet ID 是網址中 `/spreadsheets/d/` 與 `/edit` 中間的文字，接著直接列出屬性名稱 `SPREADSHEET_ID` 與本次已核對的 ID。
 - 程式執行前先檢查必要屬性；缺少時用繁體中文指出屬性名稱並停止後續寫入。
 - Log 只能顯示「已設定／未設定」，不得顯示任何實際值。
 - Google 帳號密碼與 OAuth Token 永遠不得存放。
