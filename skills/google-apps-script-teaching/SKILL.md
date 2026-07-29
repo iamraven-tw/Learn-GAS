@@ -7,7 +7,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 
 ## 責任
 
-本技能只負責教學內容、課程進度、逐課驗收及初學者說明。開發環境、Git、`clasp`、建立或接管遠端專案與部署操作交由 `google-apps-script-project-development`；發生錯誤時使用 `google-apps-script-debugging`。
+本技能只負責教學內容、課程進度、逐課驗收及初學者說明。開發環境、Git、`clasp`、建立或接管遠端專案與部署操作交由 `google-apps-script-project-development`；固定版面文件使用 `google-docs-layout`；發生錯誤時使用 `google-apps-script-debugging`。
 
 ## 執行順序
 
@@ -17,7 +17,8 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 4. 讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次。
 5. 只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
 6. Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
-7. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
+7. 課程涉及信封、標籤、證書或其他 Google Docs 固定版面時，使用 `google-docs-layout` 完成版面設計與實際文件驗收。
+8. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
 
 ## 教學原則
 

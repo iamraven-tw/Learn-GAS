@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""驗證三個 Google Apps Script 技能的結構、契約與安全基線。"""
+"""驗證四個 Google Apps Script 技能的結構、契約與安全基線。"""
 
 from __future__ import annotations
 
@@ -14,16 +14,18 @@ SKILLS_ROOT = REPOSITORY_ROOT / "skills"
 TEACHING_ROOT = SKILLS_ROOT / "google-apps-script-teaching"
 PROJECT_ROOT = SKILLS_ROOT / "google-apps-script-project-development"
 DEBUGGING_ROOT = SKILLS_ROOT / "google-apps-script-debugging"
+DOCS_LAYOUT_ROOT = SKILLS_ROOT / "google-docs-layout"
 
 EXPECTED_SKILLS = {
     TEACHING_ROOT: "google-apps-script-teaching",
     PROJECT_ROOT: "google-apps-script-project-development",
     DEBUGGING_ROOT: "google-apps-script-debugging",
+    DOCS_LAYOUT_ROOT: "google-docs-layout",
 }
 
 
 def validate_required_files() -> list[str]:
-    """確認三個技能與主要教材都存在。"""
+    """確認四個技能與主要教材都存在。"""
     required_files = [
         REPOSITORY_ROOT / "README.md",
         REPOSITORY_ROOT / ".gitignore",
@@ -67,6 +69,10 @@ def validate_required_files() -> list[str]:
         DEBUGGING_ROOT / "SKILL.md",
         DEBUGGING_ROOT / "agents" / "openai.yaml",
         DEBUGGING_ROOT / "references" / "debugging-workflow.md",
+        DOCS_LAYOUT_ROOT / "SKILL.md",
+        DOCS_LAYOUT_ROOT / "agents" / "openai.yaml",
+        DOCS_LAYOUT_ROOT / "references" / "fixed-layout-workflow.md",
+        DOCS_LAYOUT_ROOT / "references" / "envelope-layout-baseline.md",
     ]
     return [
         f"缺少必要檔案：{path.relative_to(REPOSITORY_ROOT)}"
@@ -76,7 +82,7 @@ def validate_required_files() -> list[str]:
 
 
 def validate_skill_entrypoints() -> list[str]:
-    """確認 repository 只有三個預期的 SKILL.md 入口。"""
+    """確認 repository 只有四個預期的 SKILL.md 入口。"""
     expected_paths = {root / "SKILL.md" for root in EXPECTED_SKILLS}
     actual_paths = set(SKILLS_ROOT.glob("*/SKILL.md"))
     errors: list[str] = []
@@ -111,12 +117,13 @@ def validate_skill_entrypoints() -> list[str]:
 
 
 def validate_skill_boundaries() -> list[str]:
-    """確認教學、專案開發與除錯的責任及轉接文字完整。"""
+    """確認四個技能的責任及轉接文字完整。"""
     checks = {
         TEACHING_ROOT / "SKILL.md": [
             "本技能只負責教學內容",
             "google-apps-script-project-development",
             "google-apps-script-debugging",
+            "google-docs-layout",
             "共用的首次使用環境關卡",
             "一次載入或展示八課內容",
             "正常測試、錯誤測試、重複執行測試",
@@ -147,6 +154,7 @@ def validate_skill_boundaries() -> list[str]:
             "部署、版本與回復流程",
             "google-apps-script-teaching",
             "google-apps-script-debugging",
+            "google-docs-layout",
             "遠端確認",
             "clasp push",
         ],
@@ -158,7 +166,23 @@ def validate_skill_boundaries() -> list[str]:
             "既有「執行記錄」",
             "一次驗證一個假設",
             "google-apps-script-project-development",
+            "google-docs-layout",
             "回歸測試",
+        ],
+        DOCS_LAYOUT_ROOT / "SKILL.md": [
+            "本技能負責把參考圖或位置需求",
+            "google-apps-script-project-development",
+            "google-apps-script-teaching",
+            "google-apps-script-debugging",
+            "本技能不是新的首頁模式",
+            "固定版面工作流程",
+            "信封排版定稿案例",
+            "一個無框線表格",
+            "不得在每個字後插入手動換行",
+            "TableCell.editAsText()",
+            "getFontSize(offset)",
+            "使用者開啟文件目視確認",
+            "不可任意改動的基線",
         ],
     }
     errors: list[str] = []
@@ -179,12 +203,13 @@ def validate_skill_boundaries() -> list[str]:
 
 
 def validate_agent_prompts() -> list[str]:
-    """確認三個預設提示符合各自責任。"""
+    """確認四個預設提示符合各自責任。"""
     checks = {
         TEACHING_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-teaching",
             "一次只進行一課",
             "Script Properties",
+            "google-docs-layout",
             "clasp push 前",
         ],
         PROJECT_ROOT / "agents" / "openai.yaml": [
@@ -194,6 +219,7 @@ def validate_agent_prompts() -> list[str]:
             "預設不要操作我的 UI",
             "正常／錯誤／重複執行測試",
             "設定與檢查函式",
+            "google-docs-layout",
             "遠端操作前",
         ],
         DEBUGGING_ROOT / "agents" / "openai.yaml": [
@@ -204,6 +230,15 @@ def validate_agent_prompts() -> list[str]:
             "可重現案例",
             "一次驗證一個假設",
             "回歸測試",
+            "google-docs-layout",
+        ],
+        DOCS_LAYOUT_ROOT / "agents" / "openai.yaml": [
+            "$google-docs-layout",
+            "參考圖",
+            "單一無框線表格",
+            "整格文字套用字體",
+            "遠端讀回實際文字樣式",
+            "clasp push 前",
         ],
     }
     errors: list[str] = []
@@ -866,6 +901,72 @@ def validate_debugging_policy() -> list[str]:
     ]
 
 
+def validate_docs_layout_policy() -> list[str]:
+    """確認 Docs 固定版面技能保留信封驗收學到的核心規則。"""
+    workflow = (
+        DOCS_LAYOUT_ROOT / "references" / "fixed-layout-workflow.md"
+    ).read_text(encoding="utf-8")
+    baseline = (
+        DOCS_LAYOUT_ROOT / "references" / "envelope-layout-baseline.md"
+    ).read_text(encoding="utf-8")
+    readme = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
+    errors: list[str] = []
+
+    for fragment in [
+        "先把參考圖變成驗收條件",
+        "一個無框線表格作為一頁的座標骨架",
+        "不要先用 `merge()`",
+        "集中管理頁面與版面尺寸",
+        "setMinimumHeight()` 只保證最小列高",
+        "不同方向使用不同排版函式",
+        "中文直排使用窄欄自然折行",
+        "不要把字串改成「每個字後加 `\\n`」",
+        "cell.editAsText()",
+        "逐段處理段落屬性",
+        "不可斷行連字號",
+        "不要為了塞入長文字，直接縮小已確認的字體",
+        "一筆一頁與分頁",
+        "遠端讀回實際文字樣式",
+        "text.getFontSize(index)",
+        "使用者目視驗收",
+        "常見症狀與修正方向",
+        "多行文字仍是 9 號字",
+        "developers.google.com/apps-script/reference/document",
+    ]:
+        if fragment not in workflow:
+            errors.append(f"Docs 固定版面流程缺少必要內容：{fragment}")
+
+    for fragment in [
+        "每位收件人使用一個主要無框線表格",
+        "不可斷行連字號",
+        "直式與橫式使用分離的排版函式",
+        "直式定稿",
+        "[30, 30, 172, 39, 197, 32]",
+        "[48, 590, 45]",
+        "橫式定稿",
+        "3×3 無框線表格",
+        "[270, 360, 120]",
+        "[120, 290, 70]",
+        "寄件資料：24",
+        "收件地址、單位與人名：28",
+        "多行字體問題的定稿修正",
+        "getFontSize(offset)",
+        "逐字驗證寄件資料 24、收件資料 28",
+    ]:
+        if fragment not in baseline:
+            errors.append(f"信封排版基線缺少必要內容：{fragment}")
+
+    for fragment in [
+        "Google Docs 固定版面」四個清楚責任",
+        "google-docs-layout",
+        "不是新的首頁模式",
+    ]:
+        if fragment not in readme:
+            errors.append(f"README 缺少 Docs 排版技能說明：{fragment}")
+
+    return errors
+
+
 def validate_local_markdown_links() -> list[str]:
     """確認 Markdown 指向的本機文件都存在。"""
     errors: list[str] = []
@@ -899,6 +1000,7 @@ def main() -> int:
         *validate_application_route_order(),
         *validate_removed_vba_migration_mode(),
         *validate_debugging_policy(),
+        *validate_docs_layout_policy(),
         *validate_local_markdown_links(),
     ]
 
@@ -908,7 +1010,7 @@ def main() -> int:
             print(f"- {error}")
         return 1
 
-    print("三個 Google Apps Script 技能驗證通過。")
+    print("四個 Google Apps Script 技能驗證通過。")
     return 0
 
 

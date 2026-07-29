@@ -7,7 +7,7 @@ description: 診斷與修正 Google Apps Script 錯誤。當使用者提到除�
 
 ## 責任
 
-本技能負責所有 Apps Script 教學與實際專案的重現、證據蒐集、錯誤分類、最小修正、回歸測試及遠端驗證。
+本技能負責所有 Apps Script 教學與實際專案的重現、證據蒐集、錯誤分類、最小修正、回歸測試及遠端驗證。若錯誤屬於 Google Docs 固定版面、字體或分頁，使用 `google-docs-layout` 的版面基線與驗收規則判斷正確結果。
 
 ## 執行順序
 

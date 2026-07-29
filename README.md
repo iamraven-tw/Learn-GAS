@@ -1,13 +1,14 @@
 # Google Apps Script Agent Skills
 
-這是一組準備公開到 GitHub 的 Agent Skills，將 Google Apps Script 工作拆成「教學」「專案開發」「除錯」三個清楚責任。
+這是一組準備公開到 GitHub 的 Agent Skills，將 Google Apps Script 工作拆成「教學」「專案開發」「除錯」與「Google Docs 固定版面」四個清楚責任。
 
 ## 專案目標
 
 - `google-apps-script-teaching`：以可見成果、權限說明、測試與檢查點帶領固定課程。
 - `google-apps-script-project-development`：處理環境、Git、`clasp`、建立、接管、同步與部署。
 - `google-apps-script-debugging`：處理重現、Log、錯誤分類、最小修正與回歸測試。
-- 三個技能共同採 Agent-first；使用者不必親自手寫程式或操作終端機。
+- `google-docs-layout`：把信封、標籤、證書等參考版面轉成 Apps Script 排版、程式驗證與實際文件目視驗收。
+- 四個技能共同採 Agent-first；使用者不必親自手寫程式或操作終端機。
 - 使用者未指定目的時，整組技能先詢問要「做 Apps Script 專案」或「學習 Apps Script」；做專案再選建立或接管，選教學則列出目前課程案例。
 - 模式與專案／案例選定後，再由 Agent 觸發共用開發環境關卡；完整就沿用，缺少時才補齊。
 - 共用關卡先檢查電腦層的 Node.js、npm、Git、文件資料夾、Apps Script API 與 OAuth；目標專案確定後，再完成該專案的目錄、忽略規則、Git 與專案內 `clasp`。
@@ -50,7 +51,11 @@
     │   ├── agents/
     │   ├── examples/
     │   └── references/
-    └── google-apps-script-debugging/
+    ├── google-apps-script-debugging/
+    │   ├── SKILL.md
+    │   ├── agents/
+    │   └── references/
+    └── google-docs-layout/
         ├── SKILL.md
         ├── agents/
         └── references/
@@ -70,9 +75,12 @@ python3 scripts/validate_skills.py
 skills/google-apps-script-teaching/SKILL.md
 skills/google-apps-script-project-development/SKILL.md
 skills/google-apps-script-debugging/SKILL.md
+skills/google-docs-layout/SKILL.md
 ```
 
 如果使用者只說要使用這組 Google Apps Script 技能、尚未指定目的，使用 `google-apps-script-project-development` 作為共同分流入口，先詢問要做專案或學習。
+
+`google-docs-layout` 不是新的首頁模式；選定的教學案例或實際專案涉及信封、標籤、證書、名牌、票券或其他 Google Docs 固定版面時，再由教學、專案開發或除錯技能轉入。
 
 正式發布前，仍需要決定授權條款、補齊實際使用測試，並檢查公開內容中沒有帳號、Script ID、OAuth 憑證或其他私人資訊。
 

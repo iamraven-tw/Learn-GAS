@@ -7,7 +7,7 @@ description: 建立、接管、同步與準備部署 Google Apps Script 專案�
 
 ## 責任
 
-本技能負責開發環境、需求分流、專案架構、本機檔案、Git、`clasp`、OAuth、遠端同步、觸發器與部署確認。逐課教學內容交由 `google-apps-script-teaching`；發生錯誤時使用 `google-apps-script-debugging`。
+本技能負責開發環境、需求分流、專案架構、本機檔案、Git、`clasp`、OAuth、遠端同步、觸發器與部署確認。逐課教學內容交由 `google-apps-script-teaching`；Google Docs 固定版面交由 `google-docs-layout`；發生錯誤時使用 `google-apps-script-debugging`。
 
 ## 執行順序
 
@@ -16,11 +16,12 @@ description: 建立、接管、同步與準備部署 Google Apps Script 專案�
 3. 選擇做專案時，依使用者選擇完整讀取 [建立／接管流程](references/project-mode-workflows.md)，不得把兩種模式當成相同的初始化流程；選擇教學時轉交 `google-apps-script-teaching`。
 4. 目標專案確定後，讀取 [專案工作流程](references/project-workflow.md)，完成該專案的目錄、Git、忽略規則及專案內 `clasp` 檢查。
 5. 寫程式前完整讀取 [專案品質標準](references/project-quality-standard.md)，套用 Script Properties、測試、繁體中文 Log 與觸發器設定函式規則。
-6. 需要引導使用者操作 Google 介面時，讀取 [UI 操作原則](references/ui-operation-policy.md)；預設只提供已核對的繁體中文操作指引。
-7. 需要操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
-8. 需要建立、更新、回復或封存 deployment 時，讀取 [部署、版本與回復流程](references/deployment-workflow.md)。
-9. 只要涉及 Git、GitHub、帳號、OAuth、私人 ID、觸發器或部署，就讀取 [安全與 GitHub](references/security-and-github.md)。
-10. 遇到任何錯誤或異常結果，使用 `google-apps-script-debugging`；不得用強制推送、過寬權限或公開部署掩蓋問題。
+6. 需求涉及信封、標籤、證書、名牌、票券或其他 Google Docs 固定版面時，使用 `google-docs-layout`。
+7. 需要引導使用者操作 Google 介面時，讀取 [UI 操作原則](references/ui-operation-policy.md)；預設只提供已核對的繁體中文操作指引。
+8. 需要操作 `clasp` 時，讀取 [clasp 工作流程](references/clasp-workflow.md)。
+9. 需要建立、更新、回復或封存 deployment 時，讀取 [部署、版本與回復流程](references/deployment-workflow.md)。
+10. 只要涉及 Git、GitHub、帳號、OAuth、私人 ID、觸發器或部署，就讀取 [安全與 GitHub](references/security-and-github.md)。
+11. 遇到任何錯誤或異常結果，使用 `google-apps-script-debugging`；不得用強制推送、過寬權限或公開部署掩蓋問題。
 
 ## 開發原則
 
