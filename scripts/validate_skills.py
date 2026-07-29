@@ -408,10 +408,14 @@ def validate_teaching_course() -> list[str]:
         "學號",
         "updateScoreReport",
         "第一階段不建立提交觸發器",
-        "目前不先寫 Code",
+        "一次實作並驗收一個案例",
+        "不要一次建立全部案例的程式",
     ]:
         if fragment not in beginner_path:
             errors.append(f"生活應用入門課程缺少必要內容：{fragment}")
+
+    if "目前不先寫 Code" in beginner_path:
+        errors.append("生活應用入門課程仍保留已過時的禁止實作文字")
 
     for fragment in [
         "每課固定對話循環",
