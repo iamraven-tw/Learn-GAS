@@ -58,18 +58,16 @@ Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git
 
 取得使用者確認後才推送。
 
-## 遠端測試順序
+## 使用者 UI 驗收順序
 
-每次操作前，Agent 都先說明檔案、函式、用途與預期結果：
+工程測試由 Agent 完成。學生只操作真正的設定流程：
 
 1. 點開 `02_Config.gs`，在尚未設定 `SPREADSHEET_ID` 時選擇 `checkLesson02Settings` 並執行，確認看到缺少設定且沒有資料寫入。
-2. 使用者將練習試算表 URL 貼給 Agent；Agent 擷取並說明 `SPREADSHEET_ID` 所在位置。
+2. 若練習試算表由 Agent 建立，Agent 直接提供已核對的可點擊連結、`SPREADSHEET_ID` 所在位置與完整 ID；只有使用者原有的試算表才由使用者提供 URL。
 3. 使用者到「專案設定」的「指令碼屬性」，使用「編輯指令碼屬性」及「新增指令碼屬性」輸入 `SPREADSHEET_ID`，再點擊「儲存指令碼屬性」。
 4. 回到 `02_Config.gs`，再次執行 `checkLesson02Settings`，確認只顯示「已設定」，不顯示實際值。
-5. 執行 `testLesson02Normal`，確認能開啟正確試算表。
-6. 執行 `testLesson02MissingSetting`，使用注入的缺漏值測試錯誤處理，不刪除真實設定。
-7. 執行 `testLesson02Repeat`，確認重複讀取不改變資料。
-8. 查看編輯器下方的「執行記錄」。
+5. 開啟 Agent 提供的練習試算表連結，確認是同一份「活動報名與通知系統」。
+6. 查看剛才設定檢查的「執行記錄」；`testLesson02Normal`、`testLesson02MissingSetting` 與 `testLesson02Repeat` 不需要學生執行。
 
 ## 預期 Log
 
@@ -83,10 +81,10 @@ Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git
 
 ## 驗收
 
-- 正常：程式能從設定開啟正確試算表。
-- UI：使用者親自新增 Script Property，並能從 `02_Config.gs` 找到 Agent 指定的測試函式。
-- 錯誤：缺少設定的測試會停止，而且沒有資料寫入。
-- 重複：設定檢查可重跑，不改變 Script Properties 或工作表。
+- 正常：Agent 測試證明程式能從設定開啟正確試算表，學生也看到同一份練習試算表。
+- UI：使用者親自新增 Script Property，並能從 `02_Config.gs` 找到必要的設定檢查函式。
+- 錯誤：Agent 測試證明缺少設定時會停止，而且沒有資料寫入。
+- 重複：Agent 測試證明設定檢查可重跑，不改變 Script Properties 或工作表。
 - 安全：原始碼、Git diff 與 Log 都沒有實際 ID。
 - 可診斷：使用者能在執行記錄指出「已設定」與「未設定」的差異。
 

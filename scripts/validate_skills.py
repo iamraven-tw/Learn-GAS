@@ -119,6 +119,11 @@ def validate_skill_entrypoints() -> list[str]:
 def validate_skill_boundaries() -> list[str]:
     """確認四個技能的責任及轉接文字完整。"""
     checks = {
+        REPOSITORY_ROOT / "README.md": [
+            "教學模式的正常、錯誤、重複執行",
+            "工程測試由 Agent 完成",
+            "真正的 UI 使用流程",
+        ],
         TEACHING_ROOT / "SKILL.md": [
             "本技能只負責教學內容",
             "google-apps-script-project-development",
@@ -427,6 +432,67 @@ def validate_teaching_closing_questions() -> list[str]:
     ).read_text(encoding="utf-8")
     if "每個教學範例最後問一題簡短的小問題" not in prompt:
         errors.append("教學預設提示缺少每個範例的收尾小問題")
+
+    return errors
+
+
+def validate_agent_owned_teaching_tests() -> list[str]:
+    """確認工程測試由 Agent 負責，學生只做真實 UI 驗收。"""
+    checks = {
+        TEACHING_ROOT / "SKILL.md": [
+            "Agent 負責執行正常測試、錯誤測試、重複執行測試",
+            "不得把測試矩陣轉成學生逐項點選函式的作業",
+            "學生的真實 UI 驗收",
+            "學生只執行一次真正的使用流程",
+        ],
+        TEACHING_ROOT / "agents" / "openai.yaml": [
+            "不要要求我逐項執行測試函式",
+            "真正的 UI 使用流程",
+        ],
+        TEACHING_ROOT / "references" / "teaching-workflow.md": [
+            "測試函式可以保留供 Agent 驗證與除錯",
+            "不是學生的例行操作",
+            "不要求學生為了證明工程品質而重跑",
+            "不代表把工程測試責任交回學生",
+        ],
+        TEACHING_ROOT / "references" / "beginner-application-path.md": [
+            "由 Agent 執行並保存證據",
+            "不要求學生逐項操作測試函式",
+        ],
+        TEACHING_ROOT / "references" / "teaching-examples.md": [
+            "第 1 至 5 項由 Agent 執行並保存證據",
+            "不得列成學生每課都要依序操作的作業",
+        ],
+        TEACHING_ROOT / "references" / "learning-path.md": [
+            "程式與工程測試由 AI Agent 負責",
+            "使用者親自完成案例真正的 UI 使用流程",
+        ],
+        TEACHING_ROOT / "references" / "course-execution-protocol.md": [
+            "### E. 使用者 UI 驗收",
+            "測試函式只供 Agent 驗證或除錯",
+            "使用者親自完成本課指定的真實 UI 操作",
+        ],
+        PROJECT_ROOT / "references" / "project-mode-workflows.md": [
+            "工程測試由 Agent 執行",
+            "操作真正的教學 UI",
+        ],
+    }
+    errors: list[str] = []
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(f"{path.relative_to(REPOSITORY_ROOT)} 缺少 Agent 測試分工：{fragment}")
+
+    lessons_root = TEACHING_ROOT / "references" / "lessons"
+    for path in sorted(lessons_root.glob("lesson-*.md")):
+        content = path.read_text(encoding="utf-8")
+        if "## 使用者 UI 驗收順序" not in content:
+            errors.append(f"{path.name} 缺少使用者 UI 驗收順序")
+        if "工程測試" not in content or "Agent" not in content:
+            errors.append(f"{path.name} 未明確說明工程測試由 Agent 負責")
+        if "## 遠端測試順序" in content:
+            errors.append(f"{path.name} 仍使用舊的遠端測試順序標題")
 
     return errors
 
@@ -742,8 +808,8 @@ def validate_teaching_course() -> list[str]:
         "第一份表單必須從這個日常入口建立",
         "不先執行`testQuizNormal`",
         "Form ID 位於`/forms/d/`與`/edit`之間",
-        "正常測試不得在`QUIZ_FORM_ID`未設定時搶先建立第一份表單",
-        "`testQuizNormal`只能在`QUIZ_FORM_ID`設定完成後驗收",
+        "任何工程測試都不得在`QUIZ_FORM_ID`未設定時搶先建立第一份表單",
+        "Agent 的`testQuizNormal`只能在`QUIZ_FORM_ID`設定完成後驗收",
         "一次實作並驗收一個案例",
         "不要一次建立全部案例的程式",
     ]:
@@ -766,8 +832,8 @@ def validate_teaching_course() -> list[str]:
         "等左側「檔案」重新載入",
         "不得停在重新整理後要求使用者先回覆「已重整」",
         "合併操作使用固定句型",
-        "正常使用驗收必須先走該入口",
-        "`checkQuizBank`通過 → Sheets 的`測驗工具`建立第一份測驗",
+        "學生的正常使用驗收必須走該入口",
+        "`checkQuizBank` 通過 → Sheets 的 `測驗工具`建立第一份測驗",
     ]:
         if fragment not in protocol:
             errors.append(f"教學執行協定缺少必要內容：{fragment}")
@@ -854,7 +920,7 @@ def validate_teaching_course() -> list[str]:
         "Agent 實作",
         "Script Properties",
         "`clasp push`",
-        "遠端測試順序",
+        "使用者 UI 驗收順序",
         "預期 Log",
         "驗收",
         "使用者檢查點",
@@ -1249,6 +1315,7 @@ def main() -> int:
         *validate_web_operation_links(),
         *validate_resource_id_explanations(),
         *validate_teaching_closing_questions(),
+        *validate_agent_owned_teaching_tests(),
         *validate_drive_activity_teaching_exception(),
         *validate_manifest_push_confirmation(),
         *validate_manifest(),
