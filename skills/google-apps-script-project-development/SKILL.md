@@ -1,6 +1,6 @@
 ---
 name: google-apps-script-project-development
-description: 建立、接管、同步與準備部署 Google Apps Script 專案。當使用者提到開發環境、Node.js、Git、clasp、appsscript.json、新專案、既有專案、Script ID、OAuth、push、trigger、deployment、GitHub 或實際自動化需求時使用。
+description: 建立、接管、同步與準備部署 Google Apps Script 專案，並作為整組技能未指定目的時的共同分流入口。當使用者提到 Google Apps Script 但沒有說要做專案或學習，或提到開發環境、Node.js、Git、clasp、appsscript.json、新專案、既有專案、Script ID、OAuth、push、trigger、deployment、GitHub 或實際自動化需求時使用。
 ---
 
 # Google Apps Script 專案開發
@@ -11,9 +11,9 @@ description: 建立、接管、同步與準備部署 Google Apps Script 專案�
 
 ## 執行順序
 
-1. 每次從這組技能開始工作，都先讀取 [共用首次使用環境關卡](references/development-environment.md)。首次使用或環境狀態不明時完整健檢；已有本次可驗證的健康結果時只快速複核，不重複安裝。
-2. 讀取 [免費基礎應用分流](references/basic-application-routing.md)，判斷建立、接管或轉入教學技能。
-3. 依使用者選擇完整讀取 [建立／接管流程](references/project-mode-workflows.md)，不得把兩種模式當成相同的初始化流程。
+1. 先讀取 [免費基礎應用分流](references/basic-application-routing.md)。使用者未指定目的時，先只詢問要「做 Apps Script 專案」或「學習 Apps Script」；選專案後再問建立或接管，選教學後列出目前課程案例。使用者已明確指定時跳過重複提問。
+2. 目的與專案／案例選定後，讀取 [共用首次使用環境關卡](references/development-environment.md)。首次使用或環境狀態不明時完整健檢；已有本次可驗證的健康結果時只快速複核，不重複安裝。
+3. 選擇做專案時，依使用者選擇完整讀取 [建立／接管流程](references/project-mode-workflows.md)，不得把兩種模式當成相同的初始化流程；選擇教學時轉交 `google-apps-script-teaching`。
 4. 目標專案確定後，讀取 [專案工作流程](references/project-workflow.md)，完成該專案的目錄、Git、忽略規則及專案內 `clasp` 檢查。
 5. 寫程式前完整讀取 [專案品質標準](references/project-quality-standard.md)，套用 Script Properties、測試、繁體中文 Log 與觸發器設定函式規則。
 6. 需要引導使用者操作 Google 介面時，讀取 [UI 操作原則](references/ui-operation-policy.md)；預設只提供已核對的繁體中文操作指引。

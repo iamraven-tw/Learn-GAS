@@ -617,13 +617,25 @@ def validate_project_policy() -> list[str]:
             "遠端操作確認點",
         ],
         PROJECT_ROOT / "references" / "basic-application-routing.md": [
-            "建立實際專案",
-            "接管既有 Apps Script",
-            "進入教學模式",
+            "做 Apps Script 專案",
+            "學習 Apps Script",
+            "建立新的 Apps Script 專案",
+            "接管既有 Apps Script 專案",
+            "家庭支出記錄表",
+            "個人化批次郵件寄送器",
+            "活動報名與通知系統",
             "google-apps-script-teaching",
         ],
     }
     errors: list[str] = []
+    readme = (REPOSITORY_ROOT / "README.md").read_text(encoding="utf-8")
+    for fragment in [
+        "google-apps-script-project-development` 作為共同分流入口",
+        "先詢問要做專案或學習",
+    ]:
+        if fragment not in readme:
+            errors.append(f"README 缺少共同分流說明：{fragment}")
+
     for path, fragments in checks.items():
         content = path.read_text(encoding="utf-8")
         for fragment in fragments:
@@ -636,39 +648,52 @@ def validate_project_policy() -> list[str]:
 
 
 def validate_application_route_order() -> list[str]:
-    """確認首頁選項與後續分支使用相同的名稱及編號順序。"""
+    """確認兩層入口、專案分支與教學案例的名稱及編號順序。"""
     path = PROJECT_ROOT / "references" / "basic-application-routing.md"
     content = path.read_text(encoding="utf-8")
-    expected_routes = [
-        ("1. 建立實際專案", "## 分支一：建立免費基礎專案"),
-        ("2. 接管既有 Apps Script", "## 分支二：接管既有基礎專案"),
-        ("3. 進入教學模式", "## 分支三：教學模式"),
+    expected_groups = [
+        [
+            "1. 做 Apps Script 專案",
+            "2. 學習 Apps Script",
+        ],
+        [
+            "1. 建立新的 Apps Script 專案",
+            "2. 接管既有 Apps Script 專案",
+        ],
+        [
+            "## 分支一：建立免費基礎專案",
+            "## 分支二：接管既有基礎專案",
+            "## 分支三：教學模式",
+        ],
+        [
+            "1. 家庭支出記錄表",
+            "2. 批次信封版面產生器",
+            "3. 教師隨機測驗與成績報表",
+            "4. 指定資料夾檔案上傳紀錄器",
+            "5. 個人化批次郵件寄送器",
+            "6. 活動報名與通知系統",
+        ],
     ]
     errors: list[str] = []
-    menu_positions: list[int] = []
-    branch_positions: list[int] = []
 
-    for menu_item, branch_heading in expected_routes:
-        menu_position = content.find(menu_item)
-        branch_position = content.find(branch_heading)
-        if menu_position == -1:
-            errors.append(f"免費基礎應用分流缺少選項：{menu_item}")
-        else:
-            menu_positions.append(menu_position)
-        if branch_position == -1:
-            errors.append(f"免費基礎應用分流缺少對應分支：{branch_heading}")
-        else:
-            branch_positions.append(branch_position)
+    for group in expected_groups:
+        positions: list[int] = []
+        for item in group:
+            position = content.find(item)
+            if position == -1:
+                errors.append(f"免費基礎應用分流缺少選項或分支：{item}")
+            else:
+                positions.append(position)
+        if len(positions) == len(group) and positions != sorted(positions):
+            errors.append(f"免費基礎應用分流順序不正確：{'、'.join(group)}")
 
-    # 不只檢查文字存在，也要避免選單與文件分支再次出現順序不一致。
-    if len(menu_positions) == len(expected_routes) and menu_positions != sorted(
-        menu_positions
-    ):
-        errors.append("免費基礎應用分流的首頁選項順序不正確")
-    if len(branch_positions) == len(expected_routes) and branch_positions != sorted(
-        branch_positions
-    ):
-        errors.append("免費基礎應用分流的後續分支順序不正確")
+    for obsolete_item in [
+        "1. 建立實際專案",
+        "2. 接管既有 Apps Script",
+        "3. 進入教學模式",
+    ]:
+        if f"> {obsolete_item}\n" in content:
+            errors.append(f"免費基礎應用分流仍保留舊首頁選項：{obsolete_item}")
 
     return errors
 
