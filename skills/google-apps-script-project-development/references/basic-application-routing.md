@@ -17,7 +17,7 @@
 3. 不需 Workspace 管理員權限。
 4. 不需綁定信用卡或啟用 Cloud Billing。
 5. 不需標準 Google Cloud 專案、自訂 OAuth Client 或公開 OAuth 驗證。
-6. 可使用 Apps Script 內建服務完成。
+6. 可使用 Apps Script 內建服務完成；唯一例外是已確認的教學案例「指定資料夾檔案上傳紀錄器」可使用唯讀的 Google Drive Activity v2。
 7. 能在個人帳號配額內合理測試與使用。
 
 Apps Script 配額可能改變。每次建立可能接近配額的郵件、排程、檔案或 Web App 專案前，重新查閱 [Apps Script 配額](https://developers.google.com/apps-script/guides/services/quotas)，以 Consumer accounts 欄位作為第一版設計基線。
@@ -72,6 +72,7 @@ Apps Script 配額可能改變。每次建立可能接近配額的郵件、排�
 | 表單 | `FormApp` |
 | 簡報 | `SlidesApp` |
 | 雲端檔案 | `DriveApp` |
+| 雲端活動 | `DriveActivity`，只限「指定資料夾檔案上傳紀錄器」辨識外部上傳 |
 | 郵件 | `GmailApp`、`MailApp` |
 | 日曆 | `CalendarApp` |
 | 執行與觸發 | `ScriptApp`、簡單觸發器、安裝型觸發器 |
@@ -163,7 +164,7 @@ Agent 先做唯讀盤點：
 
 ## 第一版延後項目
 
-以下功能不代表一定收費，但因為需要進階權限、Cloud 設定、發布流程或更複雜維護，統一留到下一版：
+以下功能不代表一定收費，但因為需要進階權限、Cloud 設定、發布流程或更複雜維護，統一留到下一版。唯一已確認的窄例外是「指定資料夾檔案上傳紀錄器」使用唯讀的 Google Drive Activity v2；Apps Script 預設 Cloud 專案會在加入服務時自動啟用對應 API，不要求標準 Cloud 專案或付費設定。這個例外不得延伸到其他進階服務：
 
 - 進階 Google 服務。
 - 外部 API 與第三方 OAuth。
@@ -208,6 +209,6 @@ Agent 必須回報：
 - 使用的內建服務。
 - 專案入口與預期使用者。
 - 是否需要觸發器或 Web App；這些操作目前是否仍待確認。
-- 明確寫出沒有使用付費方案、管理員功能、進階服務或外部付費 API。
+- 明確寫出沒有使用付費方案、管理員功能或外部付費 API；若是指定資料夾檔案上傳紀錄器，另列出唯讀 Drive Activity v2 例外，其他情境則寫明沒有使用進階服務。
 
 通過後才能進入專案架構與實作。

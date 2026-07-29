@@ -60,7 +60,8 @@ description: 建立、接管、同步與準備部署 Google Apps Script 專案�
 - 個人 Google 帳號可使用。
 - 不需要信用卡、付費 Workspace 或管理員身分。
 - 使用 Apps Script 內建服務、基礎觸發器及簡單 Web App／Webhook。
-- 進階 Google 服務、Add-on、Google Chat App、Admin SDK、標準 Google Cloud 專案、外部付費 API 與 Marketplace 留待下一版。
+- 第一階段「指定資料夾檔案上傳紀錄器」可使用唯讀的 Google Drive Activity v2，作為唯一已確認的進階服務例外；它使用 Apps Script 預設 Cloud 專案，不要求付費或標準 Google Cloud 專案。
+- 除上述窄例外外，進階 Google 服務、Add-on、Google Chat App、Admin SDK、標準 Google Cloud 專案、外部付費 API 與 Marketplace 留待下一版。
 
 ## 交付
 

@@ -431,6 +431,43 @@ def validate_teaching_closing_questions() -> list[str]:
     return errors
 
 
+def validate_drive_activity_teaching_exception() -> list[str]:
+    """確認檔案上傳案例的 Drive Activity 窄例外與免費邊界一致。"""
+    checks = {
+        TEACHING_ROOT / "SKILL.md": [
+            "唯一已確認的進階服務例外",
+            "Google Drive Activity v2",
+            "不延伸到其他案例或進階服務",
+        ],
+        PROJECT_ROOT / "SKILL.md": [
+            "唯一已確認的進階服務例外",
+            "使用 Apps Script 預設 Cloud 專案",
+        ],
+        PROJECT_ROOT / "references" / "basic-application-routing.md": [
+            "只限「指定資料夾檔案上傳紀錄器」辨識外部上傳",
+            "預設 Cloud 專案會在加入服務時自動啟用對應 API",
+            "其他情境則寫明沒有使用進階服務",
+        ],
+        TEACHING_ROOT / "references" / "beginner-application-path.md": [
+            "免費的 Google Drive Activity 進階服務",
+            "不能把它們說成上傳者與上傳時間",
+            "不得猜測姓名或 Email",
+        ],
+    }
+    errors: list[str] = []
+
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"Drive Activity 教學例外缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    return errors
+
+
 def validate_manifest() -> list[str]:
     """確認基本專案 manifest 可解析且不預先擴張 OAuth scopes。"""
     manifest_path = (
@@ -1178,6 +1215,7 @@ def main() -> int:
         *validate_web_operation_links(),
         *validate_resource_id_explanations(),
         *validate_teaching_closing_questions(),
+        *validate_drive_activity_teaching_exception(),
         *validate_manifest(),
         *validate_sensitive_files(),
         *validate_first_lesson(),

@@ -69,7 +69,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 7. 表單觸發器與時間觸發器。
 8. Web App／Webhook。
 
-第一版只使用個人 Google 帳號可使用的免費基礎服務，不加入付費 Workspace、管理員功能、進階服務、標準 Google Cloud 專案或外部付費 API。
+第一版只使用個人 Google 帳號可使用的免費基礎服務，不加入付費 Workspace、管理員功能、標準 Google Cloud 專案或外部付費 API。唯一已確認的進階服務例外是第一階段「指定資料夾檔案上傳紀錄器」使用唯讀的 Google Drive Activity v2；這個例外只為了正確區分外部上傳、新建、複製與移動，不延伸到其他案例或進階服務。
 
 ## 完成標準
 
