@@ -48,6 +48,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 - 主要 Log 從 Apps Script 編輯器下方的「執行記錄」查看；背景觸發器、Web App 與 Webhook 改看左側「執行項目」。
 - 執行發生問題時，優先請學生直接複製「執行記錄」底下的文字訊息，不要求截圖；只有無法用文字呈現的介面問題才請學生提供截圖。
 - API Key、Token、密碼、Client Secret、Webhook Secret、Private Key 與其他敏感值，不得要求使用者貼進對話；只提供屬性名稱，讓使用者自行輸入。
+- 所有教學案例第一次要求學生把 Form ID、Spreadsheet ID、Document ID、Folder ID 或其他 Google 資源 ID 放入指令碼屬性前，都要先用白話說明：ID 可以想成 Google 資源的「門牌號碼」，讓程式每次找到並更新同一份資源；放在指令碼屬性可把會變動的設定與程式碼分開，換資源時不用改程式，也避免把私人 ID 寫進原始碼、Log 或 Git。不得只列屬性名稱與值就要求學生填入。
 - 一般 Google 資源 URL／ID 等非敏感設定，若資源由 Agent 建立，Agent 必須先重新核對目標，再直接在目前的私人教學對話提供可點擊網址、說明 ID 位於網址哪一段、提供可複製的完整 ID，並逐欄說明如何填入「指令碼屬性」；不得要求學生自己找網址或把網址貼回來。若是使用者原有的資源，才由使用者主動提供 URL 給 Agent 擷取或整理。最後仍由使用者親自在指令碼屬性輸入。
 - 所有 Script Properties 實際值都不得硬寫進程式、測試、Log 或 Git。
 - 不因程式已推送或畫面已出現程式就宣布完成；必須有實際執行與 Google 服務中的可見結果。

@@ -324,6 +324,64 @@ def validate_web_operation_links() -> list[str]:
     return errors
 
 
+def validate_resource_id_explanations() -> list[str]:
+    """確認教學在填寫 Google 資源 ID 前先解釋指令碼屬性的目的。"""
+    checks = {
+        TEACHING_ROOT / "SKILL.md": [
+            "Google 資源的「門牌號碼」",
+            "換資源時不用改程式",
+            "不得只列屬性名稱與值就要求學生填入",
+        ],
+        TEACHING_ROOT / "references" / "teaching-workflow.md": [
+            "ID 像該資源的「門牌號碼」",
+            "讓設定與程式碼分開",
+            "必須在 UI 填寫步驟之前說明",
+        ],
+        TEACHING_ROOT / "references" / "teaching-examples.md": [
+            "ID 是資源的「門牌號碼」",
+            "換資源時不用改程式",
+            "不把私人 ID 寫進原始碼、Log 或 Git",
+        ],
+        TEACHING_ROOT / "references" / "course-execution-protocol.md": [
+            "同一份 Google 資源的「門牌號碼」",
+            "說明完成後才進入 UI 填寫",
+            "不得只丟出屬性名稱與值",
+        ],
+        TEACHING_ROOT
+        / "references"
+        / "lessons"
+        / "lesson-02-properties.md": [
+            "Spreadsheet ID 可以想成試算表的「門牌號碼」",
+            "換試算表時只改設定",
+        ],
+        TEACHING_ROOT / "references" / "beginner-application-path.md": [
+            "ID 像資源的「門牌號碼」",
+            "Form ID 是這份表單的「門牌號碼」",
+            "`QUIZ_FORM_ID`讓程式後續更新同一份測驗",
+        ],
+    }
+    errors: list[str] = []
+
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"資源 ID 教學說明缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    prompt_path = TEACHING_ROOT / "agents" / "openai.yaml"
+    prompt = prompt_path.read_text(encoding="utf-8")
+    if (
+        "Google 資源 ID 放進指令碼屬性前" not in prompt
+        or "先用白話說明這樣做的原因" not in prompt
+    ):
+        errors.append("教學預設提示缺少資源 ID 指令碼屬性原因說明")
+
+    return errors
+
+
 def validate_manifest() -> list[str]:
     """確認基本專案 manifest 可解析且不預先擴張 OAuth scopes。"""
     manifest_path = (
@@ -1069,6 +1127,7 @@ def main() -> int:
         *validate_skill_boundaries(),
         *validate_agent_prompts(),
         *validate_web_operation_links(),
+        *validate_resource_id_explanations(),
         *validate_manifest(),
         *validate_sensitive_files(),
         *validate_first_lesson(),

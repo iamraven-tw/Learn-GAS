@@ -92,13 +92,14 @@ Agent 從尚未處理的報名資料批次建立 Google Docs，存入指定 Goog
 ### 操作規則
 
 1. Agent 先列出本課需要的屬性名稱、用途及是否敏感。
-2. Agent 建立讀取設定及檢查缺漏的程式，但不得把實際值寫入原始碼。
-3. 一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent；Agent 擷取後說明 ID 位於 URL 的哪一段，並提供可複製的值。
-4. 使用者到 Apps Script「專案設定」的「指令碼屬性」，依序使用「編輯指令碼屬性」、「新增指令碼屬性」及「儲存指令碼屬性」親自輸入實際值。
-5. Agent 不要求使用者把 API Key、Token、密碼、Client Secret、Webhook Secret、Private Key 或 OAuth 憑證貼進對話；這些值由使用者自行輸入。
-6. `clasp`、Git 與範例檔案只保存屬性名稱或 placeholder，不保存實際值。
-7. 程式只記錄「已設定／未設定」，不得把實際值輸出到 Log。
-8. Google 帳號密碼、OAuth access token 及 refresh token 永遠不得存放。
+2. 第一次設定 Form ID、Spreadsheet ID、Document ID、Folder ID 或其他 Google 資源 ID 前，Agent 先說明 ID 是資源的「門牌號碼」：程式靠它持續操作同一份資源；使用指令碼屬性可讓設定與程式碼分開，換資源時不用改程式，也不把私人 ID 寫進原始碼、Log 或 Git。
+3. Agent 建立讀取設定及檢查缺漏的程式，但不得把實際值寫入原始碼。
+4. 一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent；Agent 擷取後說明 ID 位於 URL 的哪一段，並提供可複製的值。
+5. 使用者到 Apps Script「專案設定」的「指令碼屬性」，依序使用「編輯指令碼屬性」、「新增指令碼屬性」及「儲存指令碼屬性」親自輸入實際值。
+6. Agent 不要求使用者把 API Key、Token、密碼、Client Secret、Webhook Secret、Private Key 或 OAuth 憑證貼進對話；這些值由使用者自行輸入。
+7. `clasp`、Git 與範例檔案只保存屬性名稱或 placeholder，不保存實際值。
+8. 程式只記錄「已設定／未設定」，不得把實際值輸出到 Log。
+9. Google 帳號密碼、OAuth access token 及 refresh token 永遠不得存放。
 
 `SPREADSHEET_ID`、`FORM_ID`、`DOC_TEMPLATE_ID` 與 `OUTPUT_FOLDER_ID` 是專案設定，不等同密碼；仍採最小揭露原則，不在公開範例中使用真實值。
 
