@@ -123,6 +123,8 @@ def validate_skill_boundaries() -> list[str]:
             "保留使用者手動調整的欄寬",
             "可點擊的 Apps Script 編輯器網址",
             "不得另外顯示原始 Script ID",
+            "在 Apps Script 左側『檔案』選擇 `<檔案名稱>`",
+            "不得省略先選檔案的步驟",
         ],
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
@@ -462,6 +464,8 @@ def validate_teaching_course() -> list[str]:
         "複製網頁應用程式網址",
         "建立新版本",
         "封存部署作業",
+        "每次執行函式前",
+        "所有教學函式都使用固定操作句型",
     ]:
         if fragment not in ui_terms:
             errors.append(f"繁體中文介面用語缺少必要內容：{fragment}")
@@ -599,6 +603,8 @@ def validate_project_policy() -> list[str]:
             "Apps Script 繁體中文介面用語",
             "可點擊的 Apps Script 編輯器網址",
             "不得另外顯示原始 Script ID",
+            "上方函式選單",
+            "不得省略先選檔案的步驟",
         ],
         PROJECT_ROOT / "references" / "clasp-workflow.md": [
             "`clasp` 3.x 不再轉譯 TypeScript",
