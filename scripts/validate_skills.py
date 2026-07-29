@@ -778,6 +778,10 @@ def validate_development_environment() -> list[str]:
 
 def validate_teaching_course() -> list[str]:
     """確認固定路線、教學協定與八份教案完整。"""
+    teaching_skill = (TEACHING_ROOT / "SKILL.md").read_text(encoding="utf-8")
+    teaching_workflow = (
+        TEACHING_ROOT / "references" / "teaching-workflow.md"
+    ).read_text(encoding="utf-8")
     learning_path = (
         TEACHING_ROOT / "references" / "learning-path.md"
     ).read_text(encoding="utf-8")
@@ -794,6 +798,18 @@ def validate_teaching_course() -> list[str]:
         TEACHING_ROOT / "references" / "apps-script-ui-zh-tw.md"
     ).read_text(encoding="utf-8")
     errors: list[str] = []
+
+    for label, content in [
+        ("教學技能入口", teaching_skill),
+        ("教學工作流程", teaching_workflow),
+    ]:
+        for fragment in [
+            "能用自訂選單滿足日常操作入口",
+            "學生只需重新整理試算表並使用選單",
+            "不得要求學生插入圖片、繪圖或指派指令碼",
+        ]:
+            if fragment not in content:
+                errors.append(f"{label}缺少 Sheets 自訂選單通用原則：{fragment}")
 
     for fragment in [
         "第一版教學分成兩層",
@@ -871,6 +887,17 @@ def validate_teaching_course() -> list[str]:
 
     if "目前不先寫 Code" in beginner_path:
         errors.append("生活應用入門課程仍保留已過時的禁止實作文字")
+
+    for fragment in [
+        "`郵件工具`選擇`批次寄送郵件`",
+        "不需要建立圖片、繪圖或指派指令碼",
+        "重複選擇寄送功能",
+    ]:
+        if fragment not in beginner_path:
+            errors.append(f"案例五缺少自訂選單操作規格：{fragment}")
+
+    if "將工作表中的圖片或繪圖指定給該函式" in beginner_path:
+        errors.append("案例五仍要求學生手動指派圖片或繪圖")
 
     for fragment in [
         "每課固定對話循環",
@@ -1057,6 +1084,8 @@ def validate_project_policy() -> list[str]:
             "第一筆資料寫入第 2 列",
             "Google Sheets 自訂選單與 UI 執行環境",
             "自訂選單統一由綁定型 Apps Script 的 `onOpen(e)` 建立",
+            "能用自訂選單滿足日常操作入口時",
+            "不得把插入圖片、繪圖或指派指令碼轉交使用者",
             "不得直接呼叫 `onOpen()`",
             "不得把 `SpreadsheetApp.getUi()` 當成資料設定流程的一部分",
             "Google Docs 固定版面與文字方向",
@@ -1093,6 +1122,8 @@ def validate_project_policy() -> list[str]:
             "上方函式選單",
             "不得省略先選檔案的步驟",
             "這個應用程式未經 Google 驗證",
+            "只有按鈕、圖片或繪圖本身是明確需求或教學目標",
+            "一般日常入口由 Agent 以 `onOpen(e)` 建立自訂選單",
             "前往『<教材名稱>』（不安全）",
         ],
         PROJECT_ROOT / "references" / "clasp-workflow.md": [
