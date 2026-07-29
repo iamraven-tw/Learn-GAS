@@ -125,6 +125,8 @@ def validate_skill_boundaries() -> list[str]:
             "不得另外顯示原始 Script ID",
             "在 Apps Script 左側『檔案』選擇 `<檔案名稱>`",
             "不得省略先選檔案的步驟",
+            "這個應用程式未經 Google 驗證",
+            "前往『<教材名稱>』（不安全）",
         ],
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
@@ -466,6 +468,8 @@ def validate_teaching_course() -> list[str]:
         "封存部署作業",
         "每次執行函式前",
         "所有教學函式都使用固定操作句型",
+        "這個應用程式未經 Google 驗證",
+        "前往「<教材名稱>」（不安全）",
     ]:
         if fragment not in ui_terms:
             errors.append(f"繁體中文介面用語缺少必要內容：{fragment}")
@@ -605,6 +609,8 @@ def validate_project_policy() -> list[str]:
             "不得另外顯示原始 Script ID",
             "上方函式選單",
             "不得省略先選檔案的步驟",
+            "這個應用程式未經 Google 驗證",
+            "前往『<教材名稱>』（不安全）",
         ],
         PROJECT_ROOT / "references" / "clasp-workflow.md": [
             "`clasp` 3.x 不再轉譯 TypeScript",

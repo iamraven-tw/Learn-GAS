@@ -16,11 +16,11 @@
 
 1. Agent 在本機準備 [Code.gs](Code.gs)、完成語法與敏感資料檢查，並建立本機 Git commit。
 2. Agent 顯示目標專案、待上傳檔案、權限與影響；使用者確認後才由 Agent 執行 `clasp push`。
-3. 使用者只在第一次執行時閱讀 Google 顯示的權限內容，並完成授權。
+3. 使用者只在第一次執行時閱讀 Google 顯示的權限內容，並完成授權。若出現「這個應用程式未經 Google 驗證」，先確認專案名稱與本課教材相符，再選擇「進階」及「前往『<教材名稱>』（不安全）」繼續；名稱或權限不符時停止。
 4. 依序執行 `checkLesson01Settings`、`testLesson01Normal`、`testLesson01Error` 與 `testLesson01Repeat`。
 5. 回到試算表查看「活動報名資料」，再在編輯器下方展開「執行記錄」。
 
-`SpreadsheetApp.getActiveSpreadsheet()` 會取得這個綁定型專案所屬的試算表；後續建立工作表與寫入儲存格會要求修改該試算表的權限。實際授權畫面的文字可能依帳號與 Google 介面版本不同。
+`SpreadsheetApp.getActiveSpreadsheet()` 會取得這個綁定型專案所屬的試算表；後續建立工作表與寫入儲存格會要求修改該試算表的權限。實際授權畫面的文字可能依帳號與 Google 介面版本不同。「不安全」在這個情境表示自建教材尚未送 Google 公開驗證，不代表可以略過不明程式的警告。
 
 ## 成功標準
 
