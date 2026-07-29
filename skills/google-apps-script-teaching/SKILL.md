@@ -40,6 +40,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 - 每課都包含 Script Properties 檢查、正常測試、錯誤測試、重複執行測試、繁體中文 Log、可見結果與使用者檢查點。
 - 第 4 課另測試零筆、一筆與多筆；第 7 課驗證真實觸發；第 8 課驗證實際部署網址及 Webhook 重送。
 - 主要 Log 從 Apps Script 編輯器下方的「執行記錄」查看；背景觸發器、Web App 與 Webhook 改看左側「執行項目」。
+- 執行發生問題時，優先請學生直接複製「執行記錄」底下的文字訊息，不要求截圖；只有無法用文字呈現的介面問題才請學生提供截圖。
 - API Key、Token、密碼、Client Secret、Webhook Secret、Private Key 與其他敏感值，不得要求使用者貼進對話；只提供屬性名稱，讓使用者自行輸入。
 - 一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動提供給 Agent 協助擷取或整理；Agent 必須說明取得方式，最後仍由使用者親自在指令碼屬性輸入。
 - 所有 Script Properties 實際值都不得硬寫進程式、測試、Log 或 Git。
