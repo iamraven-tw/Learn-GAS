@@ -561,6 +561,11 @@ def validate_teaching_course() -> list[str]:
         "學號",
         "updateScoreReport",
         "第一階段不建立提交觸發器",
+        "第一份表單必須從這個日常入口建立",
+        "不先執行`testQuizNormal`",
+        "Form ID 位於`/forms/d/`與`/edit`之間",
+        "正常測試不得在`QUIZ_FORM_ID`未設定時搶先建立第一份表單",
+        "`testQuizNormal`只能在`QUIZ_FORM_ID`設定完成後驗收",
         "一次實作並驗收一個案例",
         "不要一次建立全部案例的程式",
     ]:
@@ -583,6 +588,8 @@ def validate_teaching_course() -> list[str]:
         "等左側「檔案」重新載入",
         "不得停在重新整理後要求使用者先回覆「已重整」",
         "合併操作使用固定句型",
+        "正常使用驗收必須先走該入口",
+        "`checkQuizBank`通過 → Sheets 的`測驗工具`建立第一份測驗",
     ]:
         if fragment not in protocol:
             errors.append(f"教學執行協定缺少必要內容：{fragment}")
