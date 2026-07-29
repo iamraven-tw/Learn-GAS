@@ -468,6 +468,40 @@ def validate_drive_activity_teaching_exception() -> list[str]:
     return errors
 
 
+def validate_manifest_push_confirmation() -> list[str]:
+    """確認資訊清單變更不會被非互動式 clasp push 假成功掩蓋。"""
+    checks = {
+        PROJECT_ROOT / "SKILL.md": [
+            "`appsscript.json`有變更",
+            "`Skipping push`",
+            "不得改用強制推送",
+        ],
+        PROJECT_ROOT / "references" / "clasp-workflow.md": [
+            "### 資訊清單覆寫提示",
+            "Manifest file has been updated",
+            "使用互動式終端",
+            "Apps Script API 或其他唯讀方式比對遠端檔案名稱與內容",
+        ],
+        DEBUGGING_ROOT / "references" / "debugging-workflow.md": [
+            "只顯示`Skipping push`",
+            "等待互動式覆寫確認",
+            "不得以`--force`取代原因確認",
+        ],
+    }
+    errors: list[str] = []
+
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"資訊清單推送確認規則缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    return errors
+
+
 def validate_manifest() -> list[str]:
     """確認基本專案 manifest 可解析且不預先擴張 OAuth scopes。"""
     manifest_path = (
@@ -1216,6 +1250,7 @@ def main() -> int:
         *validate_resource_id_explanations(),
         *validate_teaching_closing_questions(),
         *validate_drive_activity_teaching_exception(),
+        *validate_manifest_push_confirmation(),
         *validate_manifest(),
         *validate_sensitive_files(),
         *validate_first_lesson(),
