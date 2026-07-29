@@ -36,7 +36,8 @@
 ### 遠端建立分工
 
 - 獨立式 Apps Script 專案：預設由 Agent 準備 `clasp` 建立命令，顯示專案名稱、類型、父層資料夾與影響；取得使用者確認後才建立。
-- 綁定 Google Sheets、Docs、Forms 或 Slides 的專案：預設由使用者親自建立目標 Google 檔案，再依 Agent 的繁體中文指引開啟其 Apps Script 專案。使用者提供私人對話所需的 URL 或 Script ID 後，Agent 只在本機使用，不在回覆、Log 或 Git 重複顯示。
+- 綁定 Google Sheets、Docs、Forms 或 Slides 的一般實際專案：預設由使用者親自建立目標 Google 檔案，再依 Agent 的繁體中文指引開啟其 Apps Script 專案。使用者提供私人對話所需的 URL 或 Script ID 後，Agent 只在本機使用，不在回覆、Log 或 Git 重複顯示。
+- 教學模式的新練習檔案：建立與命名屬於 Agent 的課前準備。取得遠端建立確認後，由 Agent 使用最終教材名稱直接建立，不要求學生先建立空白檔案再改名；學生仍親自開啟 Apps Script、授權、執行測試、查看 Log 與驗證成果。
 - 使用者明確要求 Agent 以命令建立綁定型檔案時，仍須先說明會建立的 Google 檔案與 Apps Script 專案，取得當次確認後才能執行。
 - 遠端專案建立完成後，必須重新核對 `.clasp.json`、`rootDir`、專案名稱與綁定目標；命令沒有報錯不等於目標正確。
 
