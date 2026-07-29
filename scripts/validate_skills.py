@@ -382,6 +382,55 @@ def validate_resource_id_explanations() -> list[str]:
     return errors
 
 
+def validate_teaching_closing_questions() -> list[str]:
+    """確認每個教學範例都用低負擔小問題收尾，且答錯不阻擋進度。"""
+    checks = {
+        TEACHING_ROOT / "SKILL.md": [
+            "每個教學範例的最後都安排一題",
+            "不論答對或答錯都可繼續下一個範例",
+        ],
+        TEACHING_ROOT / "references" / "teaching-workflow.md": [
+            "每個教學範例完成實際成果驗收後",
+            "只回覆選項數字",
+            "不得要求重答",
+        ],
+        TEACHING_ROOT / "references" / "beginner-application-path.md": [
+            "每個案例通過可見成果驗收後",
+            "不論答對或答錯都能繼續下一個案例",
+        ],
+        TEACHING_ROOT / "references" / "course-execution-protocol.md": [
+            "收尾小問題",
+            "不論答對或答錯都算完成檢查點",
+        ],
+        TEACHING_ROOT / "references" / "teaching-examples.md": [
+            "**收尾小問題**",
+            "不論答對或答錯都可繼續",
+        ],
+        TEACHING_ROOT / "examples" / "first-sheet-lesson" / "README.md": [
+            "最後問學生",
+            "不論答對或答錯都可繼續下一課",
+        ],
+    }
+    errors: list[str] = []
+
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"教學收尾小問題規則缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    prompt = (
+        TEACHING_ROOT / "agents" / "openai.yaml"
+    ).read_text(encoding="utf-8")
+    if "每個教學範例最後問一題簡短的小問題" not in prompt:
+        errors.append("教學預設提示缺少每個範例的收尾小問題")
+
+    return errors
+
+
 def validate_manifest() -> list[str]:
     """確認基本專案 manifest 可解析且不預先擴張 OAuth scopes。"""
     manifest_path = (
@@ -1128,6 +1177,7 @@ def main() -> int:
         *validate_agent_prompts(),
         *validate_web_operation_links(),
         *validate_resource_id_explanations(),
+        *validate_teaching_closing_questions(),
         *validate_manifest(),
         *validate_sensitive_files(),
         *validate_first_lesson(),
