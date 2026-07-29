@@ -122,6 +122,8 @@ def validate_skill_boundaries() -> list[str]:
             "正常測試、錯誤測試、重複執行測試",
             "保留使用者手動調整的欄寬",
             "Google Docs 的頁面方向不等於內容排版",
+            "每次 `clasp push` 完成後",
+            "重新整理已開啟的 Apps Script 編輯器",
             "可點擊的 Apps Script 編輯器網址",
             "不得另外顯示原始 Script ID",
             "在 Apps Script 左側『檔案』選擇 `<檔案名稱>`",
@@ -446,6 +448,8 @@ def validate_teaching_course() -> list[str]:
         "錯誤測試",
         "重複執行測試",
         "google-apps-script-debugging",
+        "重新整理已開啟的 Apps Script 編輯器",
+        "等左側「檔案」重新載入",
     ]:
         if fragment not in protocol:
             errors.append(f"教學執行協定缺少必要內容：{fragment}")
@@ -652,6 +656,8 @@ def validate_project_policy() -> list[str]:
             "專案品質標準",
             "建立本機 Git commit",
             "取得使用者確認後執行 `clasp push`",
+            "重新整理已開啟的 Apps Script 編輯器",
+            "等左側「檔案」重新載入",
             "綁定 Sheets、Docs、Forms 或 Slides",
             "部署、版本與回復流程",
         ],
