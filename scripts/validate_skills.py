@@ -601,6 +601,10 @@ def validate_project_policy() -> list[str]:
             "setColumnWidth()",
             "日常更新資料時",
             "欄寬保持不變",
+            "Google Sheets 自訂選單與 UI 執行環境",
+            "自訂選單統一由綁定型 Apps Script 的 `onOpen(e)` 建立",
+            "不得直接呼叫 `onOpen()`",
+            "不得把 `SpreadsheetApp.getUi()` 當成資料設定流程的一部分",
         ],
         PROJECT_ROOT / "references" / "ui-operation-policy.md": [
             "Agent 預設不操作使用者的電腦或瀏覽器 UI",
