@@ -541,9 +541,11 @@ def validate_high_frequency_teaching_trigger_safety() -> list[str]:
             "學生可見的停止入口",
             "程式自動到期保護",
             "高頻設定只供短暫教學",
+            "不得停在「已啟用」",
         ],
         TEACHING_ROOT / "references" / "course-execution-protocol.md": [
             "不能只用文字提醒學生稍後關閉",
+            "「已啟用」不是需要停下回報的檢查點",
             "顯示目前是否啟用與安全期限",
             "學生忘記操作時也不會無期限耗用配額",
         ],
@@ -555,6 +557,8 @@ def validate_high_frequency_teaching_trigger_safety() -> list[str]:
             "每分鐘執行一天會觸發 1,440 次",
             "每 15 或 30 分鐘",
             "Google 官方配額說明",
+            "Apps Script、Sheets 與測試資料夾連結",
+            "不得停在「已啟用」要求學生先回覆",
         ],
     }
     errors: list[str] = []
