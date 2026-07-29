@@ -121,6 +121,8 @@ def validate_skill_boundaries() -> list[str]:
             "一次載入或展示八課內容",
             "正常測試、錯誤測試、重複執行測試",
             "保留使用者手動調整的欄寬",
+            "可點擊的 Apps Script 編輯器網址",
+            "不得另外顯示原始 Script ID",
         ],
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
@@ -557,6 +559,8 @@ def validate_project_policy() -> list[str]:
             "唯讀盤點",
             "建立安全基線",
             "回復方式",
+            "私人教學對話提供可點擊的 Apps Script 編輯器網址",
+            "不得另外顯示原始 Script ID",
         ],
         PROJECT_ROOT / "references" / "project-quality-standard.md": [
             "Script Properties 強制規則",
@@ -593,6 +597,8 @@ def validate_project_policy() -> list[str]:
             "最終成果判斷",
             "函式名稱、所在檔案",
             "Apps Script 繁體中文介面用語",
+            "可點擊的 Apps Script 編輯器網址",
+            "不得另外顯示原始 Script ID",
         ],
         PROJECT_ROOT / "references" / "clasp-workflow.md": [
             "`clasp` 3.x 不再轉譯 TypeScript",
