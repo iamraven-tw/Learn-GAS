@@ -120,6 +120,7 @@ def validate_skill_boundaries() -> list[str]:
             "共用的首次使用環境關卡",
             "一次載入或展示八課內容",
             "正常測試、錯誤測試、重複執行測試",
+            "保留使用者手動調整的欄寬",
         ],
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
@@ -578,6 +579,11 @@ def validate_project_policy() -> list[str]:
             "專案文件位置",
             "docs/project-spec.md",
             "docs/test-report.md",
+            "Google Sheets 欄寬保護",
+            "autoResizeColumns()",
+            "setColumnWidth()",
+            "日常更新資料時",
+            "欄寬保持不變",
         ],
         PROJECT_ROOT / "references" / "ui-operation-policy.md": [
             "Agent 預設不操作使用者的電腦或瀏覽器 UI",
