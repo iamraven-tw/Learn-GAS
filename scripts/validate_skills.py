@@ -534,6 +534,43 @@ def validate_drive_activity_teaching_exception() -> list[str]:
     return errors
 
 
+def validate_high_frequency_teaching_trigger_safety() -> list[str]:
+    """確認高頻教學觸發器有停止入口、期限與配額說明。"""
+    checks = {
+        TEACHING_ROOT / "SKILL.md": [
+            "學生可見的停止入口",
+            "程式自動到期保護",
+            "高頻設定只供短暫教學",
+        ],
+        TEACHING_ROOT / "references" / "course-execution-protocol.md": [
+            "不能只用文字提醒學生稍後關閉",
+            "顯示目前是否啟用與安全期限",
+            "學生忘記操作時也不會無期限耗用配額",
+        ],
+        TEACHING_ROOT / "references" / "beginner-application-path.md": [
+            "啟用每分鐘檢查（教學 10 分鐘）",
+            "停止自動檢查",
+            "查看自動檢查狀態",
+            "runUploadCheckByTimer",
+            "每分鐘執行一天會觸發 1,440 次",
+            "每 15 或 30 分鐘",
+            "Google 官方配額說明",
+        ],
+    }
+    errors: list[str] = []
+
+    for path, fragments in checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    "高頻教學觸發器缺少安全規則："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    return errors
+
+
 def validate_manifest_push_confirmation() -> list[str]:
     """確認資訊清單變更不會被非互動式 clasp push 假成功掩蓋。"""
     checks = {
@@ -1317,6 +1354,7 @@ def main() -> int:
         *validate_teaching_closing_questions(),
         *validate_agent_owned_teaching_tests(),
         *validate_drive_activity_teaching_exception(),
+        *validate_high_frequency_teaching_trigger_safety(),
         *validate_manifest_push_confirmation(),
         *validate_manifest(),
         *validate_sensitive_files(),
