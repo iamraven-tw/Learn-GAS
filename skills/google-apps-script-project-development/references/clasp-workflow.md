@@ -1,6 +1,6 @@
 # clasp 工作流程
 
-`clasp` 是 Google 提供的 Apps Script 命令列工具。預設依 [開發環境](development-environment.md) 安裝在專案內並固定版本。實際執行前先確認目前安裝版本與可用命令：
+`clasp` 是 Google 提供的 Apps Script 命令列工具。預設依 [開發環境](development-environment.md) 安裝在專案內並固定版本。教學對話第一次提到它時稱為「`clasp` 套件」，使用「Agent 用來把電腦裡寫好的程式送到 Google Apps Script 的小工具」這句白話說明，並告訴學生不需要操作；命令、版本與檔案清單留給 Agent 自行核對。實際執行前先確認目前安裝版本與可用命令：
 
 ```bash
 # 優先執行專案內固定的 clasp。
