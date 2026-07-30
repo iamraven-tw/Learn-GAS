@@ -2,7 +2,7 @@
 
 ## 專案資訊
 
-- 本機專案：由 Agent 填入絕對路徑
+- 本機專案：學生專案根目錄（不記錄私人絕對路徑）
 - 專案類型：Google Sheets 綁定型 Apps Script
 - Git 分支：由 Agent 填入
 - 遠端專案：已確認／未確認
@@ -10,6 +10,8 @@
 - 最近檢查日期：YYYY-MM-DD
 
 本文件不得記錄 Script ID、Deployment ID、Spreadsheet ID、Form ID、Folder ID、Email、Token 或其他私人資料。
+
+本檔由第二階段模板工具第一次自動建立；已存在時絕不覆寫。Agent 在每次可驗證的狀態轉換後，使用受控進度工具更新，不要求學生手動維護。
 
 ## 進度
 

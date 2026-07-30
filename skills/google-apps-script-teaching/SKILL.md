@@ -17,9 +17,10 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 4. 讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次。
 5. 只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
 6. 讀取 [教學程式模板](templates/README.md)與 `templates/catalog.json`。目前案例或課次已有 `validated` 模板時，必須使用 `scripts/materialize_template.py` 取用，不得依教案重新生成同一套業務程式。
-7. Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
-8. 課程涉及信封、標籤、證書或其他 Google Docs 固定版面時，使用 `google-docs-layout` 完成版面設計與實際文件驗收。
-9. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
+7. 第二階段模板第一次具現化時，由工具自動建立 `docs/course-progress.md`；已有進度時完整保留。每次可驗證的狀態轉換後，Agent 使用 `scripts/update_course_progress.py` 更新，不要求學生手動維護，也不得寫入私人 ID、網址、Email、秘密或私人絕對路徑。
+8. Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
+9. 課程涉及信封、標籤、證書或其他 Google Docs 固定版面時，使用 `google-docs-layout` 完成版面設計與實際文件驗收。
+10. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
 
 ## 教學原則
 
@@ -89,4 +90,4 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 - 使用者已親自完成本課必要的設定、授權與真實 UI 操作，並查看可見結果；若該操作產生執行記錄，也已查看代表性的繁體中文 Log。
 - 使用者回答本課最後的小問題，並看過 Agent 提供的答案與白話說明；不以答對作為完成門檻。
 
-課程進度只記錄不含 Script ID、Deployment ID、Email、Token 或其他個資的狀態。
+課程進度只記錄不含 Script ID、Deployment ID、Email、Token、私人網址、私人絕對路徑或其他個資的狀態；Agent 必須使用受控工具維護，不把進度紀錄工作交給學生。

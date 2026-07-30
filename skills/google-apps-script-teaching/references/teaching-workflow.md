@@ -54,6 +54,8 @@
 
 每課狀態使用 `not_started`、`local_ready`、`awaiting_push_confirmation`、`ui_validation`、`blocked` 或 `completed`。只有 Agent 工程測試、Script Properties、學生真實 UI 操作、可見結果、代表性繁體中文 Log 與使用者檢查點都有證據時，才能標記完成。
 
+第二階段第一次取用已驗收模板時，`scripts/materialize_template.py` 會自動建立 `docs/course-progress.md`；已有檔案時完整保留。Agent 在每次有證據的狀態轉換後使用 `scripts/update_course_progress.py` 更新，重跑相同內容時安全略過。學生不需要建立或編輯進度檔；單純下載技能包不會自行執行程式。
+
 ### 1. 本節成果
 
 用一句話描述完成後看得到的結果，例如：「執行函式後，試算表會新增『活動報名資料』工作表並寫入兩筆假資料。」
@@ -75,6 +77,7 @@
 - 程式、終端機命令與本機檔案預設由 Agent 處理。
 - 案例或課次已有 `validated` 模板時，Agent 先從 `templates/catalog.json` 核對來源，再使用 `scripts/materialize_template.py` 複製已驗收程式；不得根據教案重新寫一份相似程式。
 - 模板狀態是 `pending` 時，不得把草稿交給一般學習者。只有正在維護 Learn-GAS 來源儲存庫、且使用者已明確要求完成該課時，Agent 才實作一次；完整驗收後把當時累積程式收錄為模板。
+- 第二階段模板具現化會自動補上課程進度檔，之後由 Agent 使用受控工具更新；不得覆寫既有進度，也不得記錄私人 ID、網址、Email、秘密或私人絕對路徑。
 - Git 預設由 Agent 管理；每個通過驗證的課程修改主動建立本機 commit，除非使用者明確指示不用 Git。
 - Agent 在本機完成程式、測試及待上傳檢查；使用者確認目標後，才由 Agent 執行 `clasp push`。
 - Agent 在學生操作前完成正常、錯誤、重複執行及課程特有的工程測試；測試函式可以保留供 Agent 驗證與除錯，但不是學生的例行操作。

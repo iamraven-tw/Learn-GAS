@@ -73,6 +73,8 @@ activity-registration/
 
 Agent 在 `docs/course-progress.md` 只記錄不含私人 ID 或個資的狀態：
 
+第二階段第一次執行 `scripts/materialize_template.py` 時會從安全範本自動建立本檔；如果已存在就完整保留。之後 Agent 在每次有證據的狀態轉換後執行 `scripts/update_course_progress.py`，由工具驗證狀態與紀錄文字，重跑相同內容時安全略過。學生不需要手動建立或編輯本檔；單純下載技能包不會自行執行程式。
+
 | 狀態 | 意義 |
 |---|---|
 | `not_started` | 尚未開始 |
@@ -113,10 +115,12 @@ Agent：
 1. 檢查 Git 狀態與上一課成果。
 2. 查 `templates/catalog.json`。目前課次已有 `validated` 累積快照時，使用 `scripts/materialize_template.py` 直接取用；不得依教案重新生成。
 3. 目前課次仍為 `pending` 時，只有使用者明確要求維護 Learn-GAS 來源儲存庫，才只修改本課需要的程式、測試與文件；一般學習流程必須停止並回報模板尚未發布。
-4. 加入必要的繁體中文註解。
-5. 執行語法、格式、本機可執行測試與 `clasp status`。
-6. 搜尋憑證、Token、私人 ID、真實 Email 及其他個資。
-7. 通過後只提交本課變更，建立本機 Git commit。
+4. 確認 `docs/course-progress.md` 已由模板工具建立；已有進度時不得用空白範本覆寫。
+5. 加入必要的繁體中文註解。
+6. 執行語法、格式、本機可執行測試與 `clasp status`。
+7. 搜尋憑證、Token、私人 ID、真實 Email 及其他個資。
+8. 通過後只提交本課變更，建立本機 Git commit。
+9. 使用 `scripts/update_course_progress.py` 記錄 `local_ready` 或下一個實際狀態；不得手動填入私人 ID、網址、Email、秘密或私人絕對路徑。
 
 如果測試失敗，使用 `google-apps-script-debugging`，不得先要求使用者推送試試看。
 
@@ -212,7 +216,7 @@ Agent 預設只用文字指出操作位置，不操作使用者的 UI。只有�
 
 學生回答收尾小問題後，Agent 必須公布正確答案並用白話說明它和本課操作的關係。這不是考試，不論答對或答錯都算完成檢查點並可繼續下一課；不得要求重答或因答錯阻擋進度。
 
-完成後，Agent 更新 `docs/course-progress.md`，通過檢查後建立只記錄本課驗收狀態的學生專案本機 commit。
+完成後，Agent 使用 `scripts/update_course_progress.py` 將本課更新為 `completed`，通過檢查後建立只記錄本課驗收狀態的學生專案本機 commit。
 
 若目前是使用者明確授權的 Learn-GAS 維護流程，還要把當課結束時完整累積的 `.claspignore` 與 `src/` 收錄到 `templates/activity-registration/lesson-XX`，在 `templates/catalog.json` 記錄來源 commit、檔案清單並將狀態改成 `validated`，通過 `scripts/validate_skills.py` 後再建立 Learn-GAS 本機 commit。一般學生專案不得反向修改技能包。
 

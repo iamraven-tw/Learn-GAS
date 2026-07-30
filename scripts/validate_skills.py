@@ -50,6 +50,8 @@ def validate_required_files() -> list[str]:
         TEACHING_ROOT / "templates" / "activity-registration" / "README.md",
         TEACHING_ROOT / "scripts" / "materialize_template.py",
         TEACHING_ROOT / "scripts" / "test_materialize_template.py",
+        TEACHING_ROOT / "scripts" / "update_course_progress.py",
+        TEACHING_ROOT / "scripts" / "test_update_course_progress.py",
         PROJECT_ROOT / "SKILL.md",
         PROJECT_ROOT / "agents" / "openai.yaml",
         PROJECT_ROOT / "references" / "agent-first-project-design.md",
@@ -155,6 +157,8 @@ def validate_skill_boundaries() -> list[str]:
             "提供可點擊網址",
             "提供可複製的完整 ID",
             "不得要求學生自己找網址",
+            "scripts/update_course_progress.py",
+            "不把進度紀錄工作交給學生",
         ],
         PROJECT_ROOT / "SKILL.md": [
             "本技能負責開發環境",
@@ -228,6 +232,8 @@ def validate_agent_prompts() -> list[str]:
             "clasp push 前",
             "已有 validated 教學模板時直接取用",
             "不要重新生成同一套程式",
+            "自動建立課程進度",
+            "受控工具記錄每個已驗證狀態",
         ],
         PROJECT_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-project-development",
@@ -1039,6 +1045,9 @@ def validate_template_materializer() -> list[str]:
         "--destination 必須使用絕對路徑",
         "[成功] 模板處理完成",
         "[失敗] 無法建立教學模板",
+        "append_course_progress_plan",
+        "建立課程進度",
+        "保留課程進度",
     ]
     return [
         f"教學模板複製工具缺少安全規則：{fragment}"
@@ -1065,6 +1074,47 @@ def validate_template_materializer_behavior() -> list[str]:
 
     details = (result.stdout + result.stderr).strip()
     return [f"教學模板複製工具回歸測試失敗：{details}"]
+
+
+def validate_course_progress_tool() -> list[str]:
+    """確認課程進度工具保留狀態白名單、私人資料拒絕與回歸測試。"""
+    path = TEACHING_ROOT / "scripts" / "update_course_progress.py"
+    test_path = TEACHING_ROOT / "scripts" / "test_update_course_progress.py"
+    if not path.is_file() or not test_path.is_file():
+        return ["缺少第二階段課程進度工具或回歸測試"]
+
+    content = path.read_text(encoding="utf-8")
+    try:
+        compile(content, str(path), "exec")
+    except SyntaxError as error:
+        return [f"課程進度工具語法錯誤：{error}"]
+
+    errors = [
+        f"課程進度工具缺少安全規則：{fragment}"
+        for fragment in [
+            "ALLOWED_STATES",
+            "ALLOWED_TEMPLATE_STATES",
+            "疑似包含私人資料或秘密，不會寫入",
+            "--destination 必須使用絕對路徑",
+            "學生專案不得位於 Learn-GAS 技能儲存庫內",
+            "課程進度路徑超出學生專案",
+            "找不到 docs/course-progress.md",
+            "[成功] 課程進度",
+            "[失敗] 無法更新課程進度",
+        ]
+        if fragment not in content
+    ]
+    result = subprocess.run(
+        [sys.executable, str(test_path)],
+        cwd=REPOSITORY_ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        details = (result.stdout + result.stderr).strip()
+        errors.append(f"課程進度工具回歸測試失敗：{details}")
+    return errors
 
 
 def validate_first_lesson() -> list[str]:
@@ -1235,6 +1285,7 @@ def validate_teaching_course() -> list[str]:
             [
                 "templates/catalog.json",
                 "scripts/materialize_template.py",
+                "scripts/update_course_progress.py",
                 "不得依教案重新生成同一套業務程式",
                 "第一階段五個案例已有完整 `validated` 模板",
             ],
@@ -1245,6 +1296,8 @@ def validate_teaching_course() -> list[str]:
                 "已有 `validated` 模板時",
                 "不得根據教案重新寫一份相似程式",
                 "模板狀態是 `pending` 時",
+                "自動建立 `docs/course-progress.md`",
+                "scripts/update_course_progress.py",
             ],
         ),
         "學習路徑": (
@@ -1253,6 +1306,7 @@ def validate_teaching_course() -> list[str]:
                 "已有 `validated` 累積快照時直接取用",
                 "完整累積的 `.claspignore` 與 `src/`",
                 "一般學習者不得使用 `pending` 草稿",
+                "scripts/update_course_progress.py",
             ],
         ),
         "教學執行協定": (
@@ -1260,6 +1314,7 @@ def validate_teaching_course() -> list[str]:
             [
                 "templates/catalog.json",
                 "scripts/materialize_template.py",
+                "scripts/update_course_progress.py",
                 "一般學習流程必須停止並回報模板尚未發布",
                 "templates/activity-registration/lesson-XX",
             ],
@@ -1284,6 +1339,8 @@ def validate_teaching_course() -> list[str]:
         "`validated`",
         "templates/activity-registration/lesson-XX",
         "不得記錄私人路徑或資源 ID",
+        "第一次自動建立",
+        "受控進度工具更新",
     ]:
         if fragment not in course_progress_template:
             errors.append(f"課程進度範本缺少模板沉澱規則：{fragment}")
@@ -1441,7 +1498,13 @@ def validate_teaching_course() -> list[str]:
             "testLesson01Normal",
             "testLesson01Repeat",
         ],
-        "lesson-02-properties.md": ["SPREADSHEET_ID", "MissingSetting"],
+        "lesson-02-properties.md": [
+            "SPREADSHEET_ID",
+            "MissingSetting",
+            "WrongSpreadsheet",
+            "spreadsheets.currentonly",
+            "不得使用需要完整 `spreadsheets` OAuth scope",
+        ],
         "lesson-03-forms.md": ["FORM_ID", "InvalidEmail"],
         "lesson-04-batch.md": [
             "runLesson04Tests",
@@ -1905,6 +1968,7 @@ def main() -> int:
         *validate_teaching_templates(),
         *validate_template_materializer(),
         *validate_template_materializer_behavior(),
+        *validate_course_progress_tool(),
         *validate_first_lesson(),
         *validate_basic_project_template(),
         *validate_development_environment(),

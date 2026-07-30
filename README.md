@@ -18,6 +18,7 @@
 - 第一階段使用五個單一主要 App 的生活案例；第二階段再以同一個活動報名與通知系統逐步整合 Forms、Sheets、Docs、Drive、Gmail、觸發器、Web App 與 Webhook。
 - 第一階段五個案例的完整已驗收 `.gs` 程式已收錄在 `skills/google-apps-script-teaching/templates/beginner/`；新學生專案直接取用模板，不重新生成案例程式。
 - 第二階段每課完成使用者驗收後，將當時完整累積程式沉澱為 `templates/activity-registration/lesson-XX`；`pending` 草稿不得發放給一般學習者。
+- 第二階段第一次取用已驗收模板時會自動建立課程進度檔，後續由 Agent 使用受控工具記錄已驗證狀態；已有進度不覆寫，也不要求學生手動維護。
 - 每課都由 Agent 管理程式與 `clasp`，並包含 Script Properties、測試、防止重複執行及繁體中文 Log。
 - 實際專案與教學使用同一套品質標準：Script Properties 檢查、正常／錯誤／重複執行測試、可見成果、繁體中文 Log 與使用者驗收都是強制門檻。
 - Apps Script 更新 Google Sheets 時預設保留使用者手動調整的欄寬；只有第一次建立版面或需求明確要求固定版面時才設定欄寬。

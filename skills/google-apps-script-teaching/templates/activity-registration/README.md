@@ -12,3 +12,5 @@
 快照必須包含當課結束時完整的 `.claspignore` 與 `src/`，不是只有該課新增的單一檔案。這樣新學生從任一已發布課次開始時，Agent 可以直接取用完整且一致的已驗收版本。
 
 尚未符合以上條件的課次，在 `catalog.json` 保持 `pending`，不得放入草稿程式或標記為可使用。
+
+第一次具現化任一已驗收課次時，模板工具會自動建立 `docs/course-progress.md`；已有進度檔時一律保留。後續狀態由 Agent 使用 `scripts/update_course_progress.py` 更新，學生不需要手動維護，紀錄也不得包含私人 ID、網址、Email、秘密或私人絕對路徑。

@@ -20,7 +20,9 @@ python3 skills/google-apps-script-teaching/scripts/materialize_template.py \
   --destination /絕對路徑/GoogleAppsScript/expense-tracker
 ```
 
-工具只複製登錄在 `catalog.json` 的檔案。若目的地已有內容相同的檔案會安全略過；若同一路徑已有不同內容則停止，不會覆寫。
+工具只複製登錄在 `catalog.json` 的程式檔。若目的地已有內容相同的檔案會安全略過；若同一路徑已有不同內容則停止，不會覆寫。
+
+第二階段 `activity-registration/lesson-XX` 第一次具現化時，工具還會自動從安全範本建立 `docs/course-progress.md`。進度檔一旦存在就完整保留，不與範本比對或覆寫；後續由 Agent 使用 `scripts/update_course_progress.py` 更新可驗證狀態。學生不需要手動維護，單純下載技能包也不會自行執行程式。
 
 若 Agent 已經取得遠端建立確認，並由 `clasp create` 產生全新的空白 `src/Code.gs` 與初始 `src/appsscript.json`，可在先用 `--dry-run` 核對後增加：
 
@@ -38,4 +40,5 @@ python3 skills/google-apps-script-teaching/scripts/materialize_template.py \
 2. 修正模板時，先在獨立學生專案完成回歸與 UI 驗收，再更新模板、來源 commit 與驗證器。
 3. 第二階段每課完成全部驗收後，將當時完整的累積 `src/` 快照收錄為 `activity-registration/lesson-XX`，讓新學生可直接使用該課已驗收版本。
 4. `pending` 代表尚未完成真實驗收，不能當成可發放模板，也不能用草稿程式冒充。
-5. 正式公開 GitHub 前仍須決定授權條款，並重新檢查測試題庫、範例資料與第三方參考內容的公開使用條件。
+5. 第二階段課程進度由模板工具首次建立、受控進度工具持續更新；測試必須涵蓋首次建立、既有檔案保留、相同狀態重跑與私人資料拒絕。
+6. 正式公開 GitHub 前仍須決定授權條款，並重新檢查測試題庫、範例資料與第三方參考內容的公開使用條件。

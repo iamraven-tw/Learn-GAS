@@ -42,6 +42,8 @@
 
 下方第 1 至第 8 課屬於整合專案課程，都以 [教學案例與共同規格](teaching-examples.md) 的「活動報名與通知系統」為主，不在課程中途更換情境。Agent 先查教學模板登錄表：已有 `validated` 累積快照時直接取用，不重新撰寫；尚為 `pending`、且目前正在維護 Learn-GAS 來源儲存庫時才實作一次。每一課都準備測試並在驗證通過後建立本機 Git commit；取得使用者確認後才執行 `clasp push`。使用者明確停用 Git 時除外。
 
+第一次具現化第二階段模板時會自動建立 `docs/course-progress.md`；已有紀錄時不覆寫。每次狀態改變都由 Agent 使用 `scripts/update_course_progress.py` 記錄可驗證結果，學生不需要手動維護，進度也不得包含私人 Google ID、網址、Email、秘密或私人絕對路徑。
+
 每一課完成工程測試、使用者 UI 驗收、可見結果、繁體中文 Log 與收尾小問題後，維護流程要把當時完整累積的 `.claspignore` 與 `src/` 收錄為 `templates/activity-registration/lesson-XX`，將 `catalog.json` 狀態改成 `validated`，再通過技能驗證。一般學習者不得使用 `pending` 草稿。
 
 每課都必須完成 Script Properties 檢查、正常案例、錯誤案例、重複執行驗證及繁體中文 Log；這些工程測試由 Agent 負責。使用者親自完成案例真正的 UI 使用流程，必要時從編輯器下方的「執行記錄」查看本次結果，再到對應 Google 服務驗證成果。
