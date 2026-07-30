@@ -55,6 +55,7 @@ class MaterializeTemplateTests(unittest.TestCase):
             expected_files = {
                 ".claspignore",
                 "src/00_Log.gs",
+                "src/00_Menu.gs",
                 "src/01_Sheets.gs",
                 "src/appsscript.json",
             }
@@ -66,10 +67,15 @@ class MaterializeTemplateTests(unittest.TestCase):
             sheets_source = (destination / "src/01_Sheets.gs").read_text(
                 encoding="utf-8"
             )
+            menu_source = (destination / "src/00_Menu.gs").read_text(
+                encoding="utf-8"
+            )
 
             self.assertTrue(first_plan)
             self.assertEqual(actual_files, expected_files)
             self.assertIn("function setupLessonSheet()", sheets_source)
+            self.assertIn("function onOpen(e)", menu_source)
+            self.assertIn("初始化活動報名資料", menu_source)
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
     def test_activity_registration_lesson02_can_copy_and_repeat(self) -> None:
@@ -92,6 +98,7 @@ class MaterializeTemplateTests(unittest.TestCase):
             expected_files = {
                 ".claspignore",
                 "src/00_Log.gs",
+                "src/00_Menu.gs",
                 "src/01_Sheets.gs",
                 "src/02_Config.gs",
                 "src/appsscript.json",
@@ -104,11 +111,15 @@ class MaterializeTemplateTests(unittest.TestCase):
             config_source = (destination / "src/02_Config.gs").read_text(
                 encoding="utf-8"
             )
+            menu_source = (destination / "src/00_Menu.gs").read_text(
+                encoding="utf-8"
+            )
 
             self.assertTrue(first_plan)
             self.assertEqual(actual_files, expected_files)
             self.assertIn("function checkLesson02Settings()", config_source)
             self.assertIn("SPREADSHEET_ID", config_source)
+            self.assertIn("檢查系統設定", menu_source)
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
     def test_activity_registration_lesson03_can_copy_and_repeat(self) -> None:
@@ -131,6 +142,7 @@ class MaterializeTemplateTests(unittest.TestCase):
             expected_files = {
                 ".claspignore",
                 "src/00_Log.gs",
+                "src/00_Menu.gs",
                 "src/01_Sheets.gs",
                 "src/02_Config.gs",
                 "src/03_Forms.gs",
@@ -144,11 +156,61 @@ class MaterializeTemplateTests(unittest.TestCase):
             forms_source = (destination / "src/03_Forms.gs").read_text(
                 encoding="utf-8"
             )
+            menu_source = (destination / "src/00_Menu.gs").read_text(
+                encoding="utf-8"
+            )
 
             self.assertTrue(first_plan)
             self.assertEqual(actual_files, expected_files)
             self.assertIn("function setupLesson03Form()", forms_source)
             self.assertIn("FORM_ID", forms_source)
+            self.assertIn("設定活動報名表單", menu_source)
+            self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
+
+    def test_activity_registration_lesson04_can_copy_and_repeat(self) -> None:
+        """第 4 課累積模板包含批次與選單，重跑時不覆寫相同內容。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            first_plan = materialize_template.materialize(
+                "activity-registration/lesson-04",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            repeat_plan = materialize_template.materialize(
+                "activity-registration/lesson-04",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+
+            expected_files = {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/appsscript.json",
+            }
+            actual_files = {
+                path.relative_to(destination).as_posix()
+                for path in destination.rglob("*")
+                if path.is_file()
+            }
+            batch_source = (destination / "src/04_Batch.gs").read_text(
+                encoding="utf-8"
+            )
+            menu_source = (destination / "src/00_Menu.gs").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertTrue(first_plan)
+            self.assertEqual(actual_files, expected_files)
+            self.assertIn("function processPendingRegistrations()", batch_source)
+            self.assertIn("function runLesson04Tests()", batch_source)
+            self.assertIn("批次處理待處理報名", menu_source)
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
     def test_different_existing_file_is_refused(self) -> None:
@@ -173,7 +235,7 @@ class MaterializeTemplateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
                 materialize_template.materialize(
-                    "activity-registration/lesson-04",
+                    "activity-registration/lesson-05",
                     Path(root) / "project",
                     dry_run=False,
                     replace_clasp_bootstrap=False,

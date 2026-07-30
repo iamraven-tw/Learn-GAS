@@ -947,14 +947,18 @@ def validate_teaching_templates() -> list[str]:
 
     expected_validated_lessons = {
         "activity-registration/lesson-01": {
-            "sourceCommit": "ab098fb",
+            "sourceCommit": "a5b6358",
             "files": {
                 ".claspignore",
                 "src/00_Log.gs",
+                "src/00_Menu.gs",
                 "src/01_Sheets.gs",
                 "src/appsscript.json",
             },
             "fragments": [
+                "function onOpen(e)",
+                "COURSE_MENU_NAME_ = '活動報名工具'",
+                "初始化活動報名資料",
                 "function setupLessonSheet()",
                 "function checkLesson01Settings()",
                 "function testLesson01Normal()",
@@ -964,15 +968,19 @@ def validate_teaching_templates() -> list[str]:
             ],
         },
         "activity-registration/lesson-02": {
-            "sourceCommit": "0bc312a",
+            "sourceCommit": "a5b6358",
             "files": {
                 ".claspignore",
                 "src/00_Log.gs",
+                "src/00_Menu.gs",
                 "src/01_Sheets.gs",
                 "src/02_Config.gs",
                 "src/appsscript.json",
             },
             "fragments": [
+                "function onOpen(e)",
+                "檢查系統設定",
+                "初始化活動報名資料",
                 "function setupLessonSheet()",
                 "function checkLesson02Settings()",
                 "function testLesson02Normal()",
@@ -985,16 +993,20 @@ def validate_teaching_templates() -> list[str]:
             ],
         },
         "activity-registration/lesson-03": {
-            "sourceCommit": "008f158",
+            "sourceCommit": "a5b6358",
             "files": {
                 ".claspignore",
                 "src/00_Log.gs",
+                "src/00_Menu.gs",
                 "src/01_Sheets.gs",
                 "src/02_Config.gs",
                 "src/03_Forms.gs",
                 "src/appsscript.json",
             },
             "fragments": [
+                "function onOpen(e)",
+                "檢查系統設定",
+                "設定活動報名表單",
                 "function setupLessonSheet()",
                 "function checkLesson03Settings()",
                 "function setupLesson03Form()",
@@ -1007,6 +1019,35 @@ def validate_teaching_templates() -> list[str]:
                 "recoverableBlankItemIndex",
                 "FORM_ID",
                 "FormApp.openById",
+            ],
+        },
+        "activity-registration/lesson-04": {
+            "sourceCommit": "a5b6358",
+            "files": {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/appsscript.json",
+            },
+            "fragments": [
+                "function onOpen(e)",
+                "批次處理待處理報名",
+                "function setupLessonSheet()",
+                "function checkLesson04Settings()",
+                "function processPendingRegistrations()",
+                "function runLesson04Tests()",
+                "function testLesson04Zero_()",
+                "function testLesson04One_()",
+                "function testLesson04Many_()",
+                "function testLesson04Error_()",
+                "function testLesson04Repeat_()",
+                "待產生文件",
+                "資料有誤",
+                "已完成",
             ],
         },
     }

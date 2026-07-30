@@ -24,7 +24,7 @@
 | 第二階段 | 1. Sheets 基礎讀寫 | `not_started` | — | — | `validated` | 建立兩筆假資料 |
 | 第二階段 | 2. Script Properties | `not_started` | — | — | `validated` | 驗證設定缺漏 |
 | 第二階段 | 3. Forms 與驗證 | `not_started` | — | — | `validated` | 測試有效與無效回覆 |
-| 第二階段 | 4. Sheets 批次處理 | `not_started` | — | — | `pending` | 測試零筆、一筆與多筆 |
+| 第二階段 | 4. Sheets 批次處理 | `not_started` | — | — | `validated` | 測試零筆、一筆與多筆 |
 | 第二階段 | 5. Docs／Drive | `not_started` | — | — | `pending` | 建立且不重複建立文件 |
 | 第二階段 | 6. Gmail 測試郵件 | `not_started` | — | — | `pending` | 真實寄出一封且不重複寄送 |
 | 第二階段 | 7. 觸發器 | `not_started` | — | — | `pending` | 驗證兩種真實觸發 |
