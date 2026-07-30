@@ -124,7 +124,7 @@ def select_phase(
     phase: int,
     checked_date: str | None = None,
 ) -> tuple[bool, bool]:
-    """自由選擇第一或第二階段；切換時不清除另一階段的進度。"""
+    """初次選擇階段；第二階段開始後鎖定到第 8 課完成。"""
     if phase not in PHASE_LABELS:
         raise ValueError("--select-phase 必須是 1 或 2")
 
@@ -143,6 +143,17 @@ def select_phase(
     )
     if selection_index is None:
         raise ValueError("課程進度缺少目前選擇")
+
+    current_phase = read_selected_phase(lines)
+    if (
+        current_phase == 2
+        and phase != 2
+        and not is_phase_completed(lines, phase=2)
+    ):
+        raise ValueError(
+            "第二階段進行中，只能中斷後從最早未完成處恢復；"
+            "完成第 8 課前不能切換階段"
+        )
 
     lines[selection_index] = (
         f"{selection_prefix}`phase-{phase}`（{PHASE_LABELS[phase]}）"
@@ -184,6 +195,60 @@ def find_progress_row(
     ):
         raise ValueError(f"第 {lesson} 課進度列格式不正確")
     return row_index, cells, field_indexes
+
+
+def read_selected_phase(lines: list[str]) -> int | None:
+    """讀取統一進度目前選擇的階段。"""
+    selection_prefix = "- 目前選擇："
+    selection_line = next(
+        (line for line in lines if line.startswith(selection_prefix)),
+        None,
+    )
+    if selection_line is None:
+        raise ValueError("課程進度缺少目前選擇")
+    if "`not_selected`" in selection_line:
+        return None
+    for phase, label in PHASE_LABELS.items():
+        if f"`phase-{phase}`（{label}）" in selection_line:
+            return phase
+    raise ValueError("課程進度的目前選擇格式不正確")
+
+
+def read_progress_status(
+    lines: list[str],
+    lesson: int,
+    phase: int | None,
+) -> str:
+    """讀取指定課程項目的狀態。"""
+    _row_index, cells, field_indexes = find_progress_row(lines, lesson, phase)
+    status_index = field_indexes[0]
+    return cells[status_index].strip("`")
+
+
+def is_phase_completed(lines: list[str], phase: int) -> bool:
+    """確認指定階段所有項目均已完成。"""
+    return all(
+        read_progress_status(lines, lesson, phase) == "completed"
+        for lesson in range(1, PHASE_ITEM_COUNTS[phase] + 1)
+    )
+
+
+def validate_phase_two_sequence(
+    lines: list[str],
+    lesson: int,
+    status: str,
+    phase: int | None,
+) -> None:
+    """第二階段只能依序前進，不能跳過尚未完成的前一課。"""
+    if phase not in {None, 2} or lesson <= 1 or status == "not_started":
+        return
+
+    for previous_lesson in range(1, lesson):
+        if read_progress_status(lines, previous_lesson, phase) != "completed":
+            raise ValueError(
+                f"第二階段必須先完成第 {previous_lesson} 課，"
+                f"才能開始第 {lesson} 課"
+            )
 
 
 def update_progress(
@@ -238,6 +303,7 @@ def update_progress(
 
     original = progress_path.read_text(encoding="utf-8")
     lines = original.splitlines()
+    validate_phase_two_sequence(lines, lesson, status, phase)
     row_index, cells, field_indexes = find_progress_row(lines, lesson, phase)
     status_index, local_index, remote_index, template_index, next_index = (
         field_indexes

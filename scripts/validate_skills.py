@@ -234,6 +234,9 @@ def validate_agent_prompts() -> list[str]:
             "自由選擇第一階段或第二階段",
             "兩者沒有先修限制",
             "統一課程進度",
+            "進入第二階段後固定依序完成第 1 至第 8 課",
+            "每課完成後直接開始下一課",
+            "不要再問我要不要繼續或切換階段",
             "若資源由你建立",
             "直接提供完整 ID",
             "不得要求我自己找網址或拆出 ID",
@@ -249,6 +252,9 @@ def validate_agent_prompts() -> list[str]:
             "遠端操作前",
             "已有 validated 程式模板時直接安全取用",
             "不要重新生成或覆寫不同內容",
+            "進入第二階段後固定依序完成第 1 至第 8 課",
+            "不要詢問是否繼續或切換",
+            "中斷時從最早未完成處恢復",
             "若由你建立且需要填入指令碼屬性",
             "直接提供完整 ID",
             "不得要求我自己找網址或拆出 ID",
@@ -1169,7 +1175,7 @@ def validate_template_materializer_behavior() -> list[str]:
 
 
 def validate_course_progress_tool() -> list[str]:
-    """確認全課程進度工具支援自由選階段、安全更新與回歸測試。"""
+    """確認全課程進度工具支援初次選階段、第二階段鎖定與安全更新。"""
     path = TEACHING_ROOT / "scripts" / "update_course_progress.py"
     test_path = TEACHING_ROOT / "scripts" / "test_update_course_progress.py"
     if not path.is_file() or not test_path.is_file():
@@ -1190,7 +1196,9 @@ def validate_course_progress_tool() -> list[str]:
             "initialize_progress",
             "select_phase",
             "--select-phase",
-            "切換時不清除另一階段的進度",
+            "第二階段進行中，只能中斷後從最早未完成處恢復",
+            "完成第 8 課前不能切換階段",
+            "第二階段必須先完成第",
             "疑似包含私人資料或秘密，不會寫入",
             "--destination 必須使用絕對路徑",
             "課程工作區不得位於 Learn-GAS 技能儲存庫內",
@@ -1392,8 +1400,10 @@ def validate_teaching_course() -> list[str]:
                 "已有 `validated` 模板時",
                 "不得根據教案重新寫一份相似程式",
                 "模板狀態是 `pending` 時",
-                "自由選擇",
+                "開始前自由選擇",
                 "沒有先修限制",
+                "完成第 8 課前拒絕切換階段或跳過未完成課次",
+                "每課完成後直接開始下一課",
                 "GoogleAppsScript/learn-gas-course",
                 "scripts/update_course_progress.py",
             ],
@@ -1404,8 +1414,10 @@ def validate_teaching_course() -> list[str]:
                 "已有 `validated` 累積快照時直接取用",
                 "完整累積的 `.claspignore` 與 `src/`",
                 "一般學習者不得使用 `pending` 草稿",
-                "學員可直接選擇任一階段",
+                "學員可在開始前直接選擇任一階段",
                 "最早未完成",
+                "固定的第 1 至第 8 課",
+                "不在課間切換階段或詢問是否進入下一課",
                 "scripts/update_course_progress.py",
             ],
         ),
@@ -1417,6 +1429,8 @@ def validate_teaching_course() -> list[str]:
                 "scripts/update_course_progress.py",
                 "一般學習流程必須停止並回報模板尚未發布",
                 "templates/activity-registration/lesson-XX",
+                "完成第 8 課前不得切換階段或跳過未完成課次",
+                "Agent 直接開始下一課",
             ],
         ),
         "生活應用入門課程": (
@@ -1434,9 +1448,25 @@ def validate_teaching_course() -> list[str]:
             if fragment not in content:
                 errors.append(f"{label}缺少模板優先規則：{fragment}")
 
+    obsolete_switching_rules = {
+        "教學技能入口": (teaching_skill, "學員日後可切換"),
+        "教學工作流程": (teaching_workflow, "切換階段只更新目前選擇"),
+        "學習路徑": (learning_path, "也可日後切換"),
+        "教學執行協定": (protocol, "學員可以維持或切換階段"),
+        "生活應用入門課程": (beginner_path, "學員可以日後切換"),
+        "課程進度範本": (course_progress_template, "自由選擇或切換階段"),
+    }
+    for label, (content, obsolete_fragment) in obsolete_switching_rules.items():
+        if obsolete_fragment in content:
+            errors.append(
+                f"{label}仍允許第二階段中途切換：{obsolete_fragment}"
+            )
+
     for fragment in [
         "第一階段與第二階段沒有先修限制",
-        "自由選擇或切換階段",
+        "開始前自由選擇",
+        "固定依序完成第 1 至第 8 課",
+        "完成第 8 課前不得切換階段",
         "第一階段",
         "第二階段",
         "`pending`",
@@ -1833,7 +1863,9 @@ def validate_project_policy() -> list[str]:
             "第二階段：整合專案",
             "活動報名與通知系統",
             "兩個階段沒有先修限制",
-            "不得清除另一階段進度",
+            "固定依序完成第 1 至第 8 課",
+            "課間不再詢問階段或下一課",
+            "中斷後從最早未完成處恢復",
             "google-apps-script-teaching",
         ],
     }

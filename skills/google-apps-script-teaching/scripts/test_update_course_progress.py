@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""驗證全課程進度的初始化、選階段、更新、重跑與安全拒絕。"""
+"""驗證全課程進度的初始化、第二階段順序、更新與安全拒絕。"""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import update_course_progress
 
 
 class UpdateCourseProgressTests(unittest.TestCase):
-    """覆蓋兩階段自由選擇、進度保留與私人資料防護。"""
+    """覆蓋初次選階段、第二階段鎖定與私人資料防護。"""
 
     def test_select_phase_one_creates_unified_progress(self) -> None:
         """第一次選第一階段時，自動建立含兩階段的統一進度。"""
@@ -53,8 +53,8 @@ class UpdateCourseProgressTests(unittest.TestCase):
                 content,
             )
 
-    def test_switching_phase_preserves_completed_items(self) -> None:
-        """切換階段只改目前選擇，不清除任何已完成項目。"""
+    def test_phase_two_cannot_switch_before_lesson_eight_completed(self) -> None:
+        """第二階段未完成第 8 課前不得切回第一階段。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
             destination = Path(root) / "learn-gas-course"
             update_course_progress.select_phase(
@@ -70,9 +70,45 @@ class UpdateCourseProgressTests(unittest.TestCase):
                 local_version="本課提交",
                 remote_evidence="使用者已驗收",
                 template_status="validated",
-                next_checkpoint="可選擇下一課",
+                next_checkpoint="直接進入第 2 課",
                 checked_date="2026-07-30",
             )
+
+            with self.assertRaisesRegex(ValueError, "完成第 8 課前不能切換"):
+                update_course_progress.select_phase(
+                    destination,
+                    phase=1,
+                    checked_date="2026-07-30",
+                )
+            content = (destination / "docs/course-progress.md").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertIn("- 目前選擇：`phase-2`（第二階段）", content)
+            self.assertIn(
+                "| 第二階段 | 1. Sheets 基礎讀寫 | `completed` |",
+                content,
+            )
+
+    def test_phase_two_can_switch_after_all_lessons_completed(self) -> None:
+        """第二階段八課全部完成後，才可重新選擇第一階段。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+            update_course_progress.select_phase(
+                destination,
+                phase=2,
+                checked_date="2026-07-30",
+            )
+
+            for lesson in range(1, 9):
+                update_course_progress.update_progress(
+                    destination=destination,
+                    phase=2,
+                    lesson=lesson,
+                    status="completed",
+                    remote_evidence="使用者已驗收",
+                    checked_date="2026-07-30",
+                )
 
             update_course_progress.select_phase(
                 destination,
@@ -82,12 +118,79 @@ class UpdateCourseProgressTests(unittest.TestCase):
             content = (destination / "docs/course-progress.md").read_text(
                 encoding="utf-8"
             )
-
             self.assertIn("- 目前選擇：`phase-1`（第一階段）", content)
+
+    def test_phase_two_resume_preserves_completed_lessons(self) -> None:
+        """第二階段中斷後重新選取同一階段，不清除既有完成紀錄。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+            update_course_progress.select_phase(
+                destination,
+                phase=2,
+                checked_date="2026-07-30",
+            )
+            update_course_progress.update_progress(
+                destination=destination,
+                phase=2,
+                lesson=1,
+                status="completed",
+                checked_date="2026-07-30",
+            )
+
+            _created, changed = update_course_progress.select_phase(
+                destination,
+                phase=2,
+                checked_date="2026-07-31",
+            )
+            content = (destination / "docs/course-progress.md").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertTrue(changed)
+            self.assertIn("- 目前選擇：`phase-2`（第二階段）", content)
             self.assertIn(
                 "| 第二階段 | 1. Sheets 基礎讀寫 | `completed` |",
                 content,
             )
+            self.assertIn(
+                "| 第二階段 | 2. Script Properties | `not_started` |",
+                content,
+            )
+
+    def test_phase_two_cannot_skip_incomplete_lesson(self) -> None:
+        """第二階段不得跳過未完成的前一課。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+            update_course_progress.select_phase(
+                destination,
+                phase=2,
+                checked_date="2026-07-30",
+            )
+
+            with self.assertRaisesRegex(ValueError, "必須先完成第 1 課"):
+                update_course_progress.update_progress(
+                    destination=destination,
+                    phase=2,
+                    lesson=2,
+                    status="local_ready",
+                    checked_date="2026-07-30",
+                )
+
+            update_course_progress.update_progress(
+                destination=destination,
+                phase=2,
+                lesson=1,
+                status="completed",
+                checked_date="2026-07-30",
+            )
+            changed = update_course_progress.update_progress(
+                destination=destination,
+                phase=2,
+                lesson=2,
+                status="local_ready",
+                checked_date="2026-07-30",
+            )
+            self.assertTrue(changed)
 
     def test_initialize_and_repeat_preserve_existing_progress(self) -> None:
         """初始化重跑時不得以空白範本覆寫既有內容。"""
@@ -155,6 +258,7 @@ class UpdateCourseProgressTests(unittest.TestCase):
                 "- 最近檢查日期：2026-07-29\n\n"
                 "| 課次 | 狀態 | 本機版本 | 遠端證據 | 技能模板 | 下一個檢查點 |\n"
                 "|---|---|---|---|---|---|\n"
+                "| 1. Sheets 基礎讀寫 | `completed` | — | — | `validated` | 進入第 2 課 |\n"
                 "| 2. Script Properties | `not_started` | — | — | `pending` | 驗證設定缺漏 |\n",
                 encoding="utf-8",
             )

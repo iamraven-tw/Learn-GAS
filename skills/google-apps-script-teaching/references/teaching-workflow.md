@@ -8,7 +8,7 @@
 
 ## 開始前判斷
 
-整組技能第一次使用且使用者尚未指定目的時，先由 `google-apps-script-project-development` 詢問要做專案或學習。使用者選擇學習後，只先列出「第一階段：五個生活應用」與「第二階段：活動報名與通知系統」兩個選項。兩者沒有先修限制，讓學員自由選擇；未選定前不預設階段。使用者已明確指定階段時直接沿用，不重複提問。
+整組技能第一次使用且使用者尚未指定目的時，先由 `google-apps-script-project-development` 詢問要做專案或學習。使用者選擇學習後，只先列出「第一階段：五個生活應用」與「第二階段：活動報名與通知系統」兩個選項。兩者沒有先修限制，讓學員在開始前自由選擇；未選定前不預設階段。使用者已明確指定階段時直接沿用，不重複提問。進入第二階段後不再顯示階段選單。
 
 階段選定後，Agent 先在作業系統「文件」資料夾下的 `GoogleAppsScript/learn-gas-course` 執行 `scripts/update_course_progress.py --select-phase`，自動建立或讀取統一進度，再由 `google-apps-script-project-development` 完成共用開發環境關卡。共用環境關卡不是教學課程，也不列入第一或第二階段。
 
@@ -54,7 +54,7 @@
 
 每課狀態使用 `not_started`、`local_ready`、`awaiting_push_confirmation`、`ui_validation`、`blocked` 或 `completed`。只有 Agent 工程測試、Script Properties、學生真實 UI 操作、可見結果、代表性繁體中文 Log 與使用者檢查點都有證據時，才能標記完成。
 
-學員第一次選擇任一階段時，`scripts/update_course_progress.py --select-phase` 會在獨立課程工作區自動建立涵蓋兩階段的 `docs/course-progress.md`；已有檔案時完整保留。切換階段只更新目前選擇，不清除另一階段進度。Agent 在每次有證據的狀態轉換後使用同一工具更新，重跑相同內容時安全略過。學生不需要建立或編輯進度檔；單純下載技能包不會自行執行程式。
+學員第一次選擇任一階段時，`scripts/update_course_progress.py --select-phase` 會在獨立課程工作區自動建立涵蓋兩階段的 `docs/course-progress.md`；已有檔案時完整保留。選擇第二階段後，進度工具會鎖定第 1 至第 8 課的順序，完成第 8 課前拒絕切換階段或跳過未完成課次。Agent 在每次有證據的狀態轉換後使用同一工具更新，重跑相同內容時安全略過。學生不需要建立或編輯進度檔；單純下載技能包不會自行執行程式。
 
 ### 1. 本節成果
 
@@ -214,7 +214,7 @@
 
 ## 第一個實作教材
 
-共用環境關卡驗收後，依學員選擇的階段開始或恢復，不強迫先完成另一階段。選擇第一階段時，依序從最早未完成案例開始，直接取用 `templates/beginner/` 的已驗收程式。選擇第二階段時，從最早未完成課次開始並查 `templates/catalog.json`；`pending` 課次只能在 Learn-GAS 維護流程中實作與驗收，成為 `validated` 後一般學員才可直接取用。
+共用環境關卡驗收後，依學員開始前選擇的階段開始或恢復，不強迫先完成另一階段。選擇第一階段時，依序從最早未完成案例開始，直接取用 `templates/beginner/` 的已驗收程式。選擇第二階段時，從最早未完成課次開始並查 `templates/catalog.json`；每課完成後直接開始下一課，不詢問是否繼續或切換階段。`pending` 課次只能在 Learn-GAS 維護流程中實作與驗收，成為 `validated` 後一般學員才可直接取用。
 
 第一節完成標準：
 

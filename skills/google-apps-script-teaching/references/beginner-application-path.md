@@ -16,7 +16,7 @@
 
 五個案例的已驗收程式已收錄於 `../templates/beginner/`，狀態與檔案清單以 `../templates/catalog.json` 為準。新的學生專案必須由 Agent 使用 `../scripts/materialize_template.py` 直接取用對應模板；不得再依本文件重新撰寫案例程式。本文件負責教學情境與驗收規格，不是程式生成提示。
 
-學員選擇第一階段時，Agent 先在獨立的 `GoogleAppsScript/learn-gas-course` 工作區執行 `../scripts/update_course_progress.py --select-phase 1`。第一階段不是第二階段的先修；學員可以日後切換，統一進度會保留兩邊紀錄。
+學員選擇第一階段時，Agent 先在獨立的 `GoogleAppsScript/learn-gas-course` 工作區執行 `../scripts/update_course_progress.py --select-phase 1`。第一階段不是第二階段的先修；若學員之後進入第二階段，就依固定順序完成第 1 至第 8 課，中途只允許中斷與恢復。
 
 ## 已確認案例一：家庭支出記錄表
 

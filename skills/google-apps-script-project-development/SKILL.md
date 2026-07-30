@@ -11,7 +11,7 @@ description: 建立、接管、同步與準備部署 Google Apps Script 專案�
 
 ## 執行順序
 
-1. 先讀取 [免費基礎應用分流](references/basic-application-routing.md)。使用者未指定目的時，先只詢問要「做 Apps Script 專案」或「學習 Apps Script」；選專案後再問建立或接管，選教學後只先讓學員自由選擇第一階段或第二階段。兩者沒有先修限制；使用者已明確指定時跳過重複提問。
+1. 先讀取 [免費基礎應用分流](references/basic-application-routing.md)。使用者未指定目的時，先只詢問要「做 Apps Script 專案」或「學習 Apps Script」；選專案後再問建立或接管，選教學後只先讓學員在開始前自由選擇第一階段或第二階段。兩者沒有先修限制；進入第二階段後固定依序完成第 1 至第 8 課，中斷時從最早未完成處恢復，不再詢問階段或下一課。使用者已明確指定時跳過重複提問。
 2. 目的與專案／案例選定後，讀取 [共用首次使用環境關卡](references/development-environment.md)。首次使用或環境狀態不明時完整健檢；已有本次可驗證的健康結果時只快速複核，不重複安裝。
 3. 選擇做專案時，依使用者選擇完整讀取 [建立／接管流程](references/project-mode-workflows.md)，不得把兩種模式當成相同的初始化流程；選擇教學時轉交 `google-apps-script-teaching`。
 4. 目標專案確定後，先讀取 [Agent First 專案設計](references/agent-first-project-design.md)，提出精簡的操作流程、分工、入口、設定位置、確認點與失敗恢復摘要；使用者確認操作方式後才選定技術架構。

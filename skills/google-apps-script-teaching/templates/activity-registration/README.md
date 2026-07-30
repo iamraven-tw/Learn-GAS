@@ -13,4 +13,4 @@
 
 尚未符合以上條件的課次，在 `catalog.json` 保持 `pending`，不得放入草稿程式或標記為可使用。
 
-課程進度不放在本累積模板內。選擇第二階段時，由 Agent 在獨立的 `GoogleAppsScript/learn-gas-course` 工作區建立或讀取統一進度，並以 `scripts/update_course_progress.py --phase 2` 更新。這份進度同時保留第一階段紀錄，切換階段時互不清除。
+課程進度不放在本累積模板內。選擇第二階段時，由 Agent 在獨立的 `GoogleAppsScript/learn-gas-course` 工作區建立或讀取統一進度，並以 `scripts/update_course_progress.py --phase 2` 更新。第二階段固定依序完成第 1 至第 8 課；中斷後從最早未完成處恢復，完成第 8 課前不得切換階段。

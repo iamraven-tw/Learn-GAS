@@ -11,7 +11,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 
 ## 執行順序
 
-1. 學員進入教學且尚未指定階段時，先讓他自由選擇第一階段或第二階段；兩者沒有先修限制。選定後，Agent 在作業系統「文件」資料夾下的 `GoogleAppsScript/learn-gas-course` 執行 `scripts/update_course_progress.py --select-phase`，自動建立或讀取統一進度；切換階段時保留兩邊進度，從所選階段最早未完成處恢復。
+1. 學員進入教學且尚未指定階段時，先讓他自由選擇第一階段或第二階段；兩者沒有先修限制。選定後，Agent 在作業系統「文件」資料夾下的 `GoogleAppsScript/learn-gas-course` 執行 `scripts/update_course_progress.py --select-phase`，自動建立或讀取統一進度。進入第二階段後固定依序完成第 1 至第 8 課，中途不得切換階段；可以中斷，下次從第二階段最早未完成處恢復。
 2. 階段確定後，由 `google-apps-script-project-development` 執行共用的首次使用環境關卡。這項規則不因使用者選擇哪一階段而改變；已有本次可驗證的健康結果時只做快速複核，不重複安裝。
 3. 讀取 [Apps Script 繁體中文介面用語](references/apps-script-ui-zh-tw.md)。所有 UI 指示都使用其中核對過的畫面名稱。
 4. 讀取 [教學工作流程](references/teaching-workflow.md)、[生活應用入門課程](references/beginner-application-path.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
@@ -25,7 +25,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 ## 教學原則
 
 - 這是 Agent-first 課程：Agent 優先取用技能包內已驗收的程式模板，並負責測試、繁體中文註解與 Log；不要求初學者手寫、貼上或重新生成程式。
-- 第一階段與第二階段是兩條可自由選擇的學習路線，不把第一階段設為第二階段的先修課。學員日後可切換，Agent 不清除另一階段既有進度。
+- 第一階段與第二階段可在開始前自由選擇，不把第一階段設為第二階段的先修課。學員一旦進入第二階段，Agent 依序完成第 1 至第 8 課；每課完成後直接開始下一課，不詢問是否繼續或切換。只有中斷、遠端建立、`clasp push`、觸發器、部署等既定確認點才暫停。
 - 第一階段五個案例已有完整 `validated` 模板，必須直接取用。第二階段某課尚為 `pending` 時，只有維護 Learn-GAS 來源儲存庫的流程可以實作一次；完成工程測試、使用者 UI 驗收與收尾檢查點後，立即把當時完整累積程式沉澱為該課模板。一般學習者不得使用未驗收草稿。
 - 一律把使用者視為完全沒有程式語言基礎的普通人。使用短句、白話與具體畫面說明，一次只給一個操作，不長篇解釋。
 - 技術名詞第一次出現時，先用一句生活化說明它在目前步驟的用途，再使用名稱；不要先展示 commit、檔案清單、權限範圍或命令等工程細節。
