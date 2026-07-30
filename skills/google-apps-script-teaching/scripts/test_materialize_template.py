@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""驗證教學模板複製工具的安全行為。"""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import materialize_template
+
+
+class MaterializeTemplateTests(unittest.TestCase):
+    """覆蓋正常複製、重跑與安全拒絕。"""
+
+    def test_validated_template_can_copy_and_repeat(self) -> None:
+        """已驗收模板可以複製，重跑時只略過相同內容。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            first_plan = materialize_template.materialize(
+                "beginner/expense-tracker",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            repeat_plan = materialize_template.materialize(
+                "beginner/expense-tracker",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+
+            self.assertTrue(first_plan)
+            self.assertTrue((destination / "src/01_ExpenseTracker.gs").is_file())
+            self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
+
+    def test_different_existing_file_is_refused(self) -> None:
+        """目的檔案內容不同時不得覆寫。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            target = destination / "src/00_Log.gs"
+            target.parent.mkdir(parents=True)
+            target.write_text("// 使用者既有內容\n", encoding="utf-8")
+
+            with self.assertRaises(FileExistsError):
+                materialize_template.materialize(
+                    "beginner/expense-tracker",
+                    destination,
+                    dry_run=False,
+                    replace_clasp_bootstrap=False,
+                )
+            self.assertEqual(target.read_text(encoding="utf-8"), "// 使用者既有內容\n")
+
+    def test_pending_template_is_refused(self) -> None:
+        """尚未完成驗收的第二階段模板不得發放。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
+                materialize_template.materialize(
+                    "activity-registration/lesson-01",
+                    Path(root) / "project",
+                    dry_run=False,
+                    replace_clasp_bootstrap=False,
+                )
+
+    def test_pristine_clasp_bootstrap_can_be_replaced(self) -> None:
+        """只有可辨識的 clasp 空白初始檔可以被模板取代。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            source_directory = destination / "src"
+            source_directory.mkdir(parents=True)
+            (source_directory / "Code.gs").write_text(
+                "function myFunction() {\n}\n",
+                encoding="utf-8",
+            )
+            (source_directory / "appsscript.json").write_text(
+                json.dumps(
+                    {
+                        "timeZone": "Asia/Taipei",
+                        "dependencies": {},
+                        "exceptionLogging": "STACKDRIVER",
+                        "runtimeVersion": "V8",
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            materialize_template.materialize(
+                "beginner/expense-tracker",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=True,
+            )
+
+            self.assertFalse((source_directory / "Code.gs").exists())
+            self.assertTrue((source_directory / "01_ExpenseTracker.gs").is_file())
+
+    def test_nonempty_clasp_bootstrap_is_refused(self) -> None:
+        """已有業務程式時，不得使用初始檔取代模式。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            source_directory = destination / "src"
+            source_directory.mkdir(parents=True)
+            existing = source_directory / "Existing.gs"
+            existing.write_text("function existing() {}\n", encoding="utf-8")
+
+            with self.assertRaisesRegex(ValueError, "非 clasp 初始檔案"):
+                materialize_template.materialize(
+                    "beginner/expense-tracker",
+                    destination,
+                    dry_run=False,
+                    replace_clasp_bootstrap=True,
+                )
+            self.assertTrue(existing.is_file())
+
+    def test_repository_destination_is_refused(self) -> None:
+        """學生專案不得被具現化在 Learn-GAS 儲存庫內。"""
+        destination = materialize_template.REPOSITORY_ROOT / "unsafe-test-target"
+        with self.assertRaisesRegex(ValueError, "不得建立在 Learn-GAS"):
+            materialize_template.materialize(
+                "beginner/expense-tracker",
+                destination,
+                dry_run=True,
+                replace_clasp_bootstrap=False,
+            )
+        self.assertFalse(destination.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

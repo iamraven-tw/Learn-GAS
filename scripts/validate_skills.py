@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -15,6 +16,7 @@ TEACHING_ROOT = SKILLS_ROOT / "google-apps-script-teaching"
 PROJECT_ROOT = SKILLS_ROOT / "google-apps-script-project-development"
 DEBUGGING_ROOT = SKILLS_ROOT / "google-apps-script-debugging"
 DOCS_LAYOUT_ROOT = SKILLS_ROOT / "google-docs-layout"
+TEACHING_TEMPLATES_ROOT = TEACHING_ROOT / "templates"
 
 EXPECTED_SKILLS = {
     TEACHING_ROOT: "google-apps-script-teaching",
@@ -43,6 +45,11 @@ def validate_required_files() -> list[str]:
         / "course-progress-template.md",
         TEACHING_ROOT / "examples" / "first-sheet-lesson" / "README.md",
         TEACHING_ROOT / "examples" / "first-sheet-lesson" / "Code.gs",
+        TEACHING_ROOT / "templates" / "README.md",
+        TEACHING_ROOT / "templates" / "catalog.json",
+        TEACHING_ROOT / "templates" / "activity-registration" / "README.md",
+        TEACHING_ROOT / "scripts" / "materialize_template.py",
+        TEACHING_ROOT / "scripts" / "test_materialize_template.py",
         PROJECT_ROOT / "SKILL.md",
         PROJECT_ROOT / "agents" / "openai.yaml",
         PROJECT_ROOT / "references" / "agent-first-project-design.md",
@@ -219,6 +226,8 @@ def validate_agent_prompts() -> list[str]:
             "Script Properties",
             "google-docs-layout",
             "clasp push 前",
+            "已有 validated 教學模板時直接取用",
+            "不要重新生成同一套程式",
         ],
         PROJECT_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-project-development",
@@ -229,6 +238,8 @@ def validate_agent_prompts() -> list[str]:
             "設定與檢查函式",
             "google-docs-layout",
             "遠端操作前",
+            "已有 validated 程式模板時直接安全取用",
+            "不要重新生成或覆寫不同內容",
         ],
         DEBUGGING_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-debugging",
@@ -658,6 +669,288 @@ def validate_sensitive_files() -> list[str]:
     return errors
 
 
+def validate_teaching_templates() -> list[str]:
+    """確認已驗收模板完整、可解析，且沒有私人專案資料。"""
+    catalog_path = TEACHING_TEMPLATES_ROOT / "catalog.json"
+    if not catalog_path.is_file():
+        return ["缺少教學模板登錄表：skills/google-apps-script-teaching/templates/catalog.json"]
+
+    try:
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        return [f"教學模板登錄表無法解析：{error}"]
+
+    errors: list[str] = []
+    if catalog.get("schemaVersion") != 1:
+        errors.append("教學模板登錄表 schemaVersion 必須是 1")
+
+    templates = catalog.get("templates")
+    if not isinstance(templates, list):
+        return [*errors, "教學模板登錄表的 templates 必須是陣列"]
+
+    expected_beginner = {
+        "beginner/expense-tracker": {
+            "sourceCommit": "bb09854",
+            "fragments": [
+                "function setupExpenseTracker()",
+                "function checkExpenseTrackerSettings()",
+                "function testExpenseTrackerNormal()",
+                "function testExpenseTrackerInvalidAmount()",
+                "function testExpenseTrackerRepeat()",
+            ],
+        },
+        "beginner/envelope-generator": {
+            "sourceCommit": "72e260c",
+            "fragments": [
+                "function setupEnvelopeGenerator()",
+                "function generateEnvelopeDocuments()",
+                "function checkEnvelopeSettings()",
+                "function testEnvelopeNormal()",
+                "function testEnvelopeLandscape()",
+                "function testEnvelopeInvalidAddress()",
+                "function testEnvelopeRepeat()",
+            ],
+        },
+        "beginner/quiz-generator": {
+            "sourceCommit": "f9f9b5b",
+            "fragments": [
+                "function setupQuizGenerator()",
+                "function checkQuizBank()",
+                "function generateQuizForm()",
+                "function updateScoreReport()",
+                "function testQuizNormal()",
+                "function testQuizErrors()",
+                "function testQuizRepeat()",
+            ],
+        },
+        "beginner/drive-upload-logger": {
+            "sourceCommit": "45dd343",
+            "fragments": [
+                "function setupDriveUploadLogger()",
+                "function checkDriveUploadSettings()",
+                "function initializeUploadBaseline()",
+                "function checkNewDriveUploads(event)",
+                "function setupUploadCheckTrigger()",
+                "function removeUploadCheckTrigger()",
+                "function testDriveUploadNormal()",
+                "function testDriveUploadErrors()",
+                "function testDriveUploadRepeat()",
+            ],
+        },
+        "beginner/personalized-batch-mailer": {
+            "sourceCommit": "7910d19",
+            "fragments": [
+                "function setupPersonalizedBatchMailer()",
+                "function sendPersonalizedBatchEmails()",
+                "function runBatchMailerDryRunTests()",
+            ],
+        },
+    }
+    by_id: dict[str, dict[str, object]] = {}
+    for item in templates:
+        if not isinstance(item, dict):
+            errors.append("教學模板登錄表包含非物件項目")
+            continue
+        template_id = item.get("id")
+        if not isinstance(template_id, str) or not template_id:
+            errors.append("教學模板缺少有效 id")
+            continue
+        if template_id in by_id:
+            errors.append(f"教學模板 id 重複：{template_id}")
+            continue
+        by_id[template_id] = item
+
+    for template_id, expected in expected_beginner.items():
+        item = by_id.get(template_id)
+        if item is None:
+            errors.append(f"缺少第一階段已驗收模板：{template_id}")
+            continue
+        if item.get("status") != "validated":
+            errors.append(f"第一階段模板必須是 validated：{template_id}")
+        if item.get("sourceCommit") != expected["sourceCommit"]:
+            errors.append(f"第一階段模板來源 commit 不符：{template_id}")
+
+        source_root_value = item.get("sourceRoot")
+        files_value = item.get("files")
+        if not isinstance(source_root_value, str) or not isinstance(files_value, list):
+            errors.append(f"已驗收模板缺少 sourceRoot 或 files：{template_id}")
+            continue
+
+        source_root = (TEACHING_TEMPLATES_ROOT / source_root_value).resolve()
+        try:
+            source_root.relative_to(TEACHING_TEMPLATES_ROOT.resolve())
+        except ValueError:
+            errors.append(f"模板來源超出 templates 目錄：{template_id}")
+            continue
+        if not source_root.is_dir():
+            errors.append(f"模板來源目錄不存在：{template_id}")
+            continue
+
+        listed_files: set[str] = set()
+        combined_source = ""
+        for raw_file in files_value:
+            if not isinstance(raw_file, str):
+                errors.append(f"模板檔案清單包含非字串：{template_id}")
+                continue
+            relative = Path(raw_file)
+            if relative.is_absolute() or ".." in relative.parts:
+                errors.append(f"模板檔案路徑不安全：{template_id}：{raw_file}")
+                continue
+            listed_files.add(relative.as_posix())
+            path = source_root / relative
+            if not path.is_file():
+                errors.append(f"模板檔案不存在：{template_id}：{raw_file}")
+                continue
+            if path.suffix == ".gs":
+                combined_source += path.read_text(encoding="utf-8") + "\n"
+
+        actual_files = {
+            path.relative_to(source_root).as_posix()
+            for path in source_root.rglob("*")
+            if path.is_file()
+        }
+        if listed_files != actual_files:
+            missing = sorted(listed_files - actual_files)
+            unlisted = sorted(actual_files - listed_files)
+            if missing:
+                errors.append(f"模板登錄但不存在的檔案：{template_id}：{missing}")
+            if unlisted:
+                errors.append(f"模板存在但未登錄的檔案：{template_id}：{unlisted}")
+
+        manifest_path = source_root / "src" / "appsscript.json"
+        if manifest_path.is_file():
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as error:
+                errors.append(f"模板 manifest 無法解析：{template_id}：{error}")
+            else:
+                if manifest.get("runtimeVersion") != "V8":
+                    errors.append(f"模板 manifest 必須使用 V8：{template_id}")
+
+        ignore_path = source_root / ".claspignore"
+        if ignore_path.is_file() and ".clasp.json" not in ignore_path.read_text(
+            encoding="utf-8"
+        ):
+            errors.append(f"模板 .claspignore 未排除 .clasp.json：{template_id}")
+
+        for fragment in expected["fragments"]:
+            if fragment not in combined_source:
+                errors.append(f"第一階段模板缺少必要入口：{template_id}：{fragment}")
+        for log_fragment in ["開始", "成功", "失敗"]:
+            if log_fragment not in combined_source:
+                errors.append(f"第一階段模板缺少繁體中文 Log：{template_id}：{log_fragment}")
+
+    expected_lesson_ids = {
+        f"activity-registration/lesson-{lesson:02d}" for lesson in range(1, 9)
+    }
+    actual_lesson_ids = {
+        template_id
+        for template_id in by_id
+        if template_id.startswith("activity-registration/lesson-")
+    }
+    if actual_lesson_ids != expected_lesson_ids:
+        errors.append("第二階段模板登錄表必須完整列出 lesson-01 至 lesson-08")
+
+    for template_id in sorted(expected_lesson_ids):
+        item = by_id.get(template_id)
+        if item is None:
+            continue
+        status = item.get("status")
+        if status not in {"pending", "validated"}:
+            errors.append(f"第二階段模板狀態不正確：{template_id}：{status}")
+        if status == "validated" and (
+            not isinstance(item.get("sourceRoot"), str)
+            or not isinstance(item.get("files"), list)
+            or not isinstance(item.get("sourceCommit"), str)
+        ):
+            errors.append(f"已驗收第二階段模板缺少來源資訊：{template_id}")
+
+    private_email_pattern = re.compile(
+        r"\b[A-Za-z0-9._%+-]+@(?!example\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b",
+        re.IGNORECASE,
+    )
+    long_google_id_pattern = re.compile(r"\b[A-Za-z0-9_-]{40,}\b")
+    sensitive_fragments = [
+        "/Users/",
+        "client_secret",
+        "refresh_token",
+        "access_token",
+        "private_key",
+        "BEGIN PRIVATE KEY",
+        "scriptId",
+        "deploymentId",
+    ]
+    for path in TEACHING_TEMPLATES_ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        content = path.read_text(encoding="utf-8")
+        relative_path = path.relative_to(REPOSITORY_ROOT)
+        if private_email_pattern.search(content):
+            errors.append(f"教學模板包含非 example.com Email：{relative_path}")
+        if long_google_id_pattern.search(content):
+            errors.append(f"教學模板疑似包含私人 Google 資源 ID：{relative_path}")
+        for fragment in sensitive_fragments:
+            if fragment.lower() in content.lower():
+                errors.append(f"教學模板包含敏感片段：{relative_path}：{fragment}")
+
+    return errors
+
+
+def validate_template_materializer() -> list[str]:
+    """確認模板複製工具保留安全拒絕與不覆寫規則。"""
+    path = TEACHING_ROOT / "scripts" / "materialize_template.py"
+    if not path.is_file():
+        return ["缺少教學模板複製工具"]
+
+    content = path.read_text(encoding="utf-8")
+    try:
+        compile(content, str(path), "exec")
+    except SyntaxError as error:
+        return [f"教學模板複製工具語法錯誤：{error}"]
+
+    required_fragments = [
+        "status\") != \"validated\"",
+        "學生專案不得建立在 Learn-GAS 技能儲存庫內",
+        "目的檔案已有不同內容，不會覆寫",
+        "filecmp.cmp",
+        "inspect_clasp_bootstrap",
+        "--replace-clasp-bootstrap",
+        "src 已有非 clasp 初始檔案，不會取代",
+        "Code.gs 不是可辨識的 clasp 空白初始函式",
+        "appsscript.json 已有非初始設定，不會取代",
+        "shutil.copy2",
+        "--dry-run",
+        "--destination 必須使用絕對路徑",
+        "[成功] 模板處理完成",
+        "[失敗] 無法建立教學模板",
+    ]
+    return [
+        f"教學模板複製工具缺少安全規則：{fragment}"
+        for fragment in required_fragments
+        if fragment not in content
+    ]
+
+
+def validate_template_materializer_behavior() -> list[str]:
+    """執行模板工具的正常、錯誤與重複使用回歸測試。"""
+    test_path = TEACHING_ROOT / "scripts" / "test_materialize_template.py"
+    if not test_path.is_file():
+        return ["缺少教學模板複製工具回歸測試"]
+
+    result = subprocess.run(
+        [sys.executable, str(test_path)],
+        cwd=REPOSITORY_ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if result.returncode == 0:
+        return []
+
+    details = (result.stdout + result.stderr).strip()
+    return [f"教學模板複製工具回歸測試失敗：{details}"]
+
+
 def validate_first_lesson() -> list[str]:
     """確認第一課具備設定、正常、錯誤與重複測試。"""
     path = TEACHING_ROOT / "examples" / "first-sheet-lesson" / "Code.gs"
@@ -800,6 +1093,12 @@ def validate_teaching_course() -> list[str]:
     ui_terms = (
         TEACHING_ROOT / "references" / "apps-script-ui-zh-tw.md"
     ).read_text(encoding="utf-8")
+    course_progress_template = (
+        TEACHING_ROOT
+        / "examples"
+        / "activity-registration-course"
+        / "course-progress-template.md"
+    ).read_text(encoding="utf-8")
     errors: list[str] = []
 
     for label, content in [
@@ -813,6 +1112,65 @@ def validate_teaching_course() -> list[str]:
         ]:
             if fragment not in content:
                 errors.append(f"{label}缺少 Sheets 自訂選單通用原則：{fragment}")
+
+    template_policy_checks = {
+        "教學技能入口": (
+            teaching_skill,
+            [
+                "templates/catalog.json",
+                "scripts/materialize_template.py",
+                "不得依教案重新生成同一套業務程式",
+                "第一階段五個案例已有完整 `validated` 模板",
+            ],
+        ),
+        "教學工作流程": (
+            teaching_workflow,
+            [
+                "已有 `validated` 模板時",
+                "不得根據教案重新寫一份相似程式",
+                "模板狀態是 `pending` 時",
+            ],
+        ),
+        "學習路徑": (
+            learning_path,
+            [
+                "已有 `validated` 累積快照時直接取用",
+                "完整累積的 `.claspignore` 與 `src/`",
+                "一般學習者不得使用 `pending` 草稿",
+            ],
+        ),
+        "教學執行協定": (
+            protocol,
+            [
+                "templates/catalog.json",
+                "scripts/materialize_template.py",
+                "一般學習流程必須停止並回報模板尚未發布",
+                "templates/activity-registration/lesson-XX",
+            ],
+        ),
+        "生活應用入門課程": (
+            beginner_path,
+            [
+                "../templates/beginner/",
+                "../scripts/materialize_template.py",
+                "不得再依本文件重新撰寫案例程式",
+            ],
+        ),
+    }
+    for label, (content, fragments) in template_policy_checks.items():
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(f"{label}缺少模板優先規則：{fragment}")
+
+    for fragment in [
+        "技能模板",
+        "`pending`",
+        "`validated`",
+        "templates/activity-registration/lesson-XX",
+        "不得記錄私人路徑或資源 ID",
+    ]:
+        if fragment not in course_progress_template:
+            errors.append(f"課程進度範本缺少模板沉澱規則：{fragment}")
 
     for fragment in [
         "第一版教學分成兩層",
@@ -882,8 +1240,8 @@ def validate_teaching_course() -> list[str]:
         "Form ID 位於`/forms/d/`與`/edit`之間",
         "任何工程測試都不得在`QUIZ_FORM_ID`未設定時搶先建立第一份表單",
         "Agent 的`testQuizNormal`只能在`QUIZ_FORM_ID`設定完成後驗收",
-        "一次實作並驗收一個案例",
-        "不要一次建立全部案例的程式",
+        "一次取用並驗收一個案例",
+        "不要一次建立或推送全部案例",
     ]:
         if fragment not in beginner_path:
             errors.append(f"生活應用入門課程缺少必要內容：{fragment}")
@@ -927,6 +1285,8 @@ def validate_teaching_course() -> list[str]:
         "中文 Log 共同規格",
         "每課測試規格",
         "取得使用者確認後，Agent 才執行 `clasp push`",
+        "templates/catalog.json",
+        "scripts/materialize_template.py",
     ]:
         if fragment not in examples:
             errors.append(f"教學案例缺少必要內容：{fragment}")
@@ -1426,6 +1786,9 @@ def main() -> int:
         *validate_manifest_push_confirmation(),
         *validate_manifest(),
         *validate_sensitive_files(),
+        *validate_teaching_templates(),
+        *validate_template_materializer(),
+        *validate_template_materializer_behavior(),
         *validate_first_lesson(),
         *validate_basic_project_template(),
         *validate_development_environment(),

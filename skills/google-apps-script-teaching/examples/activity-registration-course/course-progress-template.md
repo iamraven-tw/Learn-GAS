@@ -13,16 +13,18 @@
 
 ## 進度
 
-| 課次 | 狀態 | 本機 commit | 遠端證據 | 下一個檢查點 |
-|---|---|---|---|---|
-| 1. Sheets 基礎讀寫 | `not_started` | — | — | 建立兩筆假資料 |
-| 2. Script Properties | `not_started` | — | — | 驗證設定缺漏 |
-| 3. Forms 與驗證 | `not_started` | — | — | 測試有效與無效回覆 |
-| 4. Sheets 批次處理 | `not_started` | — | — | 測試零筆、一筆與多筆 |
-| 5. Docs／Drive | `not_started` | — | — | 建立且不重複建立文件 |
-| 6. Gmail 測試郵件 | `not_started` | — | — | 真實寄出一封且不重複寄送 |
-| 7. 觸發器 | `not_started` | — | — | 驗證兩種真實觸發 |
-| 8. Web App／Webhook | `not_started` | — | — | 驗證實際網址與重送 |
+| 課次 | 狀態 | 本機 commit | 遠端證據 | 技能模板 | 下一個檢查點 |
+|---|---|---|---|---|---|
+| 1. Sheets 基礎讀寫 | `not_started` | — | — | `pending` | 建立兩筆假資料 |
+| 2. Script Properties | `not_started` | — | — | `pending` | 驗證設定缺漏 |
+| 3. Forms 與驗證 | `not_started` | — | — | `pending` | 測試有效與無效回覆 |
+| 4. Sheets 批次處理 | `not_started` | — | — | `pending` | 測試零筆、一筆與多筆 |
+| 5. Docs／Drive | `not_started` | — | — | `pending` | 建立且不重複建立文件 |
+| 6. Gmail 測試郵件 | `not_started` | — | — | `pending` | 真實寄出一封且不重複寄送 |
+| 7. 觸發器 | `not_started` | — | — | `pending` | 驗證兩種真實觸發 |
+| 8. Web App／Webhook | `not_started` | — | — | `pending` | 驗證實際網址與重送 |
+
+「技能模板」只記錄 Learn-GAS `templates/catalog.json` 中的公開模板狀態。只有本課所有完成門檻已通過，並把完整累積程式收錄為 `templates/activity-registration/lesson-XX` 後，才能從 `pending` 改成 `validated`；不得記錄私人路徑或資源 ID。
 
 ## 最近一次驗收
 

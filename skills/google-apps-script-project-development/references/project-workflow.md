@@ -56,6 +56,8 @@ Agent 先用白話簡短說明：「獨立式像一個不固定綁住檔案的�
 
 ## 4. 建立本機結構
 
+教學模式在建立一般結構前，先由 `google-apps-script-teaching` 查詢 `templates/catalog.json`。已有 `validated` 模板時，使用教學技能的 `scripts/materialize_template.py` 將登錄檔案安全複製到學生專案；相同內容可略過，不同內容必須停止，不得覆寫或重新生成。若遠端建立後 `clasp create` 剛拉回空白 `Code.gs` 與初始 manifest，Agent 先用 `--dry-run --replace-clasp-bootstrap` 核對；只有工具證明 `src/` 沒有其他程式或服務設定時，才正式取代這兩個初始檔。只有沒有對應教學模板的實際專案，才從下方一般結構開始建立。
+
 一般 Apps Script 專案預設使用分檔 `.gs`：
 
 ```text

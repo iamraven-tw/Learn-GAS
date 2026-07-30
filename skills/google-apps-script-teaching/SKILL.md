@@ -16,13 +16,15 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 3. 讀取 [教學工作流程](references/teaching-workflow.md)、[生活應用入門課程](references/beginner-application-path.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
 4. 讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次。
 5. 只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
-6. Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
-7. 課程涉及信封、標籤、證書或其他 Google Docs 固定版面時，使用 `google-docs-layout` 完成版面設計與實際文件驗收。
-8. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
+6. 讀取 [教學程式模板](templates/README.md)與 `templates/catalog.json`。目前案例或課次已有 `validated` 模板時，必須使用 `scripts/materialize_template.py` 取用，不得依教案重新生成同一套業務程式。
+7. Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
+8. 課程涉及信封、標籤、證書或其他 Google Docs 固定版面時，使用 `google-docs-layout` 完成版面設計與實際文件驗收。
+9. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
 
 ## 教學原則
 
-- 這是 Agent-first 課程：Agent 撰寫程式、測試、繁體中文註解與 Log；不要求初學者手寫或貼上程式。
+- 這是 Agent-first 課程：Agent 優先取用技能包內已驗收的程式模板，並負責測試、繁體中文註解與 Log；不要求初學者手寫、貼上或重新生成程式。
+- 第一階段五個案例已有完整 `validated` 模板，必須直接取用。第二階段某課尚為 `pending` 時，只有維護 Learn-GAS 來源儲存庫的流程可以實作一次；完成工程測試、使用者 UI 驗收與收尾檢查點後，立即把當時完整累積程式沉澱為該課模板。一般學習者不得使用未驗收草稿。
 - 一律把使用者視為完全沒有程式語言基礎的普通人。使用短句、白話與具體畫面說明，一次只給一個操作，不長篇解釋。
 - 技術名詞第一次出現時，先用一句生活化說明它在目前步驟的用途，再使用名稱；不要先展示 commit、檔案清單、權限範圍或命令等工程細節。
 - `clasp` 第一次出現時稱為「`clasp` 套件」，說明它是「Agent 用來把電腦裡寫好的程式送到 Google Apps Script 的小工具」，並明確告訴學生不需要操作它。
