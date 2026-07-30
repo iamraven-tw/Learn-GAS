@@ -39,6 +39,7 @@ description: 建立、接管、同步與準備部署 Google Apps Script 專案�
 - 使用者未指定位置時，查詢作業系統真正的「文件」資料夾，使用其中的 `GoogleAppsScript/<專案名稱>`。
 - `clasp` 預設安裝於專案內並固定版本，不以全域安裝為預設。
 - OAuth 與 Apps Script API 已由唯讀命令驗證時直接沿用，不重複詢問 Google 帳號。
+- 面向使用者第一次提到 `clasp push` 時，先說明它是由 Agent 把本機已完成並通過測試的程式與資訊清單同步到指定的 Google Apps Script 專案；這只更新遠端程式，不等於執行函式、寄信、建立觸發器或部署。固定稱為「推送到Apps Script(clasp push)」，後續確認、進度與結果不得只顯示英文命令；終端命令與 Agent 內部工程檢查仍使用原始 `clasp push`。
 - 新專案預設使用依功能分檔的 `.gs`，避免為一般 Apps Script 增加不必要的編譯流程。
 - 只有專案複雜度確實需要型別檢查、npm 套件或模組化建置時，才使用 TypeScript；此時必須同時建立 bundler、建置輸出檢查與專用推送目錄，絕不直接推送原始 `.ts`。
 - 所有新程式碼加入必要的繁體中文註解與可診斷的繁體中文 Log。

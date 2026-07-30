@@ -7,3 +7,4 @@
 - 不得提交 `.clasprc.json`、OAuth 憑證、API 金鑰、存取權杖或私人 Script ID。
 - 修改 Apps Script OAuth scopes 時，採用完成需求所需的最小權限。
 - 執行 `clasp push`、部署、建立 GitHub 遠端或公開發布前，必須先取得使用者確認。
+- 對使用者第一次提到 `clasp push` 時，先說明它是把本機已完成並通過測試的程式與資訊清單同步到指定 Apps Script 專案，不等於執行程式、寄信、建立觸發器或部署；固定稱為「推送到Apps Script(clasp push)」，不得只丟出英文命令。

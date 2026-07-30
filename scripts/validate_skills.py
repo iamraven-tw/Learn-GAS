@@ -228,7 +228,7 @@ def validate_agent_prompts() -> list[str]:
             "一次只進行一個案例或一課",
             "Script Properties",
             "google-docs-layout",
-            "clasp push 前",
+            "推送到Apps Script(clasp push)",
             "已有 validated 教學模板時直接取用",
             "不要重新生成同一套程式",
             "自由選擇第一階段或第二階段",
@@ -253,7 +253,7 @@ def validate_agent_prompts() -> list[str]:
             "正常／錯誤／重複執行測試",
             "設定與檢查函式",
             "google-docs-layout",
-            "遠端操作前",
+            "推送到Apps Script(clasp push)",
             "已有 validated 程式模板時直接安全取用",
             "不要重新生成或覆寫不同內容",
             "第一階段五個案例彼此獨立",
@@ -283,7 +283,7 @@ def validate_agent_prompts() -> list[str]:
             "單一無框線表格",
             "整格文字套用字體",
             "遠端讀回實際文字樣式",
-            "clasp push 前",
+            "推送到Apps Script(clasp push)",
         ],
     }
     errors: list[str] = []
@@ -698,6 +698,73 @@ def validate_manifest_push_confirmation() -> list[str]:
             if fragment not in content:
                 errors.append(
                     f"資訊清單推送確認規則缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    return errors
+
+
+def validate_clasp_push_terminology() -> list[str]:
+    """確認所有技能入口都使用初學者可理解的推送固定用語。"""
+    fixed_term = "推送到Apps Script(clasp push)"
+    entrypoint_paths = [
+        REPOSITORY_ROOT / "README.md",
+        REPOSITORY_ROOT / "AGENTS.md",
+        TEACHING_ROOT / "SKILL.md",
+        PROJECT_ROOT / "SKILL.md",
+        DEBUGGING_ROOT / "SKILL.md",
+        DOCS_LAYOUT_ROOT / "SKILL.md",
+        TEACHING_ROOT / "agents" / "openai.yaml",
+        PROJECT_ROOT / "agents" / "openai.yaml",
+        DEBUGGING_ROOT / "agents" / "openai.yaml",
+        DOCS_LAYOUT_ROOT / "agents" / "openai.yaml",
+        TEACHING_ROOT / "references" / "teaching-workflow.md",
+        TEACHING_ROOT / "references" / "course-execution-protocol.md",
+        PROJECT_ROOT / "references" / "clasp-workflow.md",
+    ]
+    errors: list[str] = []
+
+    for path in entrypoint_paths:
+        content = path.read_text(encoding="utf-8")
+        if fixed_term not in content:
+            errors.append(
+                "推送固定用語缺失："
+                f"{path.relative_to(REPOSITORY_ROOT)}：{fixed_term}"
+            )
+
+    explanation_checks = {
+        TEACHING_ROOT / "SKILL.md": [
+            "本機已完成並通過測試的程式與資訊清單",
+            "不等於執行函式、寄信、建立觸發器或部署",
+            "不得只寫 `clasp push`",
+        ],
+        PROJECT_ROOT / "SKILL.md": [
+            "本機已完成並通過測試的程式與資訊清單",
+            "不等於執行函式、寄信、建立觸發器或部署",
+            "不得只顯示英文命令",
+        ],
+        TEACHING_ROOT / "references" / "teaching-workflow.md": [
+            "同步到指定的 Google Apps Script 專案",
+            "不等於執行函式、寄信、建立觸發器或部署",
+            "終端命令、程式碼區塊與 Agent 內部工程檢查",
+        ],
+        TEACHING_ROOT / "references" / "course-execution-protocol.md": [
+            "這一步只更新遠端程式",
+            "你不需要操作終端機",
+            "不得只顯示英文命令",
+        ],
+        PROJECT_ROOT / "references" / "clasp-workflow.md": [
+            "同步到指定的 Google Apps Script 專案",
+            "不等於執行函式、寄信、建立觸發器或部署",
+            "命令、版本與檔案清單留給 Agent 自行核對",
+        ],
+    }
+    for path, fragments in explanation_checks.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    "推送意涵說明不完整："
                     f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
                 )
 
@@ -2405,6 +2472,7 @@ def main() -> int:
         *validate_agent_owned_teaching_tests(),
         *validate_drive_activity_teaching_exception(),
         *validate_high_frequency_teaching_trigger_safety(),
+        *validate_clasp_push_terminology(),
         *validate_manifest_push_confirmation(),
         *validate_manifest(),
         *validate_sensitive_files(),
