@@ -1834,6 +1834,12 @@ def validate_teaching_course() -> list[str]:
             "DOC_TEMPLATE_ID",
             "OUTPUT_FOLDER_ID",
             "建立報名確認文件",
+            "取得本課單獨的遠端建立確認",
+            "活動報名確認範本（教學）",
+            "活動報名確認文件（教學輸出）",
+            "不得要求學生建立空白文件",
+            "建立 Docs／Drive 資源與之後的 `clasp push` 是兩個獨立確認點",
+            "`DriveApp` 以指定 ID 取得範本、資料夾並複製文件需要 `drive` scope",
         ],
         "lesson-06-gmail.md": [
             "TEST_EMAIL",
