@@ -2247,6 +2247,9 @@ def validate_teaching_course() -> list[str]:
             "封存",
             "Sheets 選單只提供安全的設定與狀態檢查",
             "`WEBHOOK_TOKEN`是學生自行建立",
+            "SpreadsheetApp.openById()",
+            "Web App 執行時綁定檔案特殊方法不可用",
+            "完整試算表權限",
         ],
     }
     common_fragments = [

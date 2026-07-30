@@ -13,12 +13,18 @@
 1. `doGet(e)` 處理瀏覽器或 HTTP GET；`doPost(e)` 處理 HTTP POST。
 2. 公開網址收到的資料一律先檢查，再決定是否寫入。
 3. Webhook 可能重送；相同 `requestId` 不可新增第二筆資料。
+4. 綁定型指令碼以 Web App 執行時沒有目前開啟的試算表情境，因此
+   Webhook 必須用第 2 課已核對的 `SPREADSHEET_ID` 明確開啟目標，
+   不能沿用 Sheets 選單中的 `getActiveSpreadsheet()`。
 
 本課主要檔案是 `08_WebApp.gs`；共用紀錄檔(Log)沿用 `00_Log.gs`。使用者不需要理解 HTTP 或 JSON 的程式語法。
 
 ## Agent 實作
 
 - 將 Web App、Webhook、回應與測試輔助函式集中在 `08_WebApp.gs`。
+- `checkLesson08Settings()` 從 Sheets 選單執行時仍核對目前綁定檔案；
+  `doPost(e)` 則使用 `SpreadsheetApp.openById()` 與既有
+  `SPREADSHEET_ID`，因為 Web App 執行時綁定檔案特殊方法不可用。
 - `doGet(e)` 只回傳簡單繁體中文 JSON 狀態，不輸出設定值、帳號、資料筆數或內部錯誤。
 - `doPost(e)` 依序完成：
   1. 確認有 POST 本文，並限制可接受的內容類型與小型教學資料大小。
@@ -74,7 +80,10 @@ Token 只放在 HTTPS POST 的 JSON 本文，不放網址查詢參數、程式�
 
 ## 權限與部署說明
 
-本課新增 Web App deployment 與 `UrlFetchApp` 對外請求權限。使用者建立 deployment 前，Agent 必須說明：
+本課新增 Web App deployment、`UrlFetchApp` 對外請求權限，以及 Web App
+依 `SPREADSHEET_ID` 開啟指定檔案所需的完整試算表權限。前七課在 Sheets
+畫面中可使用只限目前檔案的權限；外部 Webhook 沒有目前開啟的試算表，
+所以第 8 課才擴大這一項權限。使用者建立 deployment 前，Agent 必須說明：
 
 - 「執行身分」保留畫面顯示的「我」，外部請求會以部署者權限寫入指定練習試算表。
 - 「誰可以存取」選擇「所有人」。
