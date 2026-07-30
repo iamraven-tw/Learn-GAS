@@ -902,6 +902,35 @@ def validate_teaching_templates() -> list[str]:
     if actual_lesson_ids != expected_lesson_ids:
         errors.append("第二階段模板登錄表必須完整列出 lesson-01 至 lesson-08")
 
+    progress_template_path = (
+        TEACHING_ROOT / "examples" / "course-progress-template.md"
+    )
+    if progress_template_path.is_file():
+        progress_lines = progress_template_path.read_text(
+            encoding="utf-8"
+        ).splitlines()
+        for lesson_number in range(1, 9):
+            template_id = f"activity-registration/lesson-{lesson_number:02d}"
+            catalog_item = by_id.get(template_id)
+            if catalog_item is None:
+                continue
+            row_prefix = f"| 第二階段 | {lesson_number}. "
+            progress_row = next(
+                (line for line in progress_lines if line.startswith(row_prefix)),
+                None,
+            )
+            if progress_row is None:
+                errors.append(
+                    f"統一課程進度範本缺少第二階段第 {lesson_number} 課"
+                )
+                continue
+            cells = [cell.strip() for cell in progress_row.split("|")]
+            expected_status = f"`{catalog_item.get('status')}`"
+            if len(cells) != 9 or cells[6] != expected_status:
+                errors.append(
+                    f"統一課程進度範本與 catalog 狀態不一致：{template_id}"
+                )
+
     expected_validated_lessons = {
         "activity-registration/lesson-01": {
             "sourceCommit": "ab098fb",
@@ -919,7 +948,28 @@ def validate_teaching_templates() -> list[str]:
                 "function testLesson01Repeat()",
                 "本課不需要 Script Properties",
             ],
-        }
+        },
+        "activity-registration/lesson-02": {
+            "sourceCommit": "0bc312a",
+            "files": {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/appsscript.json",
+            },
+            "fragments": [
+                "function setupLessonSheet()",
+                "function checkLesson02Settings()",
+                "function testLesson02Normal()",
+                "function testLesson02MissingSetting()",
+                "function testLesson02WrongSpreadsheet()",
+                "function testLesson02Repeat()",
+                "PropertiesService.getScriptProperties()",
+                "SpreadsheetApp.getActiveSpreadsheet()",
+                "SPREADSHEET_ID",
+            ],
+        },
     }
 
     for template_id in sorted(expected_lesson_ids):
