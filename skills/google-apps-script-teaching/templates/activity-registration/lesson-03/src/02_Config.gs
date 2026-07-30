@@ -6,7 +6,7 @@ const COURSE_PROPERTY_NAMES_ = Object.freeze({
 /**
  * 取得目前專案的集中式設定。
  *
- * 實際值只存在 Apps Script 的指令碼屬性，不會寫入程式、Log 或 Git。
+ * 實際值只存在 Apps Script 的指令碼屬性，不會寫入程式、紀錄檔(Log)或 Git。
  *
  * @return {{spreadsheetId: string, formId: string}} 已正規化的設定。
  */

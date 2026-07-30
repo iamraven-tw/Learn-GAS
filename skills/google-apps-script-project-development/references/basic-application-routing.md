@@ -146,7 +146,7 @@ Agent 先做唯讀盤點：
 
 不開設多條進階選修，也不在中途加入外部 API、付費服務或管理員功能。
 
-使用者選定教學案例後，轉由 `google-apps-script-teaching` 執行教學案例、中文 Log、測試與 Agent-first 上傳循環；專案環境與遠端操作仍由本技能處理。
+使用者選定教學案例後，轉由 `google-apps-script-teaching` 執行教學案例、中文紀錄檔(Log)、測試與 Agent-first 上傳循環；專案環境與遠端操作仍由本技能處理。
 
 ## 第一版允許的架構
 

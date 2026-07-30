@@ -579,7 +579,7 @@ function applyLesson03Metadata_(form, plan) {
 /**
  * 由來源回覆識別值產生不含原值的穩定報名編號。
  *
- * @param {*} sourceId Google 回覆來源識別值；不得寫入 Log。
+ * @param {*} sourceId Google 回覆來源識別值；不得寫入紀錄檔(Log)。
  * @return {string} 只保留雜湊結果的安全報名編號。
  */
 function createLesson03RegistrationId_(sourceId) {

@@ -14,7 +14,7 @@
 2. 本課使用的是可在 Apps Script「觸發條件」頁面管理的安裝型觸發器。
 3. 背景工作不會在畫面上跳出結果，要到左側「執行項目」查看。
 
-本課主要檔案是 `07_Triggers.gs`；共用 Log 沿用 `00_Log.gs`。使用者不需要理解事件物件的程式語法。
+本課主要檔案是 `07_Triggers.gs`；共用紀錄檔(Log)沿用 `00_Log.gs`。使用者不需要理解事件物件的程式語法。
 
 ## 兩種觸發器的工作範圍
 
@@ -35,7 +35,7 @@
 ## Agent 實作
 
 - 將本課入口、事件解析與測試輔助函式集中在 `07_Triggers.gs`。
-- 兩個觸發器入口只負責確認真實事件、寫入中文 Log，再呼叫前課已測試的業務函式。
+- 兩個觸發器入口只負責確認真實事件、寫入中文紀錄檔(Log)，再呼叫前課已測試的業務函式。
 - `onRegistrationFormSubmit(e)` 依試算表表單提交事件的 `range`、`values` 或 `namedValues` 取得新回覆。
 - 兩個入口缺少真實事件資料時都要安全停止，避免使用者從函式選單誤按後產生遠端結果。
 - 建立以下工程測試與檢查入口，由 Agent 使用：
@@ -99,9 +99,9 @@ Agent 先完成不依賴真實設定的 `runLesson07ManualTests`。學生填完�
 12. Agent 取得清理確認後，使用者到「觸發條件」，在每個教學觸發器那一列點擊「更多選項」→「刪除觸發條件」。看到「要永久刪除嗎？」及「這項操作無法復原。」後，確認目標正確再點擊「永久刪除」。
 13. 使用者目視確認兩個教學觸發器都已消失；回到 Sheets 選擇「活動報名工具」→「檢查觸發器狀態」，留下數量為 0 的工程證據。
 
-Agent 工程測試的 Log 留作工程證據；`onRegistrationFormSubmit` 與 `processPendingRegistrationsByTimer` 不得放進 Sheets 選單，學生查看真實背景結果時使用左側「執行項目」。
+Agent 工程測試的紀錄檔(Log)留作工程證據；`onRegistrationFormSubmit` 與 `processPendingRegistrationsByTimer` 不得放進 Sheets 選單，學生查看真實背景結果時使用左側「執行項目」。
 
-## 預期 Log
+## 預期紀錄檔(Log)
 
 ```text
 [開始] 檢查第 7 課設定
@@ -117,7 +117,7 @@ Agent 工程測試的 Log 留作工程證據；`onRegistrationFormSubmit` 與 `p
 [設定] 教學觸發器｜表單提交=0｜時間驅動=0
 ```
 
-Log 不輸出觸發器 ID、完整事件物件、真實 Email、完整表單回覆或 Script Properties 實際值。
+紀錄檔(Log)不輸出觸發器 ID、完整事件物件、真實 Email、完整表單回覆或 Script Properties 實際值。
 
 ## 驗收
 

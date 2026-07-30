@@ -13,7 +13,7 @@ description: 使用 Google Apps Script 建立與驗收 Google Docs 固定版面�
 
 ## 執行順序
 
-1. 完整讀取[固定版面工作流程](references/fixed-layout-workflow.md)。
+1. 完整讀取[初學者術語規則](../learner-facing-terminology.md)與[固定版面工作流程](references/fixed-layout-workflow.md)。
 2. 若需求是信封，另讀取[信封排版定稿案例](references/envelope-layout-baseline.md)；其他文件只借用通用方法，不照抄信封尺寸。
 3. 先把參考圖轉成可驗收的位置關係、字體、方向、頁數及長文字條件，再寫程式。
 4. 將頁面、欄寬、列高、內距與單頁安全高度集中成版面設定；不同方向使用不同函式與設定。
@@ -34,7 +34,8 @@ description: 使用 Google Apps Script 建立與驗收 Google Docs 固定版面�
 - 字體屬於驗收條件時，要從產出的 Google Docs 逐字讀回 `getFontSize(offset)`；只檢查原始碼中的 `setFontSize()` 不算通過。
 - 每筆資料一頁時，使用明確分頁並測試長資料；使用者必須目視確認沒有多頁、溢出、遮蔽或跑位。
 - 目視驗收時只要要求使用者開啟、切換或操作任何網頁，就必須在同一則指示中提供已核對且可點擊的目標連結；尚未取得或無法核對連結時，先取得並核對，不要求使用者自行尋找文件或頁面。
-- Log 不輸出姓名、完整地址或文件 ID 等不必要資訊。
+- 面向使用者的技術術語先用白話解釋用途，再使用「中文名稱(English)」；固定稱為「紀錄檔(Log)」，不得只使用英文術語或縮寫。
+- 紀錄檔(Log)不輸出姓名、完整地址或文件 ID 等不必要資訊。
 
 ## 完成標準
 

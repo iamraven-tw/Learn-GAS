@@ -1,7 +1,7 @@
 /**
- * 輸出統一格式的繁體中文教學 Log。
+ * 輸出統一格式的繁體中文教學紀錄檔(Log)。
  *
- * @param {string} status Log 狀態。
+ * @param {string} status 紀錄檔(Log)狀態。
  * @param {string} message 給初學者閱讀的訊息。
  * @return {string} 實際輸出的完整文字。
  */

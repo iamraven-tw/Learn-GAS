@@ -46,9 +46,9 @@
 
 學員第一次選擇任一階段時，Agent 在獨立的 `GoogleAppsScript/learn-gas-course` 工作區自動建立涵蓋兩階段的 `docs/course-progress.md`；已有紀錄時不覆寫。每次選擇或狀態改變都由 Agent 使用 `scripts/update_course_progress.py` 記錄，學生不需要手動維護，進度也不得包含私人 Google ID、網址、Email、秘密或私人絕對路徑。
 
-每一課完成工程測試、使用者 UI 驗收、可見結果、繁體中文 Log 與收尾小問題後，維護流程要把當時完整累積的 `.claspignore` 與 `src/` 收錄為 `templates/activity-registration/lesson-XX`，將 `catalog.json` 狀態改成 `validated`，再通過技能驗證。一般學習者不得使用 `pending` 草稿。
+每一課完成工程測試、使用者 UI 驗收、可見結果、繁體中文紀錄檔(Log)與收尾小問題後，維護流程要把當時完整累積的 `.claspignore` 與 `src/` 收錄為 `templates/activity-registration/lesson-XX`，將 `catalog.json` 狀態改成 `validated`，再通過技能驗證。一般學習者不得使用 `pending` 草稿。
 
-每課都必須完成 Script Properties 檢查、正常案例、錯誤案例、重複執行驗證及繁體中文 Log；這些工程測試由 Agent 負責。第二階段從第 1 課起由共用 `onOpen(e)` 建立 Sheets 的「活動報名工具」，之後累積真正的日常或管理入口。使用者親自從該選單完成案例真正的 UI 使用流程，必要時到 Apps Script 左側「執行項目」查看本次結果，再到對應 Google 服務驗證成果。
+每課都必須完成 Script Properties 檢查、正常案例、錯誤案例、重複執行驗證及繁體中文紀錄檔(Log)；這些工程測試由 Agent 負責。第二階段從第 1 課起由共用 `onOpen(e)` 建立 Sheets 的「活動報名工具」，之後累積真正的日常或管理入口。使用者親自從該選單完成案例真正的 UI 使用流程，必要時到 Apps Script 左側「執行項目」查看本次結果，再到對應 Google 服務驗證成果。
 
 實際逐步操作、課程狀態、每次推送確認與八份教案使用 [教學執行協定](course-execution-protocol.md)。本文件只負責路線摘要，不取代逐課完成門檻。
 
@@ -57,10 +57,10 @@
 ### 第 1 課：用 Apps Script 改動 Google Sheets
 
 - 從 Google Sheets 開啟活動報名與通知系統的綁定型 Apps Script 專案。
-- 用白話理解函式（function）是 Agent 寫好的一個「有名字的動作」。
+- 用白話理解函式(function)是 AI 代理(Agent)寫好的一個「有名字的動作」。
 - 知道程式碼與測試由 Agent 維護，使用者不需要手寫程式或逐項執行測試函式。
 - 重新整理 Google Sheets，從「活動報名工具」選擇「初始化活動報名資料」；選單項目會呼叫 Agent 寫好的函式，也就是一個「有名字的動作」。
-- 認識 `[開始]`、`[成功]` 與 `[失敗]` 中文 Log。
+- 認識 `[開始]`、`[成功]` 與 `[失敗]` 中文紀錄檔(Log)。
 - 理解第一次授權與重複執行。
 - 回到 Google Sheets 肉眼確認工作表與資料是否正確。
 - 教材：[第一個 Sheets 自動化練習](../examples/first-sheet-lesson/README.md)。
@@ -73,11 +73,11 @@
 - 先在尚未設定 `SPREADSHEET_ID` 時執行檢查，親眼看到缺少設定會安全停止。
 - 在 Apps Script 專案設定建立 `SPREADSHEET_ID` 與本課需要的屬性。
 - 由 Agent 建立集中式設定讀取及缺漏檢查。
-- Log 只顯示「已設定／未設定」，不顯示實際值。
+- 紀錄檔(Log)只顯示「已設定／未設定」，不顯示實際值。
 - 說明 API Key、第三方 Token、Folder ID 等未來應放置的位置。
 - Google 帳號密碼與 OAuth Token 永遠不得存放。
 
-驗收：使用者先看到缺少設定的中文 Log，再新增屬性並成功開啟練習試算表；錯誤回歸測試不刪除使用者已設定的真實值。
+驗收：使用者先看到缺少設定的中文紀錄檔(Log)，再新增屬性並成功開啟練習試算表；錯誤回歸測試不刪除使用者已設定的真實值。
 
 ## 第二階段模組二：收集與處理資料
 
@@ -110,7 +110,7 @@
 - 產生可辨識的檔名並把文件 ID 寫回處理表。
 - 重複執行時避免建立重複文件。
 
-驗收：Drive 中只出現一份內容正確的測試文件；重跑不會重複建立，Log 不包含完整文件內容或敏感設定。
+驗收：Drive 中只出現一份內容正確的測試文件；重跑不會重複建立，紀錄檔(Log)不包含完整文件內容或敏感設定。
 
 ### 第 6 課：使用 Gmail 寄送測試郵件
 
@@ -143,7 +143,7 @@
 
 - 使用 `doGet(e)` 回傳簡單 HTML、文字或測試狀態。
 - 使用 `doPost(e)` 接收不含敏感資料的測試內容。
-- Webhook Token 只從 Script Properties 讀取，放在 JSON 本文，不放網址或 Log。
+- Webhook Token 只從 Script Properties 讀取，放在 JSON 本文，不放網址或紀錄檔(Log)。
 - Agent 先完成沒有遠端副作用的本機測試；取得實際請求確認後，再由 Agent 對 `/exec` 網址送出正常、錯誤與重送請求。
 - 回應使用繁體中文 JSON 與應用層 `code`，不宣稱 Apps Script 能自訂 HTTP 狀態碼。
 - 使用者親自在部署 UI 選擇執行身分與公開存取範圍。

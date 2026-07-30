@@ -38,7 +38,7 @@ npm exec -- clasp list-scripts
 ```
 
 - Agent 不要求使用者自行到 Apps Script 專案設定複製 Script ID；只有清單無法辨識目標時，才請使用者提供專案網址協助核對。
-- 清單中的 Script ID 只在本機選定目標，不逐字貼進回覆、Log 或 Git。
+- 清單中的 Script ID 只在本機選定目標，不逐字貼進回覆、紀錄檔(Log)或 Git。
 - 使用者選定專案後，解析作業系統真正的「文件」資料夾，預設使用 `GoogleAppsScript/<專案名稱>`。
 - 目錄不存在或為空時，先完成 Git、忽略規則及專案內固定版本的 `clasp`，再執行目前版本支援的 clone：
 
@@ -94,7 +94,7 @@ npm exec -- clasp clone-script "<選定的 Script ID>" --rootDir src
 
 教學與實際專案都不要求使用者複製貼上或修改 Apps Script 程式。每次修改固定由 Agent：
 
-1. 在本機撰寫程式、繁體中文註解、中文 Log 與測試。
+1. 在本機撰寫程式、繁體中文註解、中文紀錄檔(Log)與測試。
 2. 執行語法、型別、格式及可在本機完成的測試。
 3. 檢查敏感資料，並為通過驗證的本次變更建立本機 Git commit；使用者明確停用 Git 時除外。
 4. 列出 Git commit、待上傳檔案、目標 Script 專案與可能新增的 OAuth 權限。
@@ -102,7 +102,7 @@ npm exec -- clasp clone-script "<選定的 Script ID>" --rootDir src
 6. `clasp push` 完成後，在同一則回覆一次說完重新整理已開啟的 Apps Script 編輯器、等左側「檔案」重新載入、選擇檔案、選擇函式及按「執行」；不得停在重新整理後要求使用者多回一次。
 7. 使用者執行後，引導查看編輯器下方的執行記錄與對應 Google 服務的可見結果。
 
-實際專案的 Script Properties、測試、繁體中文 Log 與觸發器函式必須遵守 [專案品質標準](project-quality-standard.md)。Script Properties 的實際值不由 `clasp` 專案檔管理。Agent 只建立屬性讀取與檢查程式；API Key、第三方 Token 等敏感值由使用者直接在 Apps Script 專案設定輸入，不經對話、原始碼、測試或 Git。
+實際專案的 Script Properties、測試、繁體中文紀錄檔(Log)與觸發器函式必須遵守 [專案品質標準](project-quality-standard.md)。Script Properties 的實際值不由 `clasp` 專案檔管理。Agent 只建立屬性讀取與檢查程式；API Key、第三方 Token 等敏感值由使用者直接在 Apps Script 專案設定輸入，不經對話、原始碼、測試或 Git。
 
 ## 拉取與部署
 

@@ -8,7 +8,7 @@
 
 | 檔案 | 主要函式 | 用途 |
 |---|---|---|
-| `00_Log.gs` | `writeProjectLog_` | 統一輸出繁體中文 Log |
+| `00_Log.gs` | `writeProjectLog_` | 統一輸出繁體中文紀錄檔(Log) |
 | `01_Config.gs` | `checkProjectSettings` | 檢查必要 Script Properties |
 | `Main.gs` | `healthCheck` | 執行沒有副作用的健康檢查 |
 | `Tests.gs` | `runProjectTests` | 執行正常、錯誤與重複執行測試 |

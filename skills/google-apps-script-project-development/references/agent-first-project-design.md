@@ -1,6 +1,6 @@
 # Agent First 專案設計
 
-本文件只負責實作前的設計決策。測試、重複執行、Log、資料保護與觸發器細節沿用[專案品質標準](project-quality-standard.md)；操作引導沿用[UI 操作原則](ui-operation-policy.md)；權限、Git 與遠端確認沿用[安全與 GitHub](security-and-github.md)，不在此重複。
+本文件只負責實作前的設計決策。測試、重複執行、紀錄檔(Log)、資料保護與觸發器細節沿用[專案品質標準](project-quality-standard.md)；操作引導沿用[UI 操作原則](ui-operation-policy.md)；權限、Git 與遠端確認沿用[安全與 GitHub](security-and-github.md)，不在此重複。
 
 ## 核心分工
 

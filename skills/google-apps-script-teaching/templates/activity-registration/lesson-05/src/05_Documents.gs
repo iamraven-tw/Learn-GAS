@@ -421,7 +421,7 @@ function planLesson05Candidate_(values) {
  *
  * @param {Object} registration 已驗證的報名資料。
  * @param {Object} resources 已核對的 Docs／Drive 資源。
- * @return {string} 新文件 ID；呼叫端不得寫入 Log。
+ * @return {string} 新文件 ID；呼叫端不得寫入紀錄檔(Log)。
  */
 function createRegistrationDocument_(registration, resources) {
   const documentName = buildLesson05DocumentName_(registration);

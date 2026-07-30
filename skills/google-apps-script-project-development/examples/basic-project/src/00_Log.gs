@@ -1,10 +1,10 @@
 /**
- * 輸出格式一致、可由使用者判讀的繁體中文 Log。
+ * 輸出格式一致、可由使用者判讀的繁體中文紀錄檔(Log)。
  *
- * @param {string} level Log 等級，例如「開始」或「成功」。
+ * @param {string} level 紀錄檔(Log)等級，例如「開始」或「成功」。
  * @param {string} message 給使用者看的中文說明。
  * @param {string=} details 不含敏感資料的補充資訊。
- * @return {string} 實際輸出的 Log 文字。
+ * @return {string} 實際輸出的紀錄檔(Log)文字。
  */
 function writeProjectLog_(level, message, details) {
   var suffix = details ? '｜' + details : '';

@@ -97,7 +97,7 @@ function checkLandscapeEnvelopeFontSizes_(documentId) {
  *
  * @param {GoogleAppsScript.Document.TableCell} cell 待檢查儲存格。
  * @param {number} expectedSize 預期字體大小。
- * @param {string} label Log 使用的區塊名稱。
+ * @param {string} label 紀錄檔(Log)使用的區塊名稱。
  */
 function assertEnvelopeCellFontSize_(cell, expectedSize, label) {
   var text = cell.editAsText();

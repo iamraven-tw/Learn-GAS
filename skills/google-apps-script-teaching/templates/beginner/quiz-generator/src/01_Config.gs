@@ -47,7 +47,7 @@ function openQuizSpreadsheet_() {
 }
 
 /**
- * 讀取測驗表單 ID；只回傳值，不寫入 Log。
+ * 讀取測驗表單 ID；只回傳值，不寫入紀錄檔(Log)。
  *
  * @return {string} 已設定的表單 ID，未設定時為空字串。
  */

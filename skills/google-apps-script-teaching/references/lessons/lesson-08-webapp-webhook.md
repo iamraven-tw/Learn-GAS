@@ -14,7 +14,7 @@
 2. 公開網址收到的資料一律先檢查，再決定是否寫入。
 3. Webhook 可能重送；相同 `requestId` 不可新增第二筆資料。
 
-本課主要檔案是 `08_WebApp.gs`；共用 Log 沿用 `00_Log.gs`。使用者不需要理解 HTTP 或 JSON 的程式語法。
+本課主要檔案是 `08_WebApp.gs`；共用紀錄檔(Log)沿用 `00_Log.gs`。使用者不需要理解 HTTP 或 JSON 的程式語法。
 
 ## Agent 實作
 
@@ -23,7 +23,7 @@
 - `doPost(e)` 依序完成：
   1. 確認有 POST 本文，並限制可接受的內容類型與小型教學資料大小。
   2. 安全解析 `e.postData.contents` 的 JSON。
-  3. 從 JSON 本文取得測試 Token，與 Script Properties 的 `WEBHOOK_TOKEN` 比較；兩者都不得寫入 Log。
+  3. 從 JSON 本文取得測試 Token，與 Script Properties 的 `WEBHOOK_TOKEN` 比較；兩者都不得寫入紀錄檔(Log)。
   4. 驗證 `requestId`、姓名、Email、活動場次與資料來源。
   5. 使用 `LockService` 防止同時寫入，並保證在 `finally` 釋放鎖。
   6. 依 `requestId` 查找既有資料，確認不存在才批次寫入 Sheets。
@@ -58,17 +58,17 @@
 |---|---|---|
 | `SPREADSHEET_ID` | 寫入通過驗證的測試資料 | 非密碼，沿用第 2 課設定 |
 | `WEBHOOK_TOKEN` | 驗證測試 Webhook 來源 | 敏感，由使用者自行輸入 |
-| `WEB_APP_URL` | 指定版本化 deployment 的 `/exec` 網址 | 非密碼，仍不寫入程式、Log 或 Git |
+| `WEB_APP_URL` | 指定版本化 deployment 的 `/exec` 網址 | 非密碼，仍不寫入程式、紀錄檔(Log)或 Git |
 
 ### `WEBHOOK_TOKEN`
 
 使用者用自己的密碼管理器或可信任的本機產生器建立一組專用隨機測試值，直接輸入 Apps Script「專案設定」的「指令碼屬性」。依序點擊「編輯指令碼屬性」及「新增指令碼屬性」，輸入後點擊「儲存指令碼屬性」。Agent 不查看、不代收，也不要求使用者回傳。這組值不得重用 Google 密碼、OAuth Token 或其他正式服務的秘密。
 
-Token 只放在 HTTPS POST 的 JSON 本文，不放網址查詢參數、程式、測試常數、Log、Git 或對話。
+Token 只放在 HTTPS POST 的 JSON 本文，不放網址查詢參數、程式、測試常數、紀錄檔(Log)、Git 或對話。
 
 ### `WEB_APP_URL`
 
-部署後，使用者可將 `/exec` URL 貼給 Agent。Agent 說明網址中的 `/s/「Deployment ID」/exec` 結構並提供可複製的完整 URL，再由使用者親自在指令碼屬性填入 `WEB_APP_URL`。不得把 URL 寫進程式、Log 或 Git。
+部署後，使用者可將 `/exec` URL 貼給 Agent。Agent 說明網址中的 `/s/「Deployment ID」/exec` 結構並提供可複製的完整 URL，再由使用者親自在指令碼屬性填入 `WEB_APP_URL`。不得把 URL 寫進程式、紀錄檔(Log)或 Git。
 
 `checkLesson08Settings()` 在部署前允許 `WEB_APP_URL` 尚未設定，並顯示「準備部署」；部署後三項設定都存在時，才顯示「準備遠端測試」。
 
@@ -120,7 +120,7 @@ Token 只放在 HTTPS POST 的 JSON 本文，不放網址查詢參數、程式�
 
 若部署後修正程式，必須先完成本機驗證與新的 Git commit，再經確認執行 `clasp push`。接著由使用者進入「部署」→「管理部署作業」，選取原 deployment，點擊「編輯」，在「版本」選擇「建立新版本」，經確認後點擊「部署」，最後由 Agent 重新執行實際 `/exec` 工程測試，使用者查看可見結果。
 
-## 預期 Log 與回應
+## 預期紀錄檔(Log)與回應
 
 ```text
 [開始] 檢查第 8 課設定
@@ -143,7 +143,7 @@ Token 只放在 HTTPS POST 的 JSON 本文，不放網址查詢參數、程式�
 {"ok":false,"code":"INVALID_TOKEN","message":"Webhook 驗證失敗"}
 ```
 
-Log 與回應不得包含 Token、完整 URL、完整請求本文、原始例外或 Script Properties 實際值。
+紀錄檔(Log)與回應不得包含 Token、完整 URL、完整請求本文、原始例外或 Script Properties 實際值。
 
 ## 驗收
 
@@ -154,7 +154,7 @@ Log 與回應不得包含 Token、完整 URL、完整請求本文、原始例外
 - Agent 錯誤 POST：無效 JSON 與錯誤 Token 都沒有寫入資料。
 - Agent 重送：相同 `requestId` 沒有新增第二筆。
 - 可診斷：使用者能從回應 `code`、試算表與「執行項目」判斷結果。
-- 安全：Token 未出現在對話、程式、測試、URL、Log、Git 或回應。
+- 安全：Token 未出現在對話、程式、測試、URL、紀錄檔(Log)、Git 或回應。
 - 部署：使用者理解 `/dev`、`/exec` 與版本更新差異，並已封存公開測試 deployment。
 
 ## 使用者檢查點

@@ -17,6 +17,7 @@ PROJECT_ROOT = SKILLS_ROOT / "google-apps-script-project-development"
 DEBUGGING_ROOT = SKILLS_ROOT / "google-apps-script-debugging"
 DOCS_LAYOUT_ROOT = SKILLS_ROOT / "google-docs-layout"
 TEACHING_TEMPLATES_ROOT = TEACHING_ROOT / "templates"
+LEARNER_TERMINOLOGY_PATH = SKILLS_ROOT / "learner-facing-terminology.md"
 
 EXPECTED_SKILLS = {
     TEACHING_ROOT: "google-apps-script-teaching",
@@ -31,6 +32,7 @@ def validate_required_files() -> list[str]:
     required_files = [
         REPOSITORY_ROOT / "README.md",
         REPOSITORY_ROOT / ".gitignore",
+        LEARNER_TERMINOLOGY_PATH,
         TEACHING_ROOT / "SKILL.md",
         TEACHING_ROOT / "agents" / "openai.yaml",
         TEACHING_ROOT / "references" / "teaching-workflow.md",
@@ -167,7 +169,7 @@ def validate_skill_boundaries() -> list[str]:
             "預設使用依功能分檔的 `.gs`",
             "預設不操作使用者的電腦或瀏覽器 UI",
             "教學技能的 Script Properties",
-            "可驗證的繁體中文 Log",
+            "可驗證的繁體中文紀錄檔(Log)",
             "觸發器",
             "部署、版本與回復流程",
             "google-apps-script-teaching",
@@ -271,7 +273,7 @@ def validate_agent_prompts() -> list[str]:
             "$google-apps-script-debugging",
             "重述我希望製作的完整業務邏輯",
             "取得我的確認後",
-            "優先用既有 Log",
+            "優先用既有紀錄檔(Log)",
             "可重現案例",
             "一次驗證一個假設",
             "回歸測試",
@@ -388,7 +390,7 @@ def validate_resource_id_explanations() -> list[str]:
         TEACHING_ROOT / "references" / "teaching-examples.md": [
             "ID 是資源的「門牌號碼」",
             "換資源時不用改程式",
-            "不把私人 ID 寫進原始碼、Log 或 Git",
+            "不把私人 ID 寫進原始碼、紀錄檔(Log)或 Git",
             "一般 Google 資源由 Agent 建立時",
             "不得要求學生自己拆網址",
         ],
@@ -771,6 +773,87 @@ def validate_clasp_push_terminology() -> list[str]:
     return errors
 
 
+def validate_learner_facing_terminology() -> list[str]:
+    """確認學員術語以中文為主，並保留必要英文對照。"""
+    required_terms = [
+        "紀錄檔(Log)",
+        "函式(function)",
+        "指令碼屬性(Script Properties)",
+        "使用者介面(UI)",
+        "識別碼(ID)",
+        "網址(URL)",
+        "電子郵件(Email)",
+        "應用程式介面(API)",
+        "授權機制(OAuth)",
+        "觸發器(trigger)",
+        "部署(deployment)",
+        "資訊清單(manifest)",
+        "網路應用程式(Web App)",
+        "網路回呼(Webhook)",
+        "版本控制(Git)",
+        "本機版本提交(commit)",
+        "AI 代理(Agent)",
+        "推送到Apps Script(clasp push)",
+    ]
+    entrypoint_paths = [
+        REPOSITORY_ROOT / "README.md",
+        REPOSITORY_ROOT / "AGENTS.md",
+        TEACHING_ROOT / "SKILL.md",
+        PROJECT_ROOT / "SKILL.md",
+        DEBUGGING_ROOT / "SKILL.md",
+        DOCS_LAYOUT_ROOT / "SKILL.md",
+        TEACHING_ROOT / "agents" / "openai.yaml",
+        PROJECT_ROOT / "agents" / "openai.yaml",
+        DEBUGGING_ROOT / "agents" / "openai.yaml",
+        DOCS_LAYOUT_ROOT / "agents" / "openai.yaml",
+        TEACHING_ROOT / "references" / "teaching-workflow.md",
+        TEACHING_ROOT / "references" / "apps-script-ui-zh-tw.md",
+    ]
+    errors: list[str] = []
+
+    terminology = LEARNER_TERMINOLOGY_PATH.read_text(encoding="utf-8")
+    for term in required_terms:
+        if term not in terminology:
+            errors.append(f"初學者術語表缺少固定名稱：{term}")
+
+    for path in entrypoint_paths:
+        content = path.read_text(encoding="utf-8")
+        if "中文名稱(English)" not in content:
+            errors.append(
+                "技能入口缺少中英術語格式："
+                f"{path.relative_to(REPOSITORY_ROOT)}"
+            )
+        if "紀錄檔(Log)" not in content:
+            errors.append(
+                "技能入口缺少紀錄檔固定名稱："
+                f"{path.relative_to(REPOSITORY_ROOT)}"
+            )
+
+    # 檔名與程式識別字中的 Log 必須保留；其餘文件不得只寫英文名稱。
+    standalone_log = re.compile(
+        r"(?<!紀錄檔\()(?<![A-Za-z0-9_])Log(?![A-Za-z0-9_])"
+    )
+    documentation_paths = [
+        REPOSITORY_ROOT / "AGENTS.md",
+        REPOSITORY_ROOT / "README.md",
+        *sorted(SKILLS_ROOT.rglob("*.md")),
+        *sorted(SKILLS_ROOT.rglob("*.yaml")),
+        *sorted(SKILLS_ROOT.rglob("*.gs")),
+    ]
+    for path in documentation_paths:
+        for line_number, line in enumerate(
+            path.read_text(encoding="utf-8").splitlines(),
+            start=1,
+        ):
+            if standalone_log.search(line):
+                errors.append(
+                    "文件仍單獨使用英文紀錄檔名稱："
+                    f"{path.relative_to(REPOSITORY_ROOT)}:{line_number}"
+                )
+
+    return errors
+
+
 def validate_manifest() -> list[str]:
     """確認基本專案 manifest 可解析且不預先擴張 OAuth scopes。"""
     manifest_path = (
@@ -974,7 +1057,7 @@ def validate_teaching_templates() -> list[str]:
                 errors.append(f"第一階段模板缺少必要入口：{template_id}：{fragment}")
         for log_fragment in ["開始", "成功", "失敗"]:
             if log_fragment not in combined_source:
-                errors.append(f"第一階段模板缺少繁體中文 Log：{template_id}：{log_fragment}")
+                errors.append(f"第一階段模板缺少繁體中文紀錄檔(Log)：{template_id}：{log_fragment}")
 
     expected_lesson_ids = {
         f"activity-registration/lesson-{lesson:02d}" for lesson in range(1, 9)
@@ -1243,7 +1326,7 @@ def validate_teaching_templates() -> list[str]:
         for log_fragment in ["開始", "成功", "失敗"]:
             if log_fragment not in combined_source:
                 errors.append(
-                    f"第二階段模板缺少繁體中文 Log：{template_id}：{log_fragment}"
+                    f"第二階段模板缺少繁體中文紀錄檔(Log)：{template_id}：{log_fragment}"
                 )
 
         manifest_path = source_root / "src" / "appsscript.json"
@@ -1425,7 +1508,7 @@ def validate_first_lesson() -> list[str]:
 
 
 def validate_basic_project_template() -> list[str]:
-    """確認最小專案範本符合設定、中文 Log 與強制測試標準。"""
+    """確認最小專案範本符合設定、中文紀錄檔(Log)與強制測試標準。"""
     template_root = PROJECT_ROOT / "examples" / "basic-project"
     checks = {
         template_root / "README.md": [
@@ -1905,7 +1988,7 @@ def validate_teaching_course() -> list[str]:
     for fragment in [
         "活動報名與通知系統",
         "Script Properties 共同規格",
-        "中文 Log 共同規格",
+        "中文紀錄檔(Log)共同規格",
         "每課測試規格",
         "取得使用者確認後，Agent 才執行 `clasp push`",
         "templates/catalog.json",
@@ -2049,7 +2132,7 @@ def validate_teaching_course() -> list[str]:
         "使用者 UI 驗收順序",
         "活動報名工具",
         "執行項目",
-        "預期 Log",
+        "預期紀錄檔(Log)",
         "驗收",
         "使用者檢查點",
     ]
@@ -2124,7 +2207,7 @@ def validate_project_policy() -> list[str]:
             "若資源由 Agent 建立",
             "不得要求使用者自己找網址或拆出 ID",
             "只有使用者原有或親自建立的資源",
-            "可驗證的繁體中文 Log",
+            "可驗證的繁體中文紀錄檔(Log)",
             "強制測試矩陣",
             "設定檢查",
             "正常案例",
@@ -2351,9 +2434,9 @@ def validate_debugging_policy() -> list[str]:
         "需求邏輯問題",
         "程式實作問題",
         "先重現，再修正",
-        "以既有 Log 為第一證據",
-        "用 Log 還原實際執行流程",
-        "Log 已足以指出失敗階段時",
+        "以既有紀錄檔(Log)為第一證據",
+        "用紀錄檔(Log)還原實際執行流程",
+        "紀錄檔(Log)已足以指出失敗階段時",
         "一次驗證一個假設",
         "Apps Script 編輯器下方的「執行記錄」",
         "觸發器、Web App 與 Webhook",
@@ -2361,8 +2444,8 @@ def validate_debugging_policy() -> list[str]:
         "Script Properties",
         "建立可重現測試",
         "最小修正",
-        "診斷 Log 收尾",
-        "暫時 Log",
+        "診斷紀錄檔(Log)收尾",
+        "暫時紀錄檔(Log)",
         "git diff --cached --check",
         "取得使用者確認後才執行 `clasp push`",
         "遠端驗證",
@@ -2472,6 +2555,7 @@ def main() -> int:
         *validate_agent_owned_teaching_tests(),
         *validate_drive_activity_teaching_exception(),
         *validate_high_frequency_teaching_trigger_safety(),
+        *validate_learner_facing_terminology(),
         *validate_clasp_push_terminology(),
         *validate_manifest_push_confirmation(),
         *validate_manifest(),
