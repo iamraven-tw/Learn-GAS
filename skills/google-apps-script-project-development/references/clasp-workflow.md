@@ -69,9 +69,10 @@ npm exec -- clasp clone-script "<選定的 Script ID>" --rootDir src
 `appsscript.json`有變更時，`clasp push`可能顯示「Manifest file has been updated. Do you want to push and overwrite?」。處理規則：
 
 1. 推送前摘要必須已列出資訊清單、進階服務或 OAuth scopes 的變更，並取得使用者對本次推送的明確確認。
-2. 目標專案與待推送檔案仍和確認摘要一致時，使用互動式終端執行同一次`clasp push`，再對資訊清單覆寫提示選擇確認；不用另外要求使用者重複批准同一份已揭露內容。
-3. 非互動執行若因預設拒絕提示而只回覆`Skipping push`，代表沒有完成推送。不得宣告成功，也不得直接改用`--force`。
-4. 推送後以 Apps Script API 或其他唯讀方式比對遠端檔案名稱與內容；命令顯示`Pushed`仍不能取代遠端查驗。
+2. 已知 `appsscript.json` 有變更時，第一次就使用互動式終端（具 TTY）執行一般 `clasp push`，不得先用非互動命令試跑。
+3. 目標專案與待推送檔案仍和確認摘要一致時，讀到資訊清單覆寫提示後才輸入確認；不用另外要求使用者重複批准同一份已揭露內容。
+4. 非互動執行若因預設拒絕提示而只回覆`Skipping push`，代表沒有完成推送。先檢查本機與遠端差異，再以互動式終端重跑同一個一般 `clasp push`；不得宣告成功，也不得直接改用`--force`。
+5. 推送後以 Apps Script API 或其他唯讀方式比對遠端檔案名稱與內容；命令顯示`Pushed`仍不能取代遠端查驗。
 
 ## `.gs` 與 TypeScript
 

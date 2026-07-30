@@ -43,7 +43,7 @@ description: 建立、接管、同步與準備部署 Google Apps Script 專案�
 - 只有專案複雜度確實需要型別檢查、npm 套件或模組化建置時，才使用 TypeScript；此時必須同時建立 bundler、建置輸出檢查與專用推送目錄，絕不直接推送原始 `.ts`。
 - 所有新程式碼加入必要的繁體中文註解與可診斷的繁體中文 Log。
 - `appsscript.json` 只使用完成需求所需的最小 OAuth scopes。
-- `appsscript.json`有變更時，`clasp push`可能另外詢問是否覆寫資訊清單。使用者已確認同一次推送、且目標與待推送內容仍相同時，Agent 才能在互動式終端確認；若非互動執行只回覆`Skipping push`，不得宣告成功，也不得改用強制推送。
+- `appsscript.json`有變更時，`clasp push`可能另外詢問是否覆寫資訊清單。這種情況第一次就必須使用互動式終端執行一般 `clasp push`，讀到提示且目標與待推送內容仍符合使用者確認摘要時才回答確認；不得先用非互動模式試跑。若已只回覆`Skipping push`，不得宣告成功，也不得改用強制推送，應在完成差異檢查後以互動式終端重跑同一個一般 `clasp push`。
 - `.clasprc.json`、`.clasp.json`、OAuth 憑證、API Key、Token、私人 ID 與測試個資不得進入 Git 或一般回覆。教學模式有兩個窄例外：Agent 第一次建立並驗證教學 Apps Script 專案後，可在目前的私人教學對話提供可點擊的 Apps Script 編輯器網址，但不得另外列出原始 Script ID；Agent 建立的一般 Google 資源需要填入指令碼屬性時，可在重新核對後提供該資源的可點擊網址與完整資源 ID。兩者都不得保存到教材、Log、課程進度或 Git。
 
 ## 遠端確認

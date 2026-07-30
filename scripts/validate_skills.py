@@ -673,11 +673,15 @@ def validate_manifest_push_confirmation() -> list[str]:
             "`appsscript.json`有變更",
             "`Skipping push`",
             "不得改用強制推送",
+            "第一次就必須使用互動式終端",
+            "不得先用非互動模式試跑",
         ],
         PROJECT_ROOT / "references" / "clasp-workflow.md": [
             "### 資訊清單覆寫提示",
             "Manifest file has been updated",
             "使用互動式終端",
+            "第一次就使用互動式終端（具 TTY）",
+            "以互動式終端重跑同一個一般 `clasp push`",
             "Apps Script API 或其他唯讀方式比對遠端檔案名稱與內容",
         ],
         DEBUGGING_ROOT / "references" / "debugging-workflow.md": [
