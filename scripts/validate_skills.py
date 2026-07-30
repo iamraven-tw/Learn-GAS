@@ -851,6 +851,26 @@ def validate_teaching_templates() -> list[str]:
     if actual_lesson_ids != expected_lesson_ids:
         errors.append("第二階段模板登錄表必須完整列出 lesson-01 至 lesson-08")
 
+    expected_validated_lessons = {
+        "activity-registration/lesson-01": {
+            "sourceCommit": "ab098fb",
+            "files": {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/01_Sheets.gs",
+                "src/appsscript.json",
+            },
+            "fragments": [
+                "function setupLessonSheet()",
+                "function checkLesson01Settings()",
+                "function testLesson01Normal()",
+                "function testLesson01Error()",
+                "function testLesson01Repeat()",
+                "本課不需要 Script Properties",
+            ],
+        }
+    }
+
     for template_id in sorted(expected_lesson_ids):
         item = by_id.get(template_id)
         if item is None:
@@ -858,12 +878,108 @@ def validate_teaching_templates() -> list[str]:
         status = item.get("status")
         if status not in {"pending", "validated"}:
             errors.append(f"第二階段模板狀態不正確：{template_id}：{status}")
-        if status == "validated" and (
-            not isinstance(item.get("sourceRoot"), str)
-            or not isinstance(item.get("files"), list)
-            or not isinstance(item.get("sourceCommit"), str)
+
+        expected_lesson = expected_validated_lessons.get(template_id)
+        if expected_lesson is not None:
+            if status != "validated":
+                errors.append(f"已完成課次必須是 validated：{template_id}")
+            if item.get("sourceCommit") != expected_lesson["sourceCommit"]:
+                errors.append(f"第二階段模板來源 commit 不符：{template_id}")
+
+        if status != "validated":
+            continue
+
+        source_root_value = item.get("sourceRoot")
+        files_value = item.get("files")
+        source_commit = item.get("sourceCommit")
+        if (
+            not isinstance(source_root_value, str)
+            or not isinstance(files_value, list)
+            or not isinstance(source_commit, str)
+            or not source_commit
         ):
             errors.append(f"已驗收第二階段模板缺少來源資訊：{template_id}")
+            continue
+
+        source_root = (TEACHING_TEMPLATES_ROOT / source_root_value).resolve()
+        try:
+            source_root.relative_to(TEACHING_TEMPLATES_ROOT.resolve())
+        except ValueError:
+            errors.append(f"第二階段模板來源超出 templates 目錄：{template_id}")
+            continue
+        if not source_root.is_dir():
+            errors.append(f"第二階段模板來源目錄不存在：{template_id}")
+            continue
+
+        listed_files: set[str] = set()
+        combined_source = ""
+        for raw_file in files_value:
+            if not isinstance(raw_file, str):
+                errors.append(f"第二階段模板檔案清單包含非字串：{template_id}")
+                continue
+            relative = Path(raw_file)
+            if relative.is_absolute() or ".." in relative.parts:
+                errors.append(
+                    f"第二階段模板檔案路徑不安全：{template_id}：{raw_file}"
+                )
+                continue
+            listed_files.add(relative.as_posix())
+            path = source_root / relative
+            if not path.is_file():
+                errors.append(f"第二階段模板檔案不存在：{template_id}：{raw_file}")
+                continue
+            if path.suffix == ".gs":
+                combined_source += path.read_text(encoding="utf-8") + "\n"
+
+        actual_files = {
+            path.relative_to(source_root).as_posix()
+            for path in source_root.rglob("*")
+            if path.is_file()
+        }
+        if listed_files != actual_files:
+            missing = sorted(listed_files - actual_files)
+            unlisted = sorted(actual_files - listed_files)
+            if missing:
+                errors.append(
+                    f"第二階段模板登錄但不存在的檔案：{template_id}：{missing}"
+                )
+            if unlisted:
+                errors.append(
+                    f"第二階段模板存在但未登錄的檔案：{template_id}：{unlisted}"
+                )
+
+        if expected_lesson is not None:
+            if listed_files != expected_lesson["files"]:
+                errors.append(f"第二階段模板累積檔案不完整：{template_id}")
+            for fragment in expected_lesson["fragments"]:
+                if fragment not in combined_source:
+                    errors.append(
+                        f"第二階段模板缺少必要入口或設定：{template_id}：{fragment}"
+                    )
+
+        for log_fragment in ["開始", "成功", "失敗"]:
+            if log_fragment not in combined_source:
+                errors.append(
+                    f"第二階段模板缺少繁體中文 Log：{template_id}：{log_fragment}"
+                )
+
+        manifest_path = source_root / "src" / "appsscript.json"
+        if not manifest_path.is_file():
+            errors.append(f"第二階段模板缺少 manifest：{template_id}")
+        else:
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as error:
+                errors.append(f"第二階段模板 manifest 無法解析：{template_id}：{error}")
+            else:
+                if manifest.get("runtimeVersion") != "V8":
+                    errors.append(f"第二階段模板 manifest 必須使用 V8：{template_id}")
+
+        ignore_path = source_root / ".claspignore"
+        if not ignore_path.is_file():
+            errors.append(f"第二階段模板缺少 .claspignore：{template_id}")
+        elif ".clasp.json" not in ignore_path.read_text(encoding="utf-8"):
+            errors.append(f"第二階段模板 .claspignore 未排除 .clasp.json：{template_id}")
 
     private_email_pattern = re.compile(
         r"\b[A-Za-z0-9._%+-]+@(?!example\.com\b)[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b",

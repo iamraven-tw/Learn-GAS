@@ -35,6 +35,43 @@ class MaterializeTemplateTests(unittest.TestCase):
             self.assertTrue((destination / "src/01_ExpenseTracker.gs").is_file())
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
+    def test_activity_registration_lesson01_can_copy_and_repeat(self) -> None:
+        """第 1 課累積模板可完整複製，重跑時不覆寫相同內容。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            first_plan = materialize_template.materialize(
+                "activity-registration/lesson-01",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            repeat_plan = materialize_template.materialize(
+                "activity-registration/lesson-01",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+
+            expected_files = {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/01_Sheets.gs",
+                "src/appsscript.json",
+            }
+            actual_files = {
+                path.relative_to(destination).as_posix()
+                for path in destination.rglob("*")
+                if path.is_file()
+            }
+            sheets_source = (destination / "src/01_Sheets.gs").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertTrue(first_plan)
+            self.assertEqual(actual_files, expected_files)
+            self.assertIn("function setupLessonSheet()", sheets_source)
+            self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
+
     def test_different_existing_file_is_refused(self) -> None:
         """目的檔案內容不同時不得覆寫。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
@@ -57,7 +94,7 @@ class MaterializeTemplateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
                 materialize_template.materialize(
-                    "activity-registration/lesson-01",
+                    "activity-registration/lesson-02",
                     Path(root) / "project",
                     dry_run=False,
                     replace_clasp_bootstrap=False,
