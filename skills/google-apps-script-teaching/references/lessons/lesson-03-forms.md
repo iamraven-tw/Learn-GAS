@@ -19,6 +19,7 @@
 - Email 欄位加入 Forms 可提供的格式驗證；場次使用固定選項。
 - 將表單回覆目的地設為 `SPREADSHEET_ID` 指定的試算表。
 - Google Forms 第一次建立時可能尚無回覆目的地；此時呼叫 `Form.getDestinationId()` 會拋出 `The form currently has no response destination.`，不會回傳空值。程式只把這個已知狀態視為尚未連結，再設定本課試算表；其他錯誤仍原樣拋出，不得用廣泛 `catch` 掩蓋。
+- Forms 欄位有兩種實際回傳型別：`Form.getItems()` 回傳通用 `Item`，操作型別專屬方法前才使用 `asTextItem()` 或 `asMultipleChoiceItem()`；`Form.addTextItem()` 與 `Form.addMultipleChoiceItem()` 已直接回傳具體欄位，不得再次呼叫 `asTextItem()` 或 `asMultipleChoiceItem()`。
 - 建立 `validateRegistration_()` 純函式，再對回覆做姓名、Email、場次與空白驗證。
 - 建立安全的報名編號與處理狀態，不把真實個資寫入測試。
 - 建立以下測試入口：
@@ -30,6 +31,8 @@
 - 本課由 Agent 測試處理函式，不建立觸發器。表單送出後的自動 Apps Script 處理留到第 7 課。
 
 Agent 的本機回歸測試必須讓表單替身在尚無回覆目的地時真的拋出 `The form currently has no response destination.`，確認第一次執行會完成連結；另測已連結時不重複設定，以及讀取目的地發生其他錯誤時仍會停止並原樣拋出。不得只用「回傳空字串」的假實作測試，否則無法重現 Google Forms 的第一次執行行為。
+
+欄位測試替身也必須區分通用 `Item` 與新增後的具體欄位：新增方法回傳的物件不提供 `asTextItem()`／`asMultipleChoiceItem()`，藉此重現真實 Forms 型別。若舊版本第一次執行失敗後留下「唯一一個、未命名、非必填、無說明、尚無回覆的文字欄位」，修正版可把它安全接續設定為姓名欄位；只要欄位不只一個、內容不完全相符或已有回覆，就必須停止，不得廣泛接管或刪除既有欄位。
 
 ## Script Properties
 
