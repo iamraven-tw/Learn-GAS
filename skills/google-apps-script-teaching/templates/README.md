@@ -22,7 +22,7 @@ python3 skills/google-apps-script-teaching/scripts/materialize_template.py \
 
 工具只複製登錄在 `catalog.json` 的程式檔。若目的地已有內容相同的檔案會安全略過；若同一路徑已有不同內容則停止，不會覆寫。
 
-課程進度不附著在任一案例模板。學員第一次選擇第一或第二階段時，Agent 另外在 `GoogleAppsScript/learn-gas-course` 執行 `scripts/update_course_progress.py --select-phase`，自動建立或讀取涵蓋兩階段的統一進度。這可避免第一階段五個獨立專案各自產生互相矛盾的進度檔。
+課程進度不附著在任一案例模板。學員第一次選擇第一或第二階段時，Agent 另外在 `GoogleAppsScript/learn-gas-course` 執行 `scripts/update_course_progress.py --select-phase`，自動建立或讀取涵蓋兩階段的統一進度。第一階段五個專案彼此獨立，由學員自由選擇；第二階段八課則共用累積專案並依序完成。統一進度可避免五個獨立專案各自產生互相矛盾的進度檔。
 
 例如選擇第一階段時，由 Agent 執行：
 
@@ -50,5 +50,5 @@ python3 skills/google-apps-script-teaching/scripts/update_course_progress.py \
 2. 修正模板時，先在獨立學生專案完成回歸與 UI 驗收，再更新模板、來源 commit 與驗證器。
 3. 第二階段每課完成全部驗收後，將當時完整的累積 `src/` 快照收錄為 `activity-registration/lesson-XX`，讓新學生可直接使用該課已驗收版本。
 4. `pending` 代表尚未完成真實驗收，不能當成可發放模板，也不能用草稿程式冒充。
-5. 統一課程進度由選階段流程首次建立、受控進度工具持續更新；測試必須涵蓋開始前自由選擇、第二階段順序鎖定、中斷恢復、首次建立、相同狀態重跑與私人資料拒絕。
+5. 統一課程進度由選階段流程首次建立、受控進度工具持續更新；測試必須涵蓋開始前自由選擇、第一階段案例可不按編號選取、第二階段順序鎖定、中斷恢復、首次建立、相同狀態重跑與私人資料拒絕。
 6. 正式公開 GitHub 前仍須決定授權條款，並重新檢查測試題庫、範例資料與第三方參考內容的公開使用條件。

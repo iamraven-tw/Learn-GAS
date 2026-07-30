@@ -16,7 +16,7 @@
 
 五個案例的已驗收程式已收錄於 `../templates/beginner/`，狀態與檔案清單以 `../templates/catalog.json` 為準。新的學生專案必須由 Agent 使用 `../scripts/materialize_template.py` 直接取用對應模板；不得再依本文件重新撰寫案例程式。本文件負責教學情境與驗收規格，不是程式生成提示。
 
-學員選擇第一階段時，Agent 先在獨立的 `GoogleAppsScript/learn-gas-course` 工作區執行 `../scripts/update_course_progress.py --select-phase 1`。第一階段不是第二階段的先修；若學員之後進入第二階段，就依固定順序完成第 1 至第 8 課，中途只允許中斷與恢復。
+學員選擇第一階段時，Agent 先在獨立的 `GoogleAppsScript/learn-gas-course` 工作區執行 `../scripts/update_course_progress.py --select-phase 1`。第一階段五個案例各自獨立、沒有相依順序；Agent 列出案例與完成狀態，讓學員自由選擇任一未完成案例，不得強制從案例一開始。第一階段不是第二階段的先修；若學員之後進入第二階段，就依固定順序完成第 1 至第 8 課，中途只允許中斷與恢復。
 
 ## 已確認案例一：家庭支出記錄表
 
@@ -311,4 +311,4 @@ Gmail。Google Sheets 只擔任待寄郵件清單與寄送結果紀錄。
 - 重複選擇寄送功能不會重複寄送`已寄出`資料。
 - 模擬`寄送中`狀態時不自動重寄，並用繁體中文指示使用者檢查`寄件備份`。
 
-學員選擇第一階段後，依統一進度從最早未完成處開始，一次取用並驗收一個案例。Agent 從技能包複製該案例的已驗收模板、重新執行工程測試並建立學生專案的本機 commit，接著另行確認遠端建立與 `clasp push`；使用者完成必要設定、授權、真正的 Google App 使用流程與可見結果驗收後，Agent 以 `../scripts/update_course_progress.py --phase 1` 更新狀態，才進入下一個案例。不要一次建立或推送全部案例。
+學員選擇第一階段後，Agent 依統一進度顯示五個案例的完成狀態，每次由學員自由挑選一個案例，一次取用並驗收一個案例。Agent 從技能包複製該案例的已驗收模板、重新執行工程測試並建立學生專案的本機 commit，接著另行確認遠端建立與 `clasp push`；使用者完成必要設定、授權、真正的 Google App 使用流程與可見結果驗收後，Agent 以 `../scripts/update_course_progress.py --phase 1` 更新狀態，再讓學員自由選擇另一個案例，不自動指定下一個。不要一次建立或推送全部案例。

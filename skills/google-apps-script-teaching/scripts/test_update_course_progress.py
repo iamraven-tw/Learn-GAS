@@ -247,6 +247,41 @@ class UpdateCourseProgressTests(unittest.TestCase):
             self.assertTrue(first_changed)
             self.assertFalse(repeat_changed)
 
+    def test_phase_one_allows_independent_case_selection(self) -> None:
+        """第一階段案例彼此獨立，可先開始任一案例。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+            update_course_progress.select_phase(
+                destination,
+                phase=1,
+                checked_date="2026-07-30",
+            )
+
+            changed = update_course_progress.update_progress(
+                destination=destination,
+                phase=1,
+                lesson=5,
+                status="local_ready",
+                local_version="本課提交",
+                remote_evidence="尚未推送",
+                template_status="validated",
+                next_checkpoint="等待推送確認",
+                checked_date="2026-07-30",
+            )
+            content = (destination / "docs/course-progress.md").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertTrue(changed)
+            self.assertIn(
+                "| 第一階段 | 1. 家庭支出記錄表 | `not_started` |",
+                content,
+            )
+            self.assertIn(
+                "| 第一階段 | 5. 個人化批次郵件寄送器 | `local_ready` |",
+                content,
+            )
+
     def test_existing_phase_two_project_progress_stays_compatible(self) -> None:
         """既有第二階段專案進度仍可不帶 phase 參數更新。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:

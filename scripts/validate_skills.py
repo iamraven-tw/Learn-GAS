@@ -233,7 +233,11 @@ def validate_agent_prompts() -> list[str]:
             "不要重新生成同一套程式",
             "自由選擇第一階段或第二階段",
             "兩者沒有先修限制",
+            "第一階段五個案例彼此獨立",
+            "不要強制依編號完成",
+            "完成一個後再讓我選擇",
             "統一課程進度",
+            "第二階段八課共用同一個累積專案",
             "進入第二階段後固定依序完成第 1 至第 8 課",
             "每課完成後直接開始下一課",
             "不要再問我要不要繼續或切換階段",
@@ -252,6 +256,10 @@ def validate_agent_prompts() -> list[str]:
             "遠端操作前",
             "已有 validated 程式模板時直接安全取用",
             "不要重新生成或覆寫不同內容",
+            "第一階段五個案例彼此獨立",
+            "不要強制依編號完成",
+            "完成一個後再讓我選擇",
+            "第二階段八課共用同一個累積專案",
             "進入第二階段後固定依序完成第 1 至第 8 課",
             "不要詢問是否繼續或切換",
             "中斷時從最早未完成處恢復",
@@ -1402,6 +1410,10 @@ def validate_teaching_course() -> list[str]:
                 "模板狀態是 `pending` 時",
                 "開始前自由選擇",
                 "沒有先修限制",
+                "第一階段五個案例彼此獨立",
+                "讓學員自由選擇",
+                "不自動指定下一個",
+                "第二階段八課是同一個累積專案",
                 "完成第 8 課前拒絕切換階段或跳過未完成課次",
                 "每課完成後直接開始下一課",
                 "GoogleAppsScript/learn-gas-course",
@@ -1415,6 +1427,9 @@ def validate_teaching_course() -> list[str]:
                 "完整累積的 `.claspignore` 與 `src/`",
                 "一般學習者不得使用 `pending` 草稿",
                 "學員可在開始前直接選擇任一階段",
+                "案例彼此不依賴",
+                "依興趣自由選擇任一未完成案例",
+                "每課沿用前課專案成果",
                 "最早未完成",
                 "固定的第 1 至第 8 課",
                 "不在課間切換階段或詢問是否進入下一課",
@@ -1440,6 +1455,9 @@ def validate_teaching_course() -> list[str]:
                 "../scripts/materialize_template.py",
                 "../scripts/update_course_progress.py --select-phase 1",
                 "不得再依本文件重新撰寫案例程式",
+                "第一階段五個案例各自獨立",
+                "讓學員自由選擇任一未完成案例",
+                "不自動指定下一個",
             ],
         ),
     }
@@ -1462,9 +1480,22 @@ def validate_teaching_course() -> list[str]:
                 f"{label}仍允許第二階段中途切換：{obsolete_fragment}"
             )
 
+    obsolete_phase_one_ordering = {
+        "教學工作流程": (teaching_workflow, "依序從最早未完成案例開始"),
+        "生活應用入門課程": (beginner_path, "從最早未完成處開始"),
+    }
+    for label, (content, obsolete_fragment) in obsolete_phase_one_ordering.items():
+        if obsolete_fragment in content:
+            errors.append(
+                f"{label}仍強制第一階段依序完成：{obsolete_fragment}"
+            )
+
     for fragment in [
         "第一階段與第二階段沒有先修限制",
         "開始前自由選擇",
+        "第一階段五個案例彼此獨立",
+        "可自由選擇任一未完成案例",
+        "第二階段八課共用同一個累積專案",
         "固定依序完成第 1 至第 8 課",
         "完成第 8 課前不得切換階段",
         "第一階段",
@@ -1874,6 +1905,9 @@ def validate_project_policy() -> list[str]:
             "第二階段：整合專案",
             "活動報名與通知系統",
             "兩個階段沒有先修限制",
+            "五個彼此獨立的生活應用，可自由選擇任一案例",
+            "不得強制從最小編號開始",
+            "八課共用同一專案與前課成果",
             "固定依序完成第 1 至第 8 課",
             "課間不再詢問階段或下一課",
             "中斷後從最早未完成處恢復",
@@ -1904,6 +1938,9 @@ def validate_application_route_order() -> list[str]:
     """確認兩層入口、專案分支與教學案例的名稱及編號順序。"""
     path = PROJECT_ROOT / "references" / "basic-application-routing.md"
     content = path.read_text(encoding="utf-8")
+    errors: list[str] = []
+    if "依序完成五個可獨立使用的生活應用" in content:
+        errors.append("免費基礎應用分流仍強制第一階段依序完成")
     expected_groups = [
         [
             "1. 做 Apps Script 專案",
@@ -1920,8 +1957,6 @@ def validate_application_route_order() -> list[str]:
         ],
         ["第一階段：生活應用入門", "第二階段：整合專案"],
     ]
-    errors: list[str] = []
-
     for group in expected_groups:
         positions: list[int] = []
         for item in group:
