@@ -18,6 +18,7 @@
 - 表單包含姓名、Email 與活動場次。
 - Email 欄位加入 Forms 可提供的格式驗證；場次使用固定選項。
 - 將表單回覆目的地設為 `SPREADSHEET_ID` 指定的試算表。
+- Google Forms 第一次建立時可能尚無回覆目的地；此時呼叫 `Form.getDestinationId()` 會拋出 `The form currently has no response destination.`，不會回傳空值。程式只把這個已知狀態視為尚未連結，再設定本課試算表；其他錯誤仍原樣拋出，不得用廣泛 `catch` 掩蓋。
 - 建立 `validateRegistration_()` 純函式，再對回覆做姓名、Email、場次與空白驗證。
 - 建立安全的報名編號與處理狀態，不把真實個資寫入測試。
 - 建立以下測試入口：
@@ -27,6 +28,8 @@
   - `testLesson03InvalidEmail()`
   - `testLesson03Repeat()`
 - 本課由 Agent 測試處理函式，不建立觸發器。表單送出後的自動 Apps Script 處理留到第 7 課。
+
+Agent 的本機回歸測試必須讓表單替身在尚無回覆目的地時真的拋出 `The form currently has no response destination.`，確認第一次執行會完成連結；另測已連結時不重複設定，以及讀取目的地發生其他錯誤時仍會停止並原樣拋出。不得只用「回傳空字串」的假實作測試，否則無法重現 Google Forms 的第一次執行行為。
 
 ## Script Properties
 

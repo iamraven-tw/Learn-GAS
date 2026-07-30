@@ -1672,6 +1672,10 @@ def validate_teaching_course() -> list[str]:
         "lesson-03-forms.md": [
             "FORM_ID",
             "InvalidEmail",
+            "The form currently has no response destination.",
+            "只把這個已知狀態視為尚未連結",
+            "其他錯誤仍原樣拋出",
+            "不得只用「回傳空字串」的假實作測試",
             "取得本課單獨的遠端建立確認",
             "活動報名表單",
             "不得要求學生建立空白表單",
