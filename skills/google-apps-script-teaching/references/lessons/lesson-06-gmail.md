@@ -20,6 +20,9 @@
 
 - 將本課功能與測試輔助函式集中在 `06_Gmail.gs`。
 - 建立內部函式 `sendRegistrationTestEmail_()`。
+- 使用 Apps Script 進階 Gmail 服務的 `Gmail.Users.Messages.send()`，
+  manifest 只要求 `gmail.send`；不得改用會要求完整信箱權限的
+  `GmailApp`。
 - 收件人只從 `TEST_EMAIL` 讀取；不得讀取報名資料中的 Email 當收件人。
 - 主旨固定以「`[Apps Script 教學測試]`」開頭，本文只使用假報名資料。
 - 從工作表的文件 ID 取得第五課確認文件，轉成 PDF Blob 後直接附加，不另外在 Drive 建立 PDF 檔案。
@@ -52,7 +55,8 @@
 
 ## 權限說明
 
-本課新增 Gmail 建立與寄送郵件所需權限，並沿用 Sheets、Docs 與 Drive 權限。Agent 必須在授權前說明：
+本課啟用 Apps Script 進階 Gmail 服務，只新增 `gmail.send` 寄送權限，
+並沿用 Sheets、Docs 與 Drive 權限。Agent 必須在授權前說明：
 
 - 程式會使用目前執行者的 Google 帳號寄出一封真實郵件。
 - 收件人只能是 `TEST_EMAIL`。
@@ -62,7 +66,8 @@
 
 ## `clasp push` 前摘要
 
-摘要列出 Gmail 寄送程式、PDF 附件、測試入口、新增 OAuth 權限、本課 Git commit，以及醒目文字：
+摘要列出 Gmail API 寄送程式、PDF 附件、測試入口、新增的
+`gmail.send` OAuth 權限、本課 Git commit，以及醒目文字：
 
 > `clasp push` 不會寄信；使用者之後執行 `sendLesson06TestEmail` 才會真實寄出一封郵件。
 

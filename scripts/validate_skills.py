@@ -1946,6 +1946,9 @@ def validate_teaching_course() -> list[str]:
             "寄送教學測試郵件",
             "確認對話框",
             "`TEST_EMAIL`不是 Google 資源 ID",
+            "`Gmail.Users.Messages.send()`",
+            "`gmail.send`",
+            "不得改用會要求完整信箱權限的",
         ],
         "lesson-07-triggers.md": [
             "onRegistrationFormSubmit",
