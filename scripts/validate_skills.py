@@ -1719,6 +1719,10 @@ def validate_teaching_course() -> list[str]:
             "零筆",
             "一筆",
             "多筆",
+            "狀態為「資料有誤」",
+            "狀態為「已完成」",
+            "不得讀寫或覆蓋學生剛填寫的表單回覆分頁",
+            "不得把整個 `.gs` 檔案清單寫死",
         ],
         "lesson-05-docs-drive.md": ["DOC_TEMPLATE_ID", "OUTPUT_FOLDER_ID"],
         "lesson-06-gmail.md": [
