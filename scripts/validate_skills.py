@@ -1101,7 +1101,7 @@ def validate_teaching_templates() -> list[str]:
 
     expected_validated_lessons = {
         "activity-registration/lesson-01": {
-            "sourceCommit": "a5b6358",
+            "sourceCommit": "583b904",
             "files": {
                 ".claspignore",
                 "src/00_Log.gs",
@@ -1114,6 +1114,7 @@ def validate_teaching_templates() -> list[str]:
                 "COURSE_MENU_NAME_ = '活動報名工具'",
                 "初始化活動報名資料",
                 "function setupLessonSheet()",
+                "Session.getEffectiveUser()",
                 "function checkLesson01Settings()",
                 "function testLesson01Normal()",
                 "function testLesson01Error()",
@@ -1122,7 +1123,7 @@ def validate_teaching_templates() -> list[str]:
             ],
         },
         "activity-registration/lesson-02": {
-            "sourceCommit": "a5b6358",
+            "sourceCommit": "583b904",
             "files": {
                 ".claspignore",
                 "src/00_Log.gs",
@@ -1147,7 +1148,7 @@ def validate_teaching_templates() -> list[str]:
             ],
         },
         "activity-registration/lesson-03": {
-            "sourceCommit": "a5b6358",
+            "sourceCommit": "583b904",
             "files": {
                 ".claspignore",
                 "src/00_Log.gs",
@@ -1171,12 +1172,13 @@ def validate_teaching_templates() -> list[str]:
                 "function configureLesson03Item_",
                 "typeof item.asTextItem === 'function'",
                 "recoverableBlankItemIndex",
+                "寄信驗收請填寫你能親自收信的 Email",
                 "FORM_ID",
                 "FormApp.openById",
             ],
         },
         "activity-registration/lesson-04": {
-            "sourceCommit": "a5b6358",
+            "sourceCommit": "583b904",
             "files": {
                 ".claspignore",
                 "src/00_Log.gs",
@@ -1202,10 +1204,11 @@ def validate_teaching_templates() -> list[str]:
                 "待產生文件",
                 "資料有誤",
                 "已完成",
+                "通知編號",
             ],
         },
         "activity-registration/lesson-05": {
-            "sourceCommit": "5ddf147",
+            "sourceCommit": "583b904",
             "files": {
                 ".claspignore",
                 "src/00_Log.gs",
@@ -1233,6 +1236,39 @@ def validate_teaching_templates() -> list[str]:
                 "DocumentApp.openById",
                 "待產生文件",
                 "待寄送郵件",
+                "通知編號",
+            ],
+        },
+        "activity-registration/lesson-06": {
+            "sourceCommit": "583b904",
+            "files": {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/05_Documents.gs",
+                "src/06_Gmail.gs",
+                "src/appsscript.json",
+            },
+            "fragments": [
+                "function onOpen(e)",
+                "寄送報名確認郵件",
+                "確認未寄出並重設",
+                "function setupLessonSheet()",
+                "Session.getEffectiveUser()",
+                "function checkLesson06Settings()",
+                "function confirmLesson06RegistrationEmailSend()",
+                "function confirmLesson06UnsentRecovery()",
+                "function sendLesson06RegistrationEmail_()",
+                "function runLesson06ErrorTests()",
+                "function testLesson06Repeat()",
+                "MailApp.sendEmail",
+                "通知編號",
+                "寄送中",
+                "郵件已寄出",
             ],
         },
     }
@@ -1322,6 +1358,11 @@ def validate_teaching_templates() -> list[str]:
                     errors.append(
                         f"第二階段模板缺少必要入口或設定：{template_id}：{fragment}"
                     )
+            if (
+                template_id == "activity-registration/lesson-06"
+                and "TEST_EMAIL" in combined_source
+            ):
+                errors.append("第 6 課模板仍使用過時的 TEST_EMAIL")
 
         for log_fragment in ["開始", "成功", "失敗"]:
             if log_fragment not in combined_source:
@@ -1340,6 +1381,26 @@ def validate_teaching_templates() -> list[str]:
             else:
                 if manifest.get("runtimeVersion") != "V8":
                     errors.append(f"第二階段模板 manifest 必須使用 V8：{template_id}")
+                lesson_number = int(template_id.rsplit("-", 1)[1])
+                scopes = set(manifest.get("oauthScopes", []))
+                user_email_scope = (
+                    "https://www.googleapis.com/auth/userinfo.email"
+                )
+                if lesson_number <= 6 and user_email_scope not in scopes:
+                    errors.append(
+                        f"第二階段模板缺少學員 Email 最小權限：{template_id}"
+                    )
+                if lesson_number == 6:
+                    send_scope = (
+                        "https://www.googleapis.com/auth/script.send_mail"
+                    )
+                    if send_scope not in scopes:
+                        errors.append("第 6 課模板缺少 MailApp 寄信權限")
+                    if "https://www.googleapis.com/auth/gmail.send" in scopes:
+                        errors.append("第 6 課模板仍使用過時的 Gmail API 權限")
+                    dependencies = manifest.get("dependencies", {})
+                    if dependencies.get("enabledAdvancedServices"):
+                        errors.append("第 6 課模板不得啟用 Gmail 進階服務")
 
         ignore_path = source_root / ".claspignore"
         if not ignore_path.is_file():
@@ -1885,8 +1946,9 @@ def validate_teaching_course() -> list[str]:
         "個人化批次郵件寄送器",
         "整合專案課程",
         "第 2 課：Script Properties 與設定檢查",
-        "第 6 課：使用 Gmail 寄送測試郵件",
-        "收件人只能使用使用者自己的測試信箱",
+        "第 6 課：使用 Gmail 寄送報名通知",
+        "正式收件人來自該筆報名資料的 Email",
+        "不建立 `TEST_EMAIL`",
         "第 8 課：簡單 Web App／Webhook",
     ]:
         if fragment not in learning_path:
@@ -2058,7 +2120,7 @@ def validate_teaching_course() -> list[str]:
             "取得本課單獨的遠端建立確認",
             "活動報名表單",
             "不得要求學生建立空白表單",
-            "建立表單與之後的 `clasp push` 是兩個獨立授權點",
+            "建立表單與之後的推送到Apps Script(clasp push)是兩個獨立授權點",
             "設定活動報名表單",
             "`FORM_ID`則來自 Agent",
         ],
@@ -2084,32 +2146,40 @@ def validate_teaching_course() -> list[str]:
             "不得要求學生建立空白文件",
             "只有唯讀權限或缺少建立權限",
             "不得因工具權限不足就把資源建立工作丟回學生",
-            "建立 Docs／Drive 資源與之後的 `clasp push` 是兩個獨立確認點",
+            "建立 Docs／Drive 資源與之後的推送到Apps Script(clasp push)是兩個",
             "`DriveApp` 以指定 ID 取得範本、資料夾並複製文件需要 `drive` scope",
             "`DOC_TEMPLATE_ID`來自 Agent",
         ],
         "lesson-06-gmail.md": [
-            "TEST_EMAIL",
-            "sendLesson06TestEmail",
+            "不建立 `TEST_EMAIL`",
+            "confirmLesson06RegistrationEmailSend",
+            "confirmLesson06UnsentRecovery",
             "寄送中",
             "郵件已寄出",
-            "寄送教學測試郵件",
+            "寄送報名確認郵件",
+            "通知編號",
             "確認對話框",
-            "`TEST_EMAIL`不是 Google 資源 ID",
-            "`Gmail.Users.Messages.send()`",
-            "`gmail.send`",
-            "不得改用會要求完整信箱權限的",
+            "MailApp.sendEmail",
+            "`script.send_mail`",
+            "`userinfo.email`",
+            "收件人來自該筆報名資料的 Email",
+            "不得改用需要讀信權限的",
         ],
         "lesson-07-triggers.md": [
             "onRegistrationFormSubmit",
             "processPendingRegistrationsByTimer",
-            "TEST_EMAIL",
+            "不建立 `TEST_EMAIL`",
+            "被處理報名資料的 Email",
             "runLesson07ManualTests",
             "checkLesson07Triggers",
             "觸發條件",
             "檢查觸發器狀態",
             "不得放進 Sheets 選單",
-            "`PROCESSING_BATCH_SIZE=1`不是資源 ID",
+            "`PROCESSING_BATCH_SIZE=1`不是 Google 資源",
+            "啟用表單提交自動處理",
+            "啟用短暫時間處理",
+            "停止第 7 課自動化",
+            "自動到期",
         ],
         "lesson-08-webapp-webhook.md": [
             "doGet(e)",
@@ -2128,7 +2198,7 @@ def validate_teaching_course() -> list[str]:
         "課前簡介（Agent 必須先說）",
         "Agent 實作",
         "Script Properties",
-        "`clasp push`",
+        "推送到Apps Script(clasp push)",
         "使用者 UI 驗收順序",
         "活動報名工具",
         "執行項目",
@@ -2146,6 +2216,26 @@ def validate_teaching_course() -> list[str]:
         for fragment in [*common_fragments, *specific_fragments]:
             if fragment not in content:
                 errors.append(f"{filename} 缺少必要內容：{fragment}")
+
+    obsolete_registration_email_rules = {
+        "lesson-06-gmail.md": [
+            "收件人只能來自 Script Properties 的 `TEST_EMAIL`",
+            "sendLesson06TestEmail",
+            "寄送教學測試郵件",
+            "Gmail.Users.Messages.send",
+            "`gmail.send` OAuth 權限",
+        ],
+        "lesson-07-triggers.md": [
+            "收件人只能是 `TEST_EMAIL`",
+            "郵件仍只寄到 `TEST_EMAIL`",
+            "表單 Email 使用 `example.com` 假地址",
+        ],
+    }
+    for filename, obsolete_fragments in obsolete_registration_email_rules.items():
+        content = (lessons_root / filename).read_text(encoding="utf-8")
+        for fragment in obsolete_fragments:
+            if fragment in content:
+                errors.append(f"{filename} 仍保留過時的收件邏輯：{fragment}")
 
     return errors
 

@@ -53,13 +53,19 @@ Agent 預設不操作使用者 UI。使用者親自完成：
 |---|---|---|---|
 | `SPREADSHEET_ID` | 指定本課共用試算表 | 非密碼，仍不寫入程式、紀錄檔(Log)或 Git | 只顯示已設定／未設定 |
 
-未來的 `FORM_ID`、`DOC_TEMPLATE_ID`、`OUTPUT_FOLDER_ID` 等非敏感 Google 資源設定，都使用相同的「已核對網址、ID 所在區段、完整 ID、逐欄填寫」流程。`TEST_EMAIL` 是個人資料；API Key、第三方 Token、Client Secret、Webhook Secret 與 Private Key 是敏感值，Agent 只提供屬性名稱，由使用者自行輸入。Google 密碼與 OAuth Token 永遠不得存入。
+未來的 `FORM_ID`、`DOC_TEMPLATE_ID`、`OUTPUT_FOLDER_ID` 等非敏感
+Google 資源設定，都使用相同的「已核對網址、ID 所在區段、完整 ID、
+逐欄填寫」流程。活動報名者的 Email 是工作表資料，不是
+`TEST_EMAIL` 指令碼屬性；第 6 課會直接使用選定報名資料中的 Email。
+API Key、第三方 Token、Client Secret、Webhook Secret 與 Private Key
+是敏感值，Agent 只提供屬性名稱，由使用者自行輸入。Google 密碼與
+OAuth Token 永遠不得存入。
 
 ## 權限說明
 
 本課仍只讀寫目前綁定的練習試算表。程式使用 `SpreadsheetApp.getActiveSpreadsheet()`，並以 Script Property 核對門牌號碼；不得使用需要完整 `spreadsheets` OAuth scope 的 `SpreadsheetApp.openById()`。資訊清單維持 `spreadsheets.currentonly`，也不新增 Gmail、Forms、Docs、觸發器或部署權限。
 
-## `clasp push` 前摘要
+## 推送到Apps Script(clasp push)前摘要
 
 Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git commit 與權限差異。實際 `SPREADSHEET_ID` 不出現在摘要。
 

@@ -264,6 +264,68 @@ class MaterializeTemplateTests(unittest.TestCase):
             self.assertIn("建立報名確認文件", menu_source)
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
+    def test_activity_registration_lesson06_can_copy_and_repeat(self) -> None:
+        """第 6 課累積模板包含安全寄信與重設入口。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            first_plan = materialize_template.materialize(
+                "activity-registration/lesson-06",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            repeat_plan = materialize_template.materialize(
+                "activity-registration/lesson-06",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+
+            expected_files = {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/05_Documents.gs",
+                "src/06_Gmail.gs",
+                "src/appsscript.json",
+            }
+            actual_files = {
+                path.relative_to(destination).as_posix()
+                for path in destination.rglob("*")
+                if path.is_file()
+            }
+            gmail_source = (destination / "src/06_Gmail.gs").read_text(
+                encoding="utf-8"
+            )
+            menu_source = (destination / "src/00_Menu.gs").read_text(
+                encoding="utf-8"
+            )
+            manifest = json.loads(
+                (destination / "src/appsscript.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+
+            self.assertTrue(first_plan)
+            self.assertEqual(actual_files, expected_files)
+            self.assertIn("MailApp.sendEmail", gmail_source)
+            self.assertNotIn("TEST_EMAIL", gmail_source)
+            self.assertIn("寄送報名確認郵件", menu_source)
+            self.assertIn("確認未寄出並重設", menu_source)
+            self.assertIn(
+                "https://www.googleapis.com/auth/script.send_mail",
+                manifest["oauthScopes"],
+            )
+            self.assertNotIn(
+                "https://www.googleapis.com/auth/gmail.send",
+                manifest["oauthScopes"],
+            )
+            self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
+
     def test_different_existing_file_is_refused(self) -> None:
         """目的檔案內容不同時不得覆寫。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
@@ -286,7 +348,7 @@ class MaterializeTemplateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
                 materialize_template.materialize(
-                    "activity-registration/lesson-06",
+                    "activity-registration/lesson-07",
                     Path(root) / "project",
                     dry_run=False,
                     replace_clasp_bootstrap=False,

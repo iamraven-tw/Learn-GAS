@@ -1,28 +1,35 @@
 const LESSON01_CONFIG_ = Object.freeze({
   sheetName: '活動報名資料',
   headers: ['姓名', 'Email', '活動場次', '處理狀態'],
-  fixtureRows: [
-    ['小明', 'xiaoming@example.com', '上午場', '待處理'],
-    ['小美', 'xiaomei@example.com', '下午場', '待處理'],
+  fixtureDefinitions: [
+    ['小明', '上午場'],
+    ['小美', '下午場'],
   ],
+  legacyFixtureEmails: Object.freeze({
+    小明: 'xiaoming@example.com',
+    小美: 'xiaomei@example.com',
+  }),
   initialColumnWidths: [120, 240, 110, 110],
 });
 
 /**
- * 檢查第 1 課是否需要 Script Properties。
+ * 第 1 課沒有指令碼屬性，仍保留明確設定檢查入口。
  *
  * @return {boolean} 本課設定是否可繼續。
  */
 function checkLesson01Settings() {
   writeLessonLog_('開始', '準備檢查第 1 課設定');
-  writeLesson01SettingsLog_();
+  writeLessonLog_(
+    '設定',
+    '本課不需要 Script Properties｜未在程式中硬寫私人 ID 或秘密',
+  );
   return true;
 }
 
 /**
  * 建立或安全更新「活動報名資料」工作表。
  *
- * 學生只需要從 Apps Script 函式選單執行這個入口。
+ * 學生只需要從 Sheets 的「活動報名工具」選單執行這個入口。
  *
  * @return {{
  *   changed: boolean,
@@ -33,7 +40,9 @@ function checkLesson01Settings() {
  * }} 執行結果。
  */
 function setupLessonSheet() {
-  return setupLessonSheet_(LESSON01_CONFIG_.sheetName);
+  const learnerEmail = getLesson01LearnerEmail_();
+  const fixtureRows = buildLesson01FixtureRows_(learnerEmail);
+  return setupLessonSheet_(LESSON01_CONFIG_.sheetName, fixtureRows);
 }
 
 /**
@@ -42,8 +51,9 @@ function setupLessonSheet() {
 function testLesson01Normal() {
   writeLessonLog_('開始', '執行第 1 課正常測試');
 
-  const plan = planLesson01Rows_([]);
-  const expected = buildLesson01ExpectedValues_();
+  const fixtureRows = buildLesson01FixtureRows_('learner@example.com');
+  const plan = planLesson01Rows_([], fixtureRows);
+  const expected = buildLesson01ExpectedValues_(fixtureRows);
 
   assertLesson01_(
     JSON.stringify(plan.finalValues) === JSON.stringify(expected),
@@ -80,8 +90,12 @@ function testLesson01Repeat() {
     LESSON01_CONFIG_.headers.slice(),
     ['王小華', 'wang@example.com', '上午場', '自行保留'],
   ];
-  const firstPlan = planLesson01Rows_(existingRows);
-  const secondPlan = planLesson01Rows_(firstPlan.finalValues);
+  const fixtureRows = buildLesson01FixtureRows_('learner@example.com');
+  const firstPlan = planLesson01Rows_(existingRows, fixtureRows);
+  const secondPlan = planLesson01Rows_(
+    firstPlan.finalValues,
+    fixtureRows,
+  );
 
   assertLesson01_(
     secondPlan.writes.length === 0,
@@ -99,6 +113,7 @@ function testLesson01Repeat() {
  * 實際建立或更新指定工作表。
  *
  * @param {string} sheetName 工作表名稱。
+ * @param {Array<Array<string>>} fixtureRows 使用學員信箱的教學資料。
  * @return {{
  *   changed: boolean,
  *   created: boolean,
@@ -107,18 +122,18 @@ function testLesson01Repeat() {
  *   updatedCount: number
  * }} 執行結果。
  */
-function setupLessonSheet_(sheetName) {
+function setupLessonSheet_(sheetName, fixtureRows) {
   writeLessonLog_('開始', '準備建立活動報名資料工作表');
 
   try {
     // 先驗證不可信輸入，避免錯誤資料碰觸試算表。
     validateLesson01SheetName_(sheetName);
-    writeLesson01SettingsLog_();
-
+    // 第 1 課直接使用目前綁定的試算表，不需要額外資源 ID。
     const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-    if (!spreadsheet) {
-      throw new Error('目前專案沒有綁定可使用的 Google Sheets');
-    }
+    writeLessonLog_(
+      '設定',
+      '本課不需要 Script Properties｜未在程式中硬寫私人 ID 或秘密',
+    );
 
     let sheet = spreadsheet.getSheetByName(sheetName);
     const created = sheet === null;
@@ -128,7 +143,7 @@ function setupLessonSheet_(sheetName) {
     }
 
     const currentValues = readLesson01Values_(sheet);
-    const plan = planLesson01Rows_(currentValues);
+    const plan = planLesson01Rows_(currentValues, fixtureRows);
 
     applyLesson01Plan_(sheet, plan);
 
@@ -149,7 +164,7 @@ function setupLessonSheet_(sheetName) {
     return {
       changed: plan.writes.length > 0,
       created,
-      dataRowCount: LESSON01_CONFIG_.fixtureRows.length,
+      dataRowCount: fixtureRows.length,
       insertedCount: plan.insertedCount,
       updatedCount: plan.updatedCount,
     };
@@ -161,16 +176,6 @@ function setupLessonSheet_(sheetName) {
     );
     throw error;
   }
-}
-
-/**
- * 輸出本課不需要 Script Properties 的設定檢查結果。
- */
-function writeLesson01SettingsLog_() {
-  writeLessonLog_(
-    '設定',
-    '本課不需要 Script Properties｜未在程式中硬寫私人 ID 或秘密',
-  );
 }
 
 /**
@@ -216,6 +221,7 @@ function readLesson01Values_(sheet) {
  * 不相關的既有資料列會完整保留，也不會因重跑而重複追加假資料。
  *
  * @param {Array<Array<string>>} currentValues 目前 A 到 D 欄資料。
+ * @param {Array<Array<string>>} fixtureRows 使用學員信箱的教學資料。
  * @return {{
  *   finalValues: Array<Array<string>>,
  *   writes: Array<{row: number, values: Array<string>}>,
@@ -223,7 +229,8 @@ function readLesson01Values_(sheet) {
  *   updatedCount: number
  * }} 寫入計畫。
  */
-function planLesson01Rows_(currentValues) {
+function planLesson01Rows_(currentValues, fixtureRows) {
+  validateLesson01FixtureRows_(fixtureRows);
   const finalValues = currentValues.map((row) =>
     LESSON01_CONFIG_.headers.map((_header, index) =>
       index < row.length ? row[index] : '',
@@ -242,30 +249,32 @@ function planLesson01Rows_(currentValues) {
     updatedCount += 1;
   }
 
-  const emailToRowIndex = {};
-  for (let index = 1; index < finalValues.length; index += 1) {
-    const email = normalizeLesson01Email_(finalValues[index][1]);
-    if (email && emailToRowIndex[email] === undefined) {
-      emailToRowIndex[email] = index;
-    }
-  }
+  for (const fixtureRow of fixtureRows) {
+    const existingIndex = findLesson01FixtureRowIndex_(
+      finalValues,
+      fixtureRow,
+    );
 
-  for (const fixtureRow of LESSON01_CONFIG_.fixtureRows) {
-    const email = normalizeLesson01Email_(fixtureRow[1]);
-    const existingIndex = emailToRowIndex[email];
-
-    if (existingIndex === undefined) {
+    if (existingIndex < 0) {
       finalValues.push(fixtureRow.slice());
       const newIndex = finalValues.length - 1;
-      emailToRowIndex[email] = newIndex;
       writes.push({ row: newIndex + 1, values: fixtureRow.slice() });
       insertedCount += 1;
       continue;
     }
 
-    if (!lesson01RowsEqual_(finalValues[existingIndex], fixtureRow)) {
-      finalValues[existingIndex] = fixtureRow.slice();
-      writes.push({ row: existingIndex + 1, values: fixtureRow.slice() });
+    // 課程進度已推進時保留處理狀態，只更新可辨識的教學姓名、信箱與場次。
+    const existingStatus = String(
+      finalValues[existingIndex][3] || '',
+    ).trim();
+    const updatedRow = fixtureRow.slice();
+    if (existingStatus !== '') {
+      updatedRow[3] = existingStatus;
+    }
+
+    if (!lesson01RowsEqual_(finalValues[existingIndex], updatedRow)) {
+      finalValues[existingIndex] = updatedRow;
+      writes.push({ row: existingIndex + 1, values: updatedRow.slice() });
       updatedCount += 1;
     }
   }
@@ -314,13 +323,117 @@ function applyLesson01InitialLayout_(sheet) {
 /**
  * 建立本課完整預期資料。
  *
+ * @param {Array<Array<string>>} fixtureRows 使用學員信箱的教學資料。
  * @return {Array<Array<string>>} 表頭與兩筆假資料。
  */
-function buildLesson01ExpectedValues_() {
+function buildLesson01ExpectedValues_(fixtureRows) {
   return [
     LESSON01_CONFIG_.headers.slice(),
-    ...LESSON01_CONFIG_.fixtureRows.map((row) => row.slice()),
+    ...fixtureRows.map((row) => row.slice()),
   ];
+}
+
+/**
+ * 取得目前授權執行 Apps Script 的 Google 帳號信箱。
+ *
+ * 實際地址只會寫入學員自己的練習試算表，不會進入紀錄檔(Log)或 Git。
+ *
+ * @return {string} 已驗證的學員 Email。
+ */
+function getLesson01LearnerEmail_() {
+  const user = Session.getEffectiveUser();
+  const email = normalizeLesson01Email_(
+    user && typeof user.getEmail === 'function' ? user.getEmail() : '',
+  );
+  const emailPattern = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+
+  if (!emailPattern.test(email)) {
+    throw new Error(
+      '無法取得目前執行者的 Google 帳號 Email｜請從試算表選單重新授權後再試',
+    );
+  }
+  return email;
+}
+
+/**
+ * 建立兩筆可安全接收後續教學通知的假報名資料。
+ *
+ * @param {string} learnerEmail 學員自己的 Email。
+ * @return {Array<Array<string>>} 教學假資料。
+ */
+function buildLesson01FixtureRows_(learnerEmail) {
+  const email = normalizeLesson01Email_(learnerEmail);
+  const emailPattern = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+  if (!emailPattern.test(email)) {
+    throw new Error('教學資料需要可收信的學員 Email');
+  }
+
+  return LESSON01_CONFIG_.fixtureDefinitions.map(([name, session]) => [
+    name,
+    email,
+    session,
+    '待處理',
+  ]);
+}
+
+/**
+ * 驗證規劃函式收到兩筆完整教學資料。
+ *
+ * @param {Array<Array<string>>} fixtureRows 教學資料。
+ */
+function validateLesson01FixtureRows_(fixtureRows) {
+  if (
+    !Array.isArray(fixtureRows) ||
+    fixtureRows.length !== LESSON01_CONFIG_.fixtureDefinitions.length ||
+    fixtureRows.some(
+      (row) =>
+        !Array.isArray(row) ||
+        row.length !== LESSON01_CONFIG_.headers.length,
+    )
+  ) {
+    throw new Error('第 1 課教學資料格式不正確');
+  }
+}
+
+/**
+ * 以課程保留姓名與場次辨識固定教學資料，不以 Email 當唯一鍵。
+ *
+ * @param {Array<*>} row 資料列。
+ * @return {string} 固定教學資料鍵值。
+ */
+function buildLesson01FixtureKey_(row) {
+  const name = String((row || [])[0] || '').trim();
+  const session = String((row || [])[2] || '').trim();
+  return name === '' || session === '' ? '' : `${name}|${session}`;
+}
+
+/**
+ * 只把目前學員 Email 或舊版固定 example.com 地址視為同一筆教材資料。
+ *
+ * 這項限制避免碰巧同名、同場次的真實報名者被初始化流程改寫。
+ *
+ * @param {Array<Array<*>>} values 目前資料。
+ * @param {Array<*>} fixtureRow 預期教材資料。
+ * @return {number} 找到的索引；不存在時為 -1。
+ */
+function findLesson01FixtureRowIndex_(values, fixtureRow) {
+  const expectedKey = buildLesson01FixtureKey_(fixtureRow);
+  const expectedEmail = normalizeLesson01Email_(fixtureRow[1]);
+  const legacyEmail = normalizeLesson01Email_(
+    LESSON01_CONFIG_.legacyFixtureEmails[fixtureRow[0]],
+  );
+
+  for (let index = 1; index < values.length; index += 1) {
+    const row = values[index];
+    const email = normalizeLesson01Email_(row[1]);
+    if (
+      buildLesson01FixtureKey_(row) === expectedKey &&
+      (email === expectedEmail || email === legacyEmail)
+    ) {
+      return index;
+    }
+  }
+  return -1;
 }
 
 /**

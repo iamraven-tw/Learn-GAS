@@ -12,7 +12,8 @@
 - 預設本機目錄：作業系統「文件」資料夾下的 `GoogleAppsScript/activity-registration`
 - 統一課程進度：作業系統「文件」資料夾下的 `GoogleAppsScript/learn-gas-course/docs/course-progress.md`
 - 專案類型：綁定 Google Sheets 的 Apps Script 專案
-- 教學資料：假姓名、`example.com` 測試信箱及測試場次
+- 教學資料：假姓名、假場次，以及由學員本人可收信的 Email；第 1 課
+  固定教材資料由程式自動使用目前執行者的 Google 帳號 Email
 - 第一版限制：不使用付費 Workspace、進階服務、標準 Google Cloud 專案或外部付費 API
 
 所有課程都沿用同一個本機 Git repository、同一個遠端 Apps Script 專案、同一份練習試算表與同一套報名資料。不得為每一課重新建立互不相關的專案。
@@ -241,12 +242,12 @@ Agent 預設只用文字指出操作位置，不操作使用者的 UI。只有�
 | 報名編號 | 每筆報名的穩定識別碼 | 第 3 課 |
 | 提交時間 | 表單或 Webhook 收到資料的時間 | 第 3 課 |
 | 姓名 | 假報名者姓名 | 第 1 課 |
-| Email | `example.com` 假信箱或使用者自己的測試信箱 | 第 1 課 |
+| Email | 第 1 課固定資料自動使用執行者帳號；表單測試使用學員可親自收信的地址 | 第 1 課 |
 | 活動場次 | 上午場／下午場 | 第 1 課 |
 | 驗證狀態 | 有效／無效及原因 | 第 3 課 |
 | 處理狀態 | 待處理／文件已建立／寄送中／郵件已寄出 | 第 1 課 |
 | 文件 ID | 避免重複建立文件 | 第 5 課 |
-| 郵件 ID | 記錄 Gmail 已寄出郵件 | 第 6 課 |
+| 通知編號 | 寫入工作表與郵件主旨，供學員交叉核對且不依賴 Gmail 私人識別碼 | 第 6 課 |
 | 寄送時間 | 記錄測試郵件實際寄送時間 | 第 6 課 |
 | 資料來源 | 表單／Webhook | 第 3、8 課 |
 | 請求 ID | Webhook 重送去重 | 第 8 課 |
@@ -262,7 +263,6 @@ Agent 預設只用文字指出操作位置，不操作使用者的 UI。只有�
 | `FORM_ID` | 第 3 課 | 指定活動報名表單 | 否，但不公開 |
 | `DOC_TEMPLATE_ID` | 第 5 課 | 指定文件範本 | 否，但不公開 |
 | `OUTPUT_FOLDER_ID` | 第 5 課 | 指定測試輸出資料夾 | 否，但不公開 |
-| `TEST_EMAIL` | 第 6 課 | 指定使用者自己的測試收件地址 | 個人資料 |
 | `PROCESSING_BATCH_SIZE` | 第 7 課 | 限制一次處理筆數 | 否 |
 | `WEBHOOK_TOKEN` | 第 8 課 | 驗證測試 Webhook | 是 |
 | `WEB_APP_URL` | 第 8 課 | 指定實際部署的 `/exec` 測試網址 | 否，但不寫入程式、紀錄檔(Log)或 Git |
@@ -278,7 +278,7 @@ Agent 依目前課次只讀取一份：
 3. [第 3 課：Google Forms 與資料驗證](lessons/lesson-03-forms.md)
 4. [第 4 課：Google Sheets 批次處理](lessons/lesson-04-batch.md)
 5. [第 5 課：Google Docs／Drive 產生文件](lessons/lesson-05-docs-drive.md)
-6. [第 6 課：Gmail 寄送測試郵件](lessons/lesson-06-gmail.md)
+6. [第 6 課：Gmail 報名通知](lessons/lesson-06-gmail.md)
 7. [第 7 課：表單觸發器與時間觸發器](lessons/lesson-07-triggers.md)
 8. [第 8 課：Web App／Webhook](lessons/lesson-08-webapp-webhook.md)
 

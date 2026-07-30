@@ -42,7 +42,7 @@
 
 本課只使用現有 Sheets 權限，不新增 Gmail、Docs、Drive、觸發器或部署權限。
 
-## `clasp push` 前摘要
+## 推送到Apps Script(clasp push)前摘要
 
 摘要列出欄位升級、批次處理、測試入口、本課 Git commit，以及「不會建立文件、不會寄送郵件、不會建立觸發器」。
 

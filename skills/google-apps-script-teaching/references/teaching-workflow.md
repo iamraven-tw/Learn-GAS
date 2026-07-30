@@ -36,7 +36,7 @@
 3. Forms 收集資料與資料驗證。
 4. Sheets 批次處理資料。
 5. Docs／Drive 產生文件。
-6. Gmail 寄送測試郵件。
+6. Gmail 寄送報名通知。
 7. 表單或時間觸發器。
 8. 簡單 Web App／Webhook。
 

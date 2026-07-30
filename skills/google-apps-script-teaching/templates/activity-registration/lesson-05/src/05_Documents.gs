@@ -326,8 +326,13 @@ function validateLesson05Headers_(headers) {
   const actual = (headers || [])
     .slice(0, LESSON04_CONFIG_.headers.length)
     .map((value) => String(value || '').trim());
+  const legacyHeaders = LESSON04_CONFIG_.headers.slice();
+  legacyHeaders[7] = '郵件 ID';
 
-  if (!lesson03ArraysEqual_(actual, LESSON04_CONFIG_.headers)) {
+  if (
+    !lesson03ArraysEqual_(actual, LESSON04_CONFIG_.headers) &&
+    !lesson03ArraysEqual_(actual, legacyHeaders)
+  ) {
     throw new Error('活動報名資料欄位不符｜請先完成第 4 課批次處理');
   }
   return true;

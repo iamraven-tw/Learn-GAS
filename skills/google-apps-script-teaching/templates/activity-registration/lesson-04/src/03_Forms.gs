@@ -1,7 +1,7 @@
 const LESSON03_CONFIG_ = Object.freeze({
   formTitle: '活動報名表單',
   formDescription:
-    '本表單供 Apps Script 教學驗收使用，請只填寫 example.com 假資料。',
+    '本表單供 Apps Script 教學與實際流程驗收使用。會進入寄信測試的資料，請填寫你能親自收信的 Email。',
   confirmationMessage: '報名資料已送出。本課尚未啟用自動處理。',
   sessions: Object.freeze(['上午場', '下午場']),
   pendingStatus: '待處理',
@@ -16,7 +16,7 @@ const LESSON03_CONFIG_ = Object.freeze({
       key: 'email',
       title: 'Email',
       type: 'TEXT',
-      helpText: '教學驗收請使用 example.com 假信箱。',
+      helpText: '寄信驗收請填寫你能親自收信的 Email；錯誤格式測試不會送出。',
     }),
     Object.freeze({
       key: 'session',
@@ -510,7 +510,9 @@ function configureLesson03Item_(item, field) {
     if (field.key === 'email') {
       const validation = FormApp.createTextValidation()
         .requireTextIsEmail()
-        .setHelpText('請輸入有效的 Email 格式。')
+        .setHelpText(
+          '請輸入有效且能由你親自收信的 Email；錯誤格式測試不會送出。',
+        )
         .build();
       textItem.setValidation(validation);
     }

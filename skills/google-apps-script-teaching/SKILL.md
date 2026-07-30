@@ -78,7 +78,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 3. Google Forms 收集資料與資料驗證。
 4. Google Sheets 批次處理。
 5. Google Docs／Drive 產生文件。
-6. Gmail 寄送測試郵件。
+6. Gmail 寄送報名通知。
 7. 表單觸發器與時間觸發器。
 8. Web App／Webhook。
 

@@ -88,7 +88,8 @@ Token 只放在 HTTPS POST 的 JSON 本文，不放網址查詢參數、程式�
 
 以下操作分開確認：
 
-1. `clasp push`：只更新程式，不部署，也不送出 HTTP 請求。
+1. 推送到Apps Script(clasp push)：只更新程式，不部署，也不送出
+   HTTP 請求。
 2. 建立公開 deployment：顯示執行身分、匿名存取、資料範圍與公開風險，再由使用者操作 UI。
 3. 實際遠端測試：顯示將送出四個 POST、假資料欄位及預期只新增一筆；取得使用者確認後由 Agent 執行測試入口。
 4. 封存 deployment：全部驗收完成後取得確認，再由使用者操作 UI。

@@ -15,7 +15,10 @@ function checkLesson01Settings() {
  * 重複執行時會重設同一張練習工作表，因此不會一直新增重複資料。
  */
 function setupLessonSheet() {
-  return setupLessonSheet_('活動報名資料');
+  return setupLessonSheet_(
+    '活動報名資料',
+    getLesson01LearnerEmail_(),
+  );
 }
 
 /**
@@ -36,7 +39,7 @@ function testLesson01Error() {
   console.info('[開始] 執行第 1 課錯誤測試');
 
   try {
-    setupLessonSheet_('   ');
+    setupLessonSheet_('   ', 'learner@example.com');
   } catch (error) {
     console.info('[成功] 第 1 課錯誤測試通過｜空白名稱已被拒絕');
     return;
@@ -68,9 +71,10 @@ function testLesson01Repeat() {
  * 建立或更新指定的練習工作表。
  *
  * @param {string} sheetName 工作表名稱。
+ * @param {string} learnerEmail 目前執行者的 Google 帳號 Email。
  * @return {{dataRowCount: number, changed: boolean}} 執行結果。
  */
-function setupLessonSheet_(sheetName) {
+function setupLessonSheet_(sheetName, learnerEmail) {
   console.info(`[開始] 準備建立活動報名資料工作表｜名稱=${sheetName}`);
 
   try {
@@ -86,8 +90,8 @@ function setupLessonSheet_(sheetName) {
 
     const values = [
       ['姓名', 'Email', '活動場次', '處理狀態'],
-      ['小明', 'xiaoming@example.com', '上午場', '待處理'],
-      ['小美', 'xiaomei@example.com', '下午場', '待處理'],
+      ['小明', learnerEmail, '上午場', '待處理'],
+      ['小美', learnerEmail, '下午場', '待處理'],
     ];
 
     if (lesson01SheetMatches_(sheet, values)) {
@@ -116,6 +120,28 @@ function setupLessonSheet_(sheetName) {
     );
     throw error;
   }
+}
+
+/**
+ * 取得目前執行者的 Google 帳號 Email。
+ *
+ * 實際地址只寫入學員自己的試算表，不輸出到紀錄檔(Log)。
+ *
+ * @return {string} 已驗證的 Email。
+ */
+function getLesson01LearnerEmail_() {
+  const user = Session.getEffectiveUser();
+  const email = String(
+    user && typeof user.getEmail === 'function' ? user.getEmail() : '',
+  )
+    .trim()
+    .toLowerCase();
+  if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)) {
+    throw new Error(
+      '無法取得目前執行者的 Google 帳號 Email｜請重新授權後再試',
+    );
+  }
+  return email;
 }
 
 /**

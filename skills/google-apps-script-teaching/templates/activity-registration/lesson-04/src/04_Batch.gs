@@ -8,7 +8,7 @@ const LESSON04_CONFIG_ = Object.freeze({
     '報名編號',
     '錯誤原因',
     '文件 ID',
-    '郵件 ID',
+    '通知編號',
     '最後更新時間',
   ]),
   pendingStatus: '待處理',
@@ -486,7 +486,9 @@ function upgradeLesson04HeadersInMemory_(headerRow) {
   let changed = false;
   LESSON04_CONFIG_.headers.forEach((expected, index) => {
     const current = String(headerRow[index] || '').trim();
-    if (current !== '' && current !== expected) {
+    const isLegacyMailIdHeader =
+      index === 7 && current === '郵件 ID' && expected === '通知編號';
+    if (current !== '' && current !== expected && !isLegacyMailIdHeader) {
       throw new Error(`共用欄位不相容｜欄位=${index + 1}｜未覆寫既有資料`);
     }
     if (current !== expected) {

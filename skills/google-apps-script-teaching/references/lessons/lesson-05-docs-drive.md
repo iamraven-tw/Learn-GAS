@@ -73,7 +73,8 @@ Apps Script「專案設定」，找到「指令碼屬性」，依序點擊
 
 一般 Google 資源 URL／ID 不是密碼，可由使用者主動提供給 Agent 協助擷取，但不得寫入程式、紀錄檔(Log)或 Git。若網址含 Token、簽章或其他驗證資料，則視為敏感值，不可貼進對話。
 
-建立 Docs／Drive 資源與之後的 `clasp push` 是兩個獨立確認點；前一次
+建立 Docs／Drive 資源與之後的推送到Apps Script(clasp push)是兩個
+獨立確認點；前一次
 確認不得延伸到推送。工程測試由 Agent 負責，使用者親自輸入指令碼屬性
 並判讀產出文件。
 
@@ -96,7 +97,7 @@ Agent 必須在授權前說明：權限畫面範圍較廣，但本課程式邏�
 `DOC_TEMPLATE_ID` 與 `OUTPUT_FOLDER_ID` 指定的資源，不搜尋、整理、分享
 或刪除其他 Drive 檔案。
 
-## `clasp push` 前摘要
+## 推送到Apps Script(clasp push)前摘要
 
 摘要列出 Docs／Drive 程式、主要功能、測試入口、新增權限、本課 Git commit，以及「推送不會立即建立文件；執行主要功能時才會建立一份測試文件」。
 
