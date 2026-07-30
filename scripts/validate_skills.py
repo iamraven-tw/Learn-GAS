@@ -234,6 +234,9 @@ def validate_agent_prompts() -> list[str]:
             "自由選擇第一階段或第二階段",
             "兩者沒有先修限制",
             "統一課程進度",
+            "若資源由你建立",
+            "直接提供完整 ID",
+            "不得要求我自己找網址或拆出 ID",
         ],
         PROJECT_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-project-development",
@@ -246,6 +249,9 @@ def validate_agent_prompts() -> list[str]:
             "遠端操作前",
             "已有 validated 程式模板時直接安全取用",
             "不要重新生成或覆寫不同內容",
+            "若由你建立且需要填入指令碼屬性",
+            "直接提供完整 ID",
+            "不得要求我自己找網址或拆出 ID",
         ],
         DEBUGGING_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-debugging",
@@ -361,16 +367,23 @@ def validate_resource_id_explanations() -> list[str]:
             "ID 像該資源的「門牌號碼」",
             "讓設定與程式碼分開",
             "必須在 UI 填寫步驟之前說明",
+            "若非敏感 Google 資源由 Agent 建立",
+            "不得把擷取工作交給學生",
+            "只有使用者原有或親自建立的資源",
         ],
         TEACHING_ROOT / "references" / "teaching-examples.md": [
             "ID 是資源的「門牌號碼」",
             "換資源時不用改程式",
             "不把私人 ID 寫進原始碼、Log 或 Git",
+            "一般 Google 資源由 Agent 建立時",
+            "不得要求學生自己拆網址",
         ],
         TEACHING_ROOT / "references" / "course-execution-protocol.md": [
             "同一份 Google 資源的「門牌號碼」",
             "說明完成後才進入 UI 填寫",
             "不得只丟出屬性名稱與值",
+            "若一般 Google 資源由 Agent 建立",
+            "不得要求學生自己拆網址",
         ],
         TEACHING_ROOT
         / "references"
@@ -378,6 +391,8 @@ def validate_resource_id_explanations() -> list[str]:
         / "lesson-02-properties.md": [
             "Spreadsheet ID 可以想成試算表的「門牌號碼」",
             "換試算表時只改設定",
+            "本課試算表由 Agent 建立",
+            "不把這項工作交給學生",
         ],
         TEACHING_ROOT / "references" / "beginner-application-path.md": [
             "ID 像資源的「門牌號碼」",
@@ -393,6 +408,36 @@ def validate_resource_id_explanations() -> list[str]:
             if fragment not in content:
                 errors.append(
                     f"資源 ID 教學說明缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    # 核心流程不得再保留未區分資源來源的舊句子，避免 Agent 把擷取工作丟回學生。
+    ambiguous_rules = {
+        TEACHING_ROOT / "references" / "teaching-workflow.md": [
+            "非敏感的 Google 資源 URL／ID 可由使用者主動提供",
+        ],
+        TEACHING_ROOT / "references" / "teaching-examples.md": [
+            "一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent",
+        ],
+        TEACHING_ROOT / "references" / "course-execution-protocol.md": [
+            "一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent",
+        ],
+        TEACHING_ROOT
+        / "references"
+        / "lessons"
+        / "lesson-02-properties.md": [
+            "一般 Google 資源 URL／ID 不是密碼，可由使用者主動提供給 Agent",
+        ],
+        PROJECT_ROOT / "references" / "project-quality-standard.md": [
+            "一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent",
+        ],
+    }
+    for path, fragments in ambiguous_rules.items():
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment in content:
+                errors.append(
+                    f"資源 ID 流程仍含未區分來源的舊規則："
                     f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
                 )
 
@@ -1623,6 +1668,9 @@ def validate_project_policy() -> list[str]:
             "Script Properties 強制規則",
             "使用者可理解且需要經常調整的非敏感設定",
             "Script Properties 保留給資源 ID、低頻技術設定",
+            "若資源由 Agent 建立",
+            "不得要求使用者自己找網址或拆出 ID",
+            "只有使用者原有或親自建立的資源",
             "可驗證的繁體中文 Log",
             "強制測試矩陣",
             "設定檢查",

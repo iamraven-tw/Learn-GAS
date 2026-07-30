@@ -19,7 +19,7 @@
 執行規則：
 
 1. Spreadsheet ID、Form ID、文件範本 ID、Folder ID、API Key 與第三方 Token 不得硬寫進原始碼。
-2. 一般 Google 資源 URL／ID 等非敏感設定，可由使用者主動貼給 Agent。Agent 擷取 ID、說明它位於 URL 的哪一段，再提供屬性名稱；最後仍由使用者親自在「專案設定」的「指令碼屬性」輸入。
+2. 一般 Google 資源 URL／ID 等非敏感設定，若資源由 Agent 建立，Agent 必須從已核對網址擷取並直接提供完整 ID，不得要求使用者自己找網址或拆出 ID；只有使用者原有或親自建立的資源，才由使用者主動貼 URL 給 Agent。Agent 說明 ID 位於 URL 的哪一段並提供屬性名稱，最後仍由使用者親自在「專案設定」的「指令碼屬性」輸入。
 3. API Key、Token、密碼及其他敏感值不得要求使用者貼進對話。Agent 只提供屬性名稱、用途與輸入位置。
 4. Google 帳號密碼、OAuth access token 與 refresh token 永遠不得存入 Script Properties。
 5. Agent 必須建立集中式設定讀取與檢查函式。主要功能開始寫入、寄送、建立檔案或呼叫外部服務前，先檢查所有必要屬性。
