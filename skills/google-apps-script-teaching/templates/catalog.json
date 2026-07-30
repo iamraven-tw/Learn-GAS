@@ -109,7 +109,17 @@
     {
       "id": "activity-registration/lesson-03",
       "displayName": "活動報名與通知系統第 3 課累積快照",
-      "status": "pending"
+      "status": "validated",
+      "sourceCommit": "008f158",
+      "sourceRoot": "activity-registration/lesson-03",
+      "files": [
+        ".claspignore",
+        "src/00_Log.gs",
+        "src/01_Sheets.gs",
+        "src/02_Config.gs",
+        "src/03_Forms.gs",
+        "src/appsscript.json"
+      ]
     },
     {
       "id": "activity-registration/lesson-04",

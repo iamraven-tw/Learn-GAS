@@ -984,6 +984,31 @@ def validate_teaching_templates() -> list[str]:
                 "SPREADSHEET_ID",
             ],
         },
+        "activity-registration/lesson-03": {
+            "sourceCommit": "008f158",
+            "files": {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/appsscript.json",
+            },
+            "fragments": [
+                "function setupLessonSheet()",
+                "function checkLesson03Settings()",
+                "function setupLesson03Form()",
+                "function testLesson03Normal()",
+                "function testLesson03InvalidEmail()",
+                "function testLesson03Repeat()",
+                "function readLesson03DestinationId_",
+                "function configureLesson03Item_",
+                "typeof item.asTextItem === 'function'",
+                "recoverableBlankItemIndex",
+                "FORM_ID",
+                "FormApp.openById",
+            ],
+        },
     }
 
     for template_id in sorted(expected_lesson_ids):
