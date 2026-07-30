@@ -4,6 +4,10 @@
 
 使用者會親自部署一個公開測試 Web App，以實際 `/exec` 網址查看系統狀態；取得確認後，由 Agent 執行 Apps Script 測試入口，對該網址送出四個真實 POST，驗證正常、錯誤與重送情境。使用者只需查看 UI 與結果，不必逐項操作測試函式。試算表只新增一筆假資料，完成後封存公開測試 deployment。
 
+## 課前簡介（Agent 必須先說）
+
+這一課替完整系統增加外部入口：瀏覽器可用公開 Web App 查看狀態，測試 Webhook 可把通過驗證的假報名寫入同一份試算表，重送同一個`requestId`不會新增第二筆。`SPREADSHEET_ID`沿用第 2 課；`WEBHOOK_TOKEN`是學生自行建立並私下輸入的敏感驗證值，不能貼給 Agent；`WEB_APP_URL`則來自學生完成部署後取得的版本化`/exec`網址，讓測試函式知道要呼叫哪個入口。Agent 要先解釋這些設定的來源、用途與放在 Script Properties 的理由，再引導設定。Agent 負責本機安全測試，並在另行確認後對實際網址送出四個 POST；學生負責另行確認公開部署、查看 GET／POST、試算表與`執行項目`，最後另行確認並封存 deployment。公開網址會讓任何人都能送出請求，但只有正確 Token 可通過；本課只用假資料，不接收真實個資、付款資料、密碼或 OAuth Token。
+
 ## 核心概念
 
 1. `doGet(e)` 處理瀏覽器或 HTTP GET；`doPost(e)` 處理 HTTP POST。

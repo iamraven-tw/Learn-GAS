@@ -1449,6 +1449,61 @@ def validate_teaching_course() -> list[str]:
     ).read_text(encoding="utf-8")
     errors: list[str] = []
 
+    intro_contract_checks = {
+        "教學技能入口": (
+            teaching_skill,
+            [
+                "每個第一階段案例與第二階段課次都有「課程簡介關卡」",
+                "遠端建立摘要、Script Properties 填寫、`clasp push` 確認",
+                "不得因資源已建立、程式已推送或學員已回覆「設定完成」而省略",
+            ],
+        ),
+        "教學工作流程": (
+            teaching_workflow,
+            [
+                "### 0. 課程簡介關卡",
+                "任何遠端建立摘要、Script Properties 填寫、`clasp push` 確認",
+                "Google 資源 ID 要再用「門牌號碼」比喻並說明網址區段",
+            ],
+        ),
+        "教學執行協定": (
+            protocol,
+            [
+                "### A. 課程簡介關卡",
+                "即使遠端資源已建立、程式已推送",
+                "簡介不是額外確認點",
+            ],
+        ),
+        "生活應用入門課程": (
+            beginner_path,
+            [
+                "Agent 必須先完成該案例的「課前簡介」",
+                "Agent／學生分工、所需資源與設定，以及驗收方法",
+            ],
+        ),
+        "教學案例共同規格": (
+            examples,
+            [
+                "Agent 先完成「課程簡介關卡」",
+                "資源／設定來源、影響與驗收",
+            ],
+        ),
+    }
+    for label, (content, fragments) in intro_contract_checks.items():
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(f"{label}缺少課程簡介關卡：{fragment}")
+
+    expected_beginner_intro_count = 5
+    actual_beginner_intro_count = beginner_path.count(
+        "### 課前簡介（Agent 必須先說）"
+    )
+    if actual_beginner_intro_count != expected_beginner_intro_count:
+        errors.append(
+            "生活應用入門課程的課前簡介數量不正確："
+            f"預期 {expected_beginner_intro_count}，實際 {actual_beginner_intro_count}"
+        )
+
     phase_two_menu_checks = {
         "教學技能入口": (
             teaching_skill,
@@ -1797,6 +1852,7 @@ def validate_teaching_course() -> list[str]:
             "testLesson01Repeat",
             "初始化活動報名資料",
             "`onOpen(e)`",
+            "本課不需要 Script Properties",
         ],
         "lesson-02-properties.md": [
             "SPREADSHEET_ID",
@@ -1805,6 +1861,7 @@ def validate_teaching_course() -> list[str]:
             "spreadsheets.currentonly",
             "不得使用需要完整 `spreadsheets` OAuth scope",
             "檢查系統設定",
+            "`SPREADSHEET_ID`來自第 1 課由 Agent 建立",
         ],
         "lesson-03-forms.md": [
             "FORM_ID",
@@ -1822,6 +1879,7 @@ def validate_teaching_course() -> list[str]:
             "不得要求學生建立空白表單",
             "建立表單與之後的 `clasp push` 是兩個獨立授權點",
             "設定活動報名表單",
+            "`FORM_ID`則來自 Agent",
         ],
         "lesson-04-batch.md": [
             "runLesson04Tests",
@@ -1833,6 +1891,7 @@ def validate_teaching_course() -> list[str]:
             "不得讀寫或覆蓋學生剛填寫的表單回覆分頁",
             "不得把整個 `.gs` 檔案清單寫死",
             "批次處理待處理報名",
+            "本課沿用`SPREADSHEET_ID`，不新增資源",
         ],
         "lesson-05-docs-drive.md": [
             "DOC_TEMPLATE_ID",
@@ -1846,6 +1905,7 @@ def validate_teaching_course() -> list[str]:
             "不得因工具權限不足就把資源建立工作丟回學生",
             "建立 Docs／Drive 資源與之後的 `clasp push` 是兩個獨立確認點",
             "`DriveApp` 以指定 ID 取得範本、資料夾並複製文件需要 `drive` scope",
+            "`DOC_TEMPLATE_ID`來自 Agent",
         ],
         "lesson-06-gmail.md": [
             "TEST_EMAIL",
@@ -1854,6 +1914,7 @@ def validate_teaching_course() -> list[str]:
             "郵件已寄出",
             "寄送教學測試郵件",
             "確認對話框",
+            "`TEST_EMAIL`不是 Google 資源 ID",
         ],
         "lesson-07-triggers.md": [
             "onRegistrationFormSubmit",
@@ -1864,6 +1925,7 @@ def validate_teaching_course() -> list[str]:
             "觸發條件",
             "檢查觸發器狀態",
             "不得放進 Sheets 選單",
+            "`PROCESSING_BATCH_SIZE=1`不是資源 ID",
         ],
         "lesson-08-webapp-webhook.md": [
             "doGet(e)",
@@ -1874,10 +1936,12 @@ def validate_teaching_course() -> list[str]:
             "runLesson08RemoteTests",
             "封存",
             "Sheets 選單只提供安全的設定與狀態檢查",
+            "`WEBHOOK_TOKEN`是學生自行建立",
         ],
     }
     common_fragments = [
         "本課成果",
+        "課前簡介（Agent 必須先說）",
         "Agent 實作",
         "Script Properties",
         "`clasp push`",
