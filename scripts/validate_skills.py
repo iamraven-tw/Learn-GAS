@@ -523,8 +523,10 @@ def validate_agent_owned_teaching_tests() -> list[str]:
         TEACHING_ROOT / "SKILL.md": [
             "Agent 負責執行正常測試、錯誤測試、重複執行測試",
             "不得把測試矩陣轉成學生逐項點選函式的作業",
-            "學生的真實 UI 驗收",
+            "學生的一次真實 UI 驗收",
             "學生只執行一次真正的使用流程",
+            "每一個要求學生操作或回報的步驟",
+            "正常流程已成功時，不得把反覆查看",
         ],
         TEACHING_ROOT / "agents" / "openai.yaml": [
             "不要要求我逐項執行測試函式",
@@ -535,6 +537,7 @@ def validate_agent_owned_teaching_tests() -> list[str]:
             "不是學生的例行操作",
             "不要求學生為了證明工程品質而重跑",
             "不代表把工程測試責任交回學生",
+            "不是正常成功流程的學習成果",
         ],
         TEACHING_ROOT / "references" / "beginner-application-path.md": [
             "由 Agent 執行並保存證據",
@@ -552,6 +555,8 @@ def validate_agent_owned_teaching_tests() -> list[str]:
             "### E. 使用者 UI 驗收",
             "測試函式只供 Agent 驗證或除錯",
             "使用者親自完成本課指定的真實 UI 操作",
+            "每個學生步驟都要能回答",
+            "正常成功時不得列成學生的額外回報關卡",
         ],
         PROJECT_ROOT / "references" / "project-mode-workflows.md": [
             "工程測試由 Agent 執行",
@@ -2254,6 +2259,18 @@ def validate_teaching_course() -> list[str]:
         if fragment in lesson07 or fragment in protocol:
             errors.append(
                 "第 7 課仍把程式內建批次上限當成學員必填設定："
+                f"{fragment}"
+            )
+
+    obsolete_student_trigger_checks = [
+        "「觸發條件」目視確認只有一個相符項目",
+        "到「執行項目」確認時間觸發器成功",
+        "留下表單\n    提交 0、時間驅動 0 的收尾證據",
+    ]
+    for fragment in obsolete_student_trigger_checks:
+        if fragment in lesson07:
+            errors.append(
+                "第 7 課仍把 Agent 工程證據交給學生反覆驗證："
                 f"{fragment}"
             )
 
