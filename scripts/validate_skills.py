@@ -145,7 +145,7 @@ def validate_skill_boundaries() -> list[str]:
             "Google Docs 的頁面方向不等於內容排版",
             "每次 `clasp push` 完成後",
             "在同一則回覆一次說完",
-            "重新整理已開啟的 Apps Script 編輯器",
+            "第二階段要提供已核對的試算表連結",
             "不得停在「請回覆已重整」",
             "可點擊的 Apps Script 編輯器網址",
             "不得另外顯示原始 Script ID",
@@ -544,7 +544,7 @@ def validate_agent_owned_teaching_tests() -> list[str]:
         ],
         TEACHING_ROOT / "references" / "learning-path.md": [
             "程式與工程測試由 AI Agent 負責",
-            "使用者親自完成案例真正的 UI 使用流程",
+            "使用者親自從該選單完成案例真正的 UI 使用流程",
         ],
         TEACHING_ROOT / "references" / "course-execution-protocol.md": [
             "### E. 使用者 UI 驗收",
@@ -1404,17 +1404,79 @@ def validate_teaching_course() -> list[str]:
     ).read_text(encoding="utf-8")
     errors: list[str] = []
 
-    for label, content in [
-        ("教學技能入口", teaching_skill),
-        ("教學工作流程", teaching_workflow),
-    ]:
-        for fragment in [
-            "能用自訂選單滿足日常操作入口",
-            "學生只需重新整理試算表並使用選單",
-            "不得要求學生插入圖片、繪圖或指派指令碼",
-        ]:
+    phase_two_menu_checks = {
+        "教學技能入口": (
+            teaching_skill,
+            [
+                "從第 1 課起就由共用 `onOpen(e)` 建立「活動報名工具」選單",
+                "`onOpen(e)` 只建立 UI，不讀寫業務資料",
+                "安裝型觸發器仍須另行確認建立、真實執行與刪除",
+                "第二階段要提供已核對的試算表連結",
+                "從 Sheets 選單、觸發器、表單、Web App 或 Webhook 啟動時",
+                "不得要求學生插入圖片、繪圖或指派指令碼",
+            ],
+        ),
+        "教學工作流程": (
+            teaching_workflow,
+            [
+                "從第 1 課開始就以共用 `onOpen(e)` 建立「活動報名工具」選單",
+                "`onOpen(e)` 只負責建立選單，不讀寫業務資料",
+                "安裝、刪除與真實背景執行仍必須各自取得確認",
+                "從 Sheets 自訂選單、觸發器、表單或 Web App 啟動時",
+                "不得要求學生插入圖片、繪圖或指派指令碼",
+            ],
+        ),
+        "學習路徑": (
+            learning_path,
+            [
+                "從第 1 課起由共用 `onOpen(e)` 建立 Sheets 的「活動報名工具」",
+                "到 Apps Script 左側「執行項目」查看本次結果",
+            ],
+        ),
+        "教學執行協定": (
+            protocol,
+            [
+                "Sheets `活動報名工具`",
+                "00_Menu.gs",
+                "共用 `onOpen(e)` 與累積選單",
+                "開啟或回到試算表 → 重新整理 → 選擇「活動報名工具」→ 選擇當課項目",
+                "`onOpen(e)` 只建立選單，不執行業務寫入",
+                "不能用這次 `onOpen(e)` 的確認代替",
+            ],
+        ),
+        "繁體中文 UI 用語": (
+            ui_terms,
+            [
+                "第二階段從第 1 課起以 Sheets 的「活動報名工具」作為共通入口",
+                "從選單啟動的執行到左側「執行項目」查看",
+            ],
+        ),
+    }
+    for label, (content, fragments) in phase_two_menu_checks.items():
+        for fragment in fragments:
             if fragment not in content:
-                errors.append(f"{label}缺少 Sheets 自訂選單通用原則：{fragment}")
+                errors.append(f"{label}缺少第二階段 Sheets 選單原則：{fragment}")
+
+    obsolete_phase_two_editor_rules = {
+        "教學技能入口": (
+            teaching_skill,
+            "第 1 課第一次執行前，先說明",
+        ),
+        "繁體中文 UI 用語": (
+            ui_terms,
+            "所有教學函式都使用固定操作句型",
+        ),
+        "學習路徑": (
+            learning_path,
+            "使用者能在 Apps Script UI 親自選擇並執行必要的初始化動作",
+        ),
+    }
+    for label, (content, obsolete_fragment) in obsolete_phase_two_editor_rules.items():
+        if obsolete_fragment in content:
+            errors.append(
+                f"{label}仍把 Apps Script 函式選單當成第二階段正常入口："
+                f"{obsolete_fragment}"
+            )
 
     template_policy_checks = {
         "教學技能入口": (
@@ -1631,7 +1693,8 @@ def validate_teaching_course() -> list[str]:
         "錯誤測試",
         "重複執行測試",
         "google-apps-script-debugging",
-        "重新整理已開啟的 Apps Script 編輯器",
+        "已核對的試算表連結",
+        "選擇「活動報名工具」→ 選擇當課項目",
         "等左側「檔案」重新載入",
         "不得停在重新整理後要求使用者先回覆「已重整」",
         "合併操作使用固定句型",
@@ -1672,8 +1735,9 @@ def validate_teaching_course() -> list[str]:
         "複製網頁應用程式網址",
         "建立新版本",
         "封存部署作業",
-        "每次執行函式前",
-        "所有教學函式都使用固定操作句型",
+        "只有必須直接從編輯器執行函式時",
+        "需要直接執行函式時使用固定句型",
+        "活動報名工具",
         "這個應用程式未經 Google 驗證",
         "前往「<教材名稱>」（不安全）",
     ]:
@@ -1686,6 +1750,8 @@ def validate_teaching_course() -> list[str]:
             "01_Sheets.gs",
             "testLesson01Normal",
             "testLesson01Repeat",
+            "初始化活動報名資料",
+            "`onOpen(e)`",
         ],
         "lesson-02-properties.md": [
             "SPREADSHEET_ID",
@@ -1693,6 +1759,7 @@ def validate_teaching_course() -> list[str]:
             "WrongSpreadsheet",
             "spreadsheets.currentonly",
             "不得使用需要完整 `spreadsheets` OAuth scope",
+            "檢查系統設定",
         ],
         "lesson-03-forms.md": [
             "FORM_ID",
@@ -1709,10 +1776,7 @@ def validate_teaching_course() -> list[str]:
             "活動報名表單",
             "不得要求學生建立空白表單",
             "建立表單與之後的 `clasp push` 是兩個獨立授權點",
-            "檔案：",
-            "函式：",
-            "執行：",
-            "執行記錄與表單結果檢查：",
+            "設定活動報名表單",
         ],
         "lesson-04-batch.md": [
             "runLesson04Tests",
@@ -1723,13 +1787,20 @@ def validate_teaching_course() -> list[str]:
             "狀態為「已完成」",
             "不得讀寫或覆蓋學生剛填寫的表單回覆分頁",
             "不得把整個 `.gs` 檔案清單寫死",
+            "批次處理待處理報名",
         ],
-        "lesson-05-docs-drive.md": ["DOC_TEMPLATE_ID", "OUTPUT_FOLDER_ID"],
+        "lesson-05-docs-drive.md": [
+            "DOC_TEMPLATE_ID",
+            "OUTPUT_FOLDER_ID",
+            "建立報名確認文件",
+        ],
         "lesson-06-gmail.md": [
             "TEST_EMAIL",
             "sendLesson06TestEmail",
             "寄送中",
             "郵件已寄出",
+            "寄送教學測試郵件",
+            "確認對話框",
         ],
         "lesson-07-triggers.md": [
             "onRegistrationFormSubmit",
@@ -1738,6 +1809,8 @@ def validate_teaching_course() -> list[str]:
             "runLesson07ManualTests",
             "checkLesson07Triggers",
             "觸發條件",
+            "檢查觸發器狀態",
+            "不得放進 Sheets 選單",
         ],
         "lesson-08-webapp-webhook.md": [
             "doGet(e)",
@@ -1747,6 +1820,7 @@ def validate_teaching_course() -> list[str]:
             "runLesson08LocalTests",
             "runLesson08RemoteTests",
             "封存",
+            "Sheets 選單只提供安全的設定與狀態檢查",
         ],
     }
     common_fragments = [
@@ -1755,6 +1829,8 @@ def validate_teaching_course() -> list[str]:
         "Script Properties",
         "`clasp push`",
         "使用者 UI 驗收順序",
+        "活動報名工具",
+        "執行項目",
         "預期 Log",
         "驗收",
         "使用者檢查點",

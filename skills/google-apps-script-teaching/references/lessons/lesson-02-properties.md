@@ -65,12 +65,12 @@ Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git
 
 工程測試由 Agent 完成。學生只操作真正的設定流程：
 
-1. 在 Apps Script 左側「檔案」選擇 `02_Config.gs`，到上方函式選單選擇 `checkLesson02Settings`，最後按「執行」；尚未設定時確認「執行記錄」顯示缺少設定且沒有資料寫入。
+1. 開啟試算表並重新整理，選擇「活動報名工具」→「檢查系統設定」；尚未設定時到 Apps Script 左側「執行項目」確認缺少設定且沒有資料寫入。
 2. 若練習試算表由 Agent 建立，Agent 直接提供已核對的可點擊連結、`SPREADSHEET_ID` 所在位置與完整 ID；只有使用者原有的試算表才由使用者提供 URL。
 3. 使用者到「專案設定」的「指令碼屬性」，使用「編輯指令碼屬性」及「新增指令碼屬性」輸入 `SPREADSHEET_ID`，再點擊「儲存指令碼屬性」。
-4. 回到 Apps Script 左側「檔案」選擇 `02_Config.gs`，到上方函式選單選擇 `checkLesson02Settings`，最後按「執行」；確認「執行記錄」只顯示「已設定」，不顯示實際值。
+4. 回到試算表重新整理，再選擇「活動報名工具」→「檢查系統設定」；到「執行項目」確認只顯示「已設定」，不顯示實際值。
 5. 開啟 Agent 提供的練習試算表連結，確認是同一份「活動報名與通知系統」。
-6. 查看剛才設定檢查的「執行記錄」；`testLesson02Normal`、`testLesson02MissingSetting` 與 `testLesson02Repeat` 不需要學生執行。
+6. `testLesson02Normal`、`testLesson02MissingSetting` 與 `testLesson02Repeat` 不出現在 Sheets 選單，也不需要學生執行。
 
 ## 預期 Log
 
@@ -86,11 +86,11 @@ Agent 顯示本課設定讀取檔、調整過的 Sheets 檔、測試入口、Git
 ## 驗收
 
 - 正常：Agent 測試證明程式能用設定核對目前綁定的正確試算表，學生也看到同一份練習試算表。
-- UI：使用者親自新增 Script Property，並能從 `02_Config.gs` 找到必要的設定檢查函式。
+- UI：使用者親自新增 Script Property，回到 Sheets 從「活動報名工具」選擇「檢查系統設定」。
 - 錯誤：Agent 測試證明缺少設定或門牌號碼不相符時會停止，而且沒有資料寫入。
 - 重複：Agent 測試證明設定檢查可重跑，不改變 Script Properties 或工作表。
 - 安全：原始碼、Git diff 與 Log 都沒有實際 ID；manifest 維持 `spreadsheets.currentonly`，程式沒有 `openById()`。
-- 可診斷：使用者能在執行記錄指出「已設定」與「未設定」的差異。
+- 可診斷：使用者能在 Apps Script 左側「執行項目」指出「已設定」與「未設定」的差異。
 
 ## 使用者檢查點
 
