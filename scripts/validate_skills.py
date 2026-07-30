@@ -1054,6 +1054,37 @@ def validate_teaching_templates() -> list[str]:
                 "已完成",
             ],
         },
+        "activity-registration/lesson-05": {
+            "sourceCommit": "5ddf147",
+            "files": {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/05_Documents.gs",
+                "src/appsscript.json",
+            },
+            "fragments": [
+                "function onOpen(e)",
+                "建立報名確認文件",
+                "function setupLessonSheet()",
+                "function checkLesson05Settings()",
+                "function createPendingRegistrationDocuments()",
+                "function runLesson05Tests()",
+                "function testLesson05Normal()",
+                "function testLesson05MissingFolder()",
+                "function testLesson05Repeat()",
+                "DOC_TEMPLATE_ID",
+                "OUTPUT_FOLDER_ID",
+                "DriveApp.getFileById",
+                "DocumentApp.openById",
+                "待產生文件",
+                "待寄送郵件",
+            ],
+        },
     }
 
     for template_id in sorted(expected_lesson_ids):

@@ -213,6 +213,57 @@ class MaterializeTemplateTests(unittest.TestCase):
             self.assertIn("批次處理待處理報名", menu_source)
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
+    def test_activity_registration_lesson05_can_copy_and_repeat(self) -> None:
+        """第 5 課累積模板包含文件功能，重跑時不覆寫相同內容。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            first_plan = materialize_template.materialize(
+                "activity-registration/lesson-05",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            repeat_plan = materialize_template.materialize(
+                "activity-registration/lesson-05",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+
+            expected_files = {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/05_Documents.gs",
+                "src/appsscript.json",
+            }
+            actual_files = {
+                path.relative_to(destination).as_posix()
+                for path in destination.rglob("*")
+                if path.is_file()
+            }
+            documents_source = (destination / "src/05_Documents.gs").read_text(
+                encoding="utf-8"
+            )
+            menu_source = (destination / "src/00_Menu.gs").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertTrue(first_plan)
+            self.assertEqual(actual_files, expected_files)
+            self.assertIn(
+                "function createPendingRegistrationDocuments()",
+                documents_source,
+            )
+            self.assertIn("DOC_TEMPLATE_ID", documents_source)
+            self.assertIn("OUTPUT_FOLDER_ID", documents_source)
+            self.assertIn("建立報名確認文件", menu_source)
+            self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
+
     def test_different_existing_file_is_refused(self) -> None:
         """目的檔案內容不同時不得覆寫。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
@@ -235,7 +286,7 @@ class MaterializeTemplateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
                 materialize_template.materialize(
-                    "activity-registration/lesson-05",
+                    "activity-registration/lesson-06",
                     Path(root) / "project",
                     dry_run=False,
                     replace_clasp_bootstrap=False,

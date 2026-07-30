@@ -144,7 +144,20 @@
     {
       "id": "activity-registration/lesson-05",
       "displayName": "活動報名與通知系統第 5 課累積快照",
-      "status": "pending"
+      "status": "validated",
+      "sourceCommit": "5ddf147",
+      "sourceRoot": "activity-registration/lesson-05",
+      "files": [
+        ".claspignore",
+        "src/00_Log.gs",
+        "src/00_Menu.gs",
+        "src/01_Sheets.gs",
+        "src/02_Config.gs",
+        "src/03_Forms.gs",
+        "src/04_Batch.gs",
+        "src/05_Documents.gs",
+        "src/appsscript.json"
+      ]
     },
     {
       "id": "activity-registration/lesson-06",
