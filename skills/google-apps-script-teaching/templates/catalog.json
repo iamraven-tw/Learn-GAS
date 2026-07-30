@@ -181,7 +181,22 @@
     {
       "id": "activity-registration/lesson-07",
       "displayName": "活動報名與通知系統第 7 課累積快照",
-      "status": "pending"
+      "status": "validated",
+      "sourceCommit": "c6bd4ff",
+      "sourceRoot": "activity-registration/lesson-07",
+      "files": [
+        ".claspignore",
+        "src/00_Log.gs",
+        "src/00_Menu.gs",
+        "src/01_Sheets.gs",
+        "src/02_Config.gs",
+        "src/03_Forms.gs",
+        "src/04_Batch.gs",
+        "src/05_Documents.gs",
+        "src/06_Gmail.gs",
+        "src/07_Triggers.gs",
+        "src/appsscript.json"
+      ]
     },
     {
       "id": "activity-registration/lesson-08",

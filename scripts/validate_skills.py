@@ -1279,6 +1279,38 @@ def validate_teaching_templates() -> list[str]:
                 "郵件已寄出",
             ],
         },
+        "activity-registration/lesson-07": {
+            "sourceCommit": "c6bd4ff",
+            "files": {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/05_Documents.gs",
+                "src/06_Gmail.gs",
+                "src/07_Triggers.gs",
+                "src/appsscript.json",
+            },
+            "fragments": [
+                "function onOpen(e)",
+                "檢查觸發器狀態",
+                "啟用表單提交自動處理",
+                "啟用短暫時間處理",
+                "停止第 7 課自動化",
+                "function onRegistrationFormSubmit(e)",
+                "function processPendingRegistrationsByTimer(e)",
+                "function checkLesson07Triggers()",
+                "function confirmLesson07StopAutomation()",
+                "function runLesson07ManualTests()",
+                "LESSON07_TIMER_ATTEMPTED_AT",
+                "batchSize: 1",
+                ".newTrigger",
+                "ScriptApp.deleteTrigger",
+            ],
+        },
     }
 
     for template_id in sorted(expected_lesson_ids):
@@ -1371,6 +1403,11 @@ def validate_teaching_templates() -> list[str]:
                 and "TEST_EMAIL" in combined_source
             ):
                 errors.append("第 6 課模板仍使用過時的 TEST_EMAIL")
+            if (
+                template_id == "activity-registration/lesson-07"
+                and "PROCESSING_BATCH_SIZE" in combined_source
+            ):
+                errors.append("第 7 課模板仍使用過時的 PROCESSING_BATCH_SIZE")
 
         for log_fragment in ["開始", "成功", "失敗"]:
             if log_fragment not in combined_source:
@@ -1438,7 +1475,14 @@ def validate_teaching_templates() -> list[str]:
         relative_path = path.relative_to(REPOSITORY_ROOT)
         if private_email_pattern.search(content):
             errors.append(f"教學模板包含非 example.com Email：{relative_path}")
-        if long_google_id_pattern.search(content):
+        # 長函式名稱也可能符合 ID 字元格式；只有不是函式呼叫或宣告的
+        # 長字串才視為可能的私人 Google 資源 ID。
+        suspicious_google_ids = [
+            match
+            for match in long_google_id_pattern.finditer(content)
+            if content[match.end():].lstrip()[:1] != "("
+        ]
+        if suspicious_google_ids:
             errors.append(f"教學模板疑似包含私人 Google 資源 ID：{relative_path}")
         for fragment in sensitive_fragments:
             if fragment.lower() in content.lower():

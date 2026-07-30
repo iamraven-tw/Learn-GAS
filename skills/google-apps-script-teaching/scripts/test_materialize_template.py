@@ -326,6 +326,57 @@ class MaterializeTemplateTests(unittest.TestCase):
             )
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
+    def test_activity_registration_lesson07_can_copy_and_repeat(self) -> None:
+        """第 7 課累積模板包含可控觸發器與單次處理保護。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            first_plan = materialize_template.materialize(
+                "activity-registration/lesson-07",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            repeat_plan = materialize_template.materialize(
+                "activity-registration/lesson-07",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+
+            expected_files = {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/05_Documents.gs",
+                "src/06_Gmail.gs",
+                "src/07_Triggers.gs",
+                "src/appsscript.json",
+            }
+            actual_files = {
+                path.relative_to(destination).as_posix()
+                for path in destination.rglob("*")
+                if path.is_file()
+            }
+            trigger_source = (destination / "src/07_Triggers.gs").read_text(
+                encoding="utf-8"
+            )
+            menu_source = (destination / "src/00_Menu.gs").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertTrue(first_plan)
+            self.assertEqual(actual_files, expected_files)
+            self.assertIn("batchSize: 1", trigger_source)
+            self.assertIn("LESSON07_TIMER_ATTEMPTED_AT", trigger_source)
+            self.assertNotIn("PROCESSING_BATCH_SIZE", trigger_source)
+            self.assertIn("啟用表單提交自動處理", menu_source)
+            self.assertIn("停止第 7 課自動化", menu_source)
+            self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
+
     def test_different_existing_file_is_refused(self) -> None:
         """目的檔案內容不同時不得覆寫。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
@@ -348,7 +399,7 @@ class MaterializeTemplateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
                 materialize_template.materialize(
-                    "activity-registration/lesson-07",
+                    "activity-registration/lesson-08",
                     Path(root) / "project",
                     dry_run=False,
                     replace_clasp_bootstrap=False,
