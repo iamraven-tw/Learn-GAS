@@ -9,7 +9,7 @@
 - `google-apps-script-debugging`：處理重現、Log、錯誤分類、最小修正與回歸測試。
 - `google-docs-layout`：把信封、標籤、證書等參考版面轉成 Apps Script 排版、程式驗證與實際文件目視驗收。
 - 四個技能共同採 Agent-first；使用者不必親自手寫程式或操作終端機。
-- 使用者未指定目的時，整組技能先詢問要「做 Apps Script 專案」或「學習 Apps Script」；做專案再選建立或接管，選教學則列出目前課程案例。
+- 使用者未指定目的時，整組技能先詢問要「做 Apps Script 專案」或「學習 Apps Script」；做專案再選建立或接管，選教學則讓學員自由選擇第一階段或第二階段，兩者沒有先修限制。
 - 模式與專案／案例選定後，再由 Agent 觸發共用開發環境關卡；完整就沿用，缺少時才補齊。
 - 共用關卡先檢查電腦層的 Node.js、npm、Git、文件資料夾、Apps Script API 與 OAuth；目標專案確定後，再完成該專案的目錄、忽略規則、Git 與專案內 `clasp`。
 - 使用者未指定位置時，由 Agent 查詢 macOS／Windows 真正的「文件」資料夾，並使用其中的 `GoogleAppsScript/<專案名稱>`；活動報名教學預設為 `activity-registration`，不得建立在本技能儲存庫內。
@@ -18,7 +18,7 @@
 - 第一階段使用五個單一主要 App 的生活案例；第二階段再以同一個活動報名與通知系統逐步整合 Forms、Sheets、Docs、Drive、Gmail、觸發器、Web App 與 Webhook。
 - 第一階段五個案例的完整已驗收 `.gs` 程式已收錄在 `skills/google-apps-script-teaching/templates/beginner/`；新學生專案直接取用模板，不重新生成案例程式。
 - 第二階段每課完成使用者驗收後，將當時完整累積程式沉澱為 `templates/activity-registration/lesson-XX`；`pending` 草稿不得發放給一般學習者。
-- 第二階段第一次取用已驗收模板時會自動建立課程進度檔，後續由 Agent 使用受控工具記錄已驗證狀態；已有進度不覆寫，也不要求學生手動維護。
+- 學員第一次選擇任一階段時會在獨立課程工作區自動建立涵蓋兩階段的進度檔；切換階段保留兩邊紀錄，後續由 Agent 使用受控工具更新，不要求學生手動維護。
 - 每課都由 Agent 管理程式與 `clasp`，並包含 Script Properties、測試、防止重複執行及繁體中文 Log。
 - 實際專案與教學使用同一套品質標準：Script Properties 檢查、正常／錯誤／重複執行測試、可見成果、繁體中文 Log 與使用者驗收都是強制門檻。
 - Apps Script 更新 Google Sheets 時預設保留使用者手動調整的欄寬；只有第一次建立版面或需求明確要求固定版面時才設定欄寬。
@@ -98,7 +98,7 @@ skills/google-docs-layout/SKILL.md
 skills/google-apps-script-teaching/SKILL.md
 ```
 
-使用者已明確選擇教學與案例時，直接轉交專案開發技能完成共用環境關卡；既有環境完整就跳過安裝，缺少時才補齊。使用者只說想學習時，先列出五個生活應用案例與「活動報名與通知系統」整合課程供選擇；發生錯誤時轉用除錯技能。
+使用者已明確選擇教學階段時，先建立或讀取統一課程進度，再轉交專案開發技能完成共用環境關卡；既有環境完整就跳過安裝，缺少時才補齊。使用者只說想學習時，只先詢問要第一階段或第二階段；兩者沒有先修限制，發生錯誤時轉用除錯技能。
 
 ## 主要參考資料
 

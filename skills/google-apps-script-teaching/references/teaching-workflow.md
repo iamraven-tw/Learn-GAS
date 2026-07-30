@@ -8,18 +8,18 @@
 
 ## 開始前判斷
 
-整組技能第一次使用且使用者尚未指定目的時，先由 `google-apps-script-project-development` 詢問要做專案或學習。使用者選擇學習後，列出目前五個生活應用案例與第二階段「活動報名與通知系統」，讓使用者指定課程；未選定前不預設案例。使用者已明確指定教學與案例時，直接沿用，不重複提問。
+整組技能第一次使用且使用者尚未指定目的時，先由 `google-apps-script-project-development` 詢問要做專案或學習。使用者選擇學習後，只先列出「第一階段：五個生活應用」與「第二階段：活動報名與通知系統」兩個選項。兩者沒有先修限制，讓學員自由選擇；未選定前不預設階段。使用者已明確指定階段時直接沿用，不重複提問。
 
-案例選定後，由 `google-apps-script-project-development` 完成共用開發環境關卡，再由本技能接手。共用環境關卡不是教學課程，也不列入第一或第二階段。
+階段選定後，Agent 先在作業系統「文件」資料夾下的 `GoogleAppsScript/learn-gas-course` 執行 `scripts/update_course_progress.py --select-phase`，自動建立或讀取統一進度，再由 `google-apps-script-project-development` 完成共用開發環境關卡。共用環境關卡不是教學課程，也不列入第一或第二階段。
 
 選擇教學模式後，再判斷使用者屬於哪一種情境：
 
-1. **完全初學**：先使用 `google-apps-script-project-development` 完成開發環境，再從[生活應用入門課程](beginner-application-path.md)中已確認的真實案例開始。
+1. **完全初學**：仍由學員自由選階段。選第一階段時從生活應用開始；選第二階段時由 Agent 多補充當課必要的白話說明，不強迫先完成第一階段。
 2. **會寫程式但沒用過 Apps Script**：快速介紹執行環境、Google 服務、授權、配額與觸發器。
 3. **已有免費基礎自動化需求**：把真實需求拆成小節，以實際專案教學；先確認輸入、輸出、內建服務與執行入口。
 4. **已有基礎專案要維護**：先讀取現有程式、資訊清單與同步設定，再用現有架構解說。
 
-如果使用者未提供程度，先視為初學者。由 Agent 先唯讀檢查既有開發環境；完整就直接沿用，缺少時才補齊，再進入一個不需要外部 API、不可公開存取的 Sheets 練習。
+如果使用者未提供程度，先視為初學者，但不替他選擇階段。階段確定後由 Agent 唯讀檢查既有開發環境；完整就直接沿用，缺少時才補齊，再進入所選階段最早未完成的項目。
 
 教學案例、Script Properties、中文 Log 與測試的詳細規格統一使用 [教學案例與共同規格](teaching-examples.md)。
 
@@ -54,7 +54,7 @@
 
 每課狀態使用 `not_started`、`local_ready`、`awaiting_push_confirmation`、`ui_validation`、`blocked` 或 `completed`。只有 Agent 工程測試、Script Properties、學生真實 UI 操作、可見結果、代表性繁體中文 Log 與使用者檢查點都有證據時，才能標記完成。
 
-第二階段第一次取用已驗收模板時，`scripts/materialize_template.py` 會自動建立 `docs/course-progress.md`；已有檔案時完整保留。Agent 在每次有證據的狀態轉換後使用 `scripts/update_course_progress.py` 更新，重跑相同內容時安全略過。學生不需要建立或編輯進度檔；單純下載技能包不會自行執行程式。
+學員第一次選擇任一階段時，`scripts/update_course_progress.py --select-phase` 會在獨立課程工作區自動建立涵蓋兩階段的 `docs/course-progress.md`；已有檔案時完整保留。切換階段只更新目前選擇，不清除另一階段進度。Agent 在每次有證據的狀態轉換後使用同一工具更新，重跑相同內容時安全略過。學生不需要建立或編輯進度檔；單純下載技能包不會自行執行程式。
 
 ### 1. 本節成果
 
@@ -77,7 +77,7 @@
 - 程式、終端機命令與本機檔案預設由 Agent 處理。
 - 案例或課次已有 `validated` 模板時，Agent 先從 `templates/catalog.json` 核對來源，再使用 `scripts/materialize_template.py` 複製已驗收程式；不得根據教案重新寫一份相似程式。
 - 模板狀態是 `pending` 時，不得把草稿交給一般學習者。只有正在維護 Learn-GAS 來源儲存庫、且使用者已明確要求完成該課時，Agent 才實作一次；完整驗收後把當時累積程式收錄為模板。
-- 第二階段模板具現化會自動補上課程進度檔，之後由 Agent 使用受控工具更新；不得覆寫既有進度，也不得記錄私人 ID、網址、Email、秘密或私人絕對路徑。
+- 統一課程進度與各案例／整合專案分開存放。Agent 使用受控工具記錄所選階段及已驗證狀態；不得覆寫既有進度，也不得記錄私人 ID、網址、Email、秘密或私人絕對路徑。
 - Git 預設由 Agent 管理；每個通過驗證的課程修改主動建立本機 commit，除非使用者明確指示不用 Git。
 - Agent 在本機完成程式、測試及待上傳檢查；使用者確認目標後，才由 Agent 執行 `clasp push`。
 - Agent 在學生操作前完成正常、錯誤、重複執行及課程特有的工程測試；測試函式可以保留供 Agent 驗證與除錯，但不是學生的例行操作。
@@ -214,7 +214,7 @@
 
 ## 第一個實作教材
 
-共用環境關卡驗收且使用者選擇教學後，依第一階段案例開始教學；第一階段五個案例直接取用 `templates/beginner/` 的已驗收程式。進入第二階段整合專案時，先查 `templates/catalog.json`：第 1 課仍為 `pending` 時，只能在 Learn-GAS 維護流程中依 [第一個 Sheets 自動化練習](../examples/first-sheet-lesson/README.md) 實作與驗收一次；成為 `validated` 後，後續學生一律直接取用模板。
+共用環境關卡驗收後，依學員選擇的階段開始或恢復，不強迫先完成另一階段。選擇第一階段時，依序從最早未完成案例開始，直接取用 `templates/beginner/` 的已驗收程式。選擇第二階段時，從最早未完成課次開始並查 `templates/catalog.json`；`pending` 課次只能在 Learn-GAS 維護流程中實作與驗收，成為 `validated` 後一般學員才可直接取用。
 
 第一節完成標準：
 

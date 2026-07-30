@@ -13,4 +13,4 @@
 
 尚未符合以上條件的課次，在 `catalog.json` 保持 `pending`，不得放入草稿程式或標記為可使用。
 
-第一次具現化任一已驗收課次時，模板工具會自動建立 `docs/course-progress.md`；已有進度檔時一律保留。後續狀態由 Agent 使用 `scripts/update_course_progress.py` 更新，學生不需要手動維護，紀錄也不得包含私人 ID、網址、Email、秘密或私人絕對路徑。
+課程進度不放在本累積模板內。選擇第二階段時，由 Agent 在獨立的 `GoogleAppsScript/learn-gas-course` 工作區建立或讀取統一進度，並以 `scripts/update_course_progress.py --phase 2` 更新。這份進度同時保留第一階段紀錄，切換階段時互不清除。

@@ -2,12 +2,14 @@
 
 ## 路線原則
 
-這組技能第一次使用時，先由 `google-apps-script-project-development` 執行共用開發環境關卡並完成免費基礎應用分流；使用者選擇教學模式後，再由本技能接手固定課程。共用環境關卡不是第一或第二階段的課程。
+這組技能第一次使用時，先由 `google-apps-script-project-development` 完成免費基礎應用分流；使用者選擇教學模式後，可以自由選擇第一階段或第二階段，兩者沒有先修限制。選定後自動建立或讀取統一課程進度，再執行共用開發環境關卡。共用環境關卡不是第一或第二階段的課程。
 
 第一版教學分成兩層，以個人 Google 帳號、不需信用卡、不需付費 Workspace、不需管理員身分為基線：
 
 1. [生活應用入門課程](beginner-application-path.md)：使用可繼續使用的生活小專案，逐一熟悉主要 Google App。
 2. 整合專案課程：使用下方第 1 至第 8 課建立完整的「活動報名與通知系統」。
+
+學員可直接選擇任一階段，也可日後切換。Agent 保留兩邊進度，從目前所選階段最早未完成的案例或課次繼續，不以另一階段是否完成作為阻擋條件。
 
 函式選單、執行記錄等介面基本操作與 Script Properties 會在入門案例第一次需要時融入，不另外安排沒有應用情境的獨立課程。各階段都以一個可驗證成果收尾，未通過驗收就不增加下一個服務。
 
@@ -42,7 +44,7 @@
 
 下方第 1 至第 8 課屬於整合專案課程，都以 [教學案例與共同規格](teaching-examples.md) 的「活動報名與通知系統」為主，不在課程中途更換情境。Agent 先查教學模板登錄表：已有 `validated` 累積快照時直接取用，不重新撰寫；尚為 `pending`、且目前正在維護 Learn-GAS 來源儲存庫時才實作一次。每一課都準備測試並在驗證通過後建立本機 Git commit；取得使用者確認後才執行 `clasp push`。使用者明確停用 Git 時除外。
 
-第一次具現化第二階段模板時會自動建立 `docs/course-progress.md`；已有紀錄時不覆寫。每次狀態改變都由 Agent 使用 `scripts/update_course_progress.py` 記錄可驗證結果，學生不需要手動維護，進度也不得包含私人 Google ID、網址、Email、秘密或私人絕對路徑。
+學員第一次選擇任一階段時，Agent 在獨立的 `GoogleAppsScript/learn-gas-course` 工作區自動建立涵蓋兩階段的 `docs/course-progress.md`；已有紀錄時不覆寫。每次選擇或狀態改變都由 Agent 使用 `scripts/update_course_progress.py` 記錄，學生不需要手動維護，進度也不得包含私人 Google ID、網址、Email、秘密或私人絕對路徑。
 
 每一課完成工程測試、使用者 UI 驗收、可見結果、繁體中文 Log 與收尾小問題後，維護流程要把當時完整累積的 `.claspignore` 與 `src/` 收錄為 `templates/activity-registration/lesson-XX`，將 `catalog.json` 狀態改成 `validated`，再通過技能驗證。一般學習者不得使用 `pending` 草稿。
 

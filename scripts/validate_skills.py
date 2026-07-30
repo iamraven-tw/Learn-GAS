@@ -41,7 +41,6 @@ def validate_required_files() -> list[str]:
         TEACHING_ROOT / "references" / "apps-script-ui-zh-tw.md",
         TEACHING_ROOT
         / "examples"
-        / "activity-registration-course"
         / "course-progress-template.md",
         TEACHING_ROOT / "examples" / "first-sheet-lesson" / "README.md",
         TEACHING_ROOT / "examples" / "first-sheet-lesson" / "Code.gs",
@@ -226,18 +225,19 @@ def validate_agent_prompts() -> list[str]:
     checks = {
         TEACHING_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-teaching",
-            "一次只進行一課",
+            "一次只進行一個案例或一課",
             "Script Properties",
             "google-docs-layout",
             "clasp push 前",
             "已有 validated 教學模板時直接取用",
             "不要重新生成同一套程式",
-            "自動建立課程進度",
-            "受控工具記錄每個已驗證狀態",
+            "自由選擇第一階段或第二階段",
+            "兩者沒有先修限制",
+            "統一課程進度",
         ],
         PROJECT_ROOT / "agents" / "openai.yaml": [
             "$google-apps-script-project-development",
-            "先檢查環境",
+            "再檢查環境",
             "本機 commit",
             "預設不要操作我的 UI",
             "正常／錯誤／重複執行測試",
@@ -1045,9 +1045,6 @@ def validate_template_materializer() -> list[str]:
         "--destination 必須使用絕對路徑",
         "[成功] 模板處理完成",
         "[失敗] 無法建立教學模板",
-        "append_course_progress_plan",
-        "建立課程進度",
-        "保留課程進度",
     ]
     return [
         f"教學模板複製工具缺少安全規則：{fragment}"
@@ -1077,11 +1074,11 @@ def validate_template_materializer_behavior() -> list[str]:
 
 
 def validate_course_progress_tool() -> list[str]:
-    """確認課程進度工具保留狀態白名單、私人資料拒絕與回歸測試。"""
+    """確認全課程進度工具支援自由選階段、安全更新與回歸測試。"""
     path = TEACHING_ROOT / "scripts" / "update_course_progress.py"
     test_path = TEACHING_ROOT / "scripts" / "test_update_course_progress.py"
     if not path.is_file() or not test_path.is_file():
-        return ["缺少第二階段課程進度工具或回歸測試"]
+        return ["缺少全課程進度工具或回歸測試"]
 
     content = path.read_text(encoding="utf-8")
     try:
@@ -1094,10 +1091,15 @@ def validate_course_progress_tool() -> list[str]:
         for fragment in [
             "ALLOWED_STATES",
             "ALLOWED_TEMPLATE_STATES",
+            "PHASE_LABELS",
+            "initialize_progress",
+            "select_phase",
+            "--select-phase",
+            "切換時不清除另一階段的進度",
             "疑似包含私人資料或秘密，不會寫入",
             "--destination 必須使用絕對路徑",
-            "學生專案不得位於 Learn-GAS 技能儲存庫內",
-            "課程進度路徑超出學生專案",
+            "課程工作區不得位於 Learn-GAS 技能儲存庫內",
+            "課程進度路徑超出課程工作區",
             "找不到 docs/course-progress.md",
             "[成功] 課程進度",
             "[失敗] 無法更新課程進度",
@@ -1262,7 +1264,6 @@ def validate_teaching_course() -> list[str]:
     course_progress_template = (
         TEACHING_ROOT
         / "examples"
-        / "activity-registration-course"
         / "course-progress-template.md"
     ).read_text(encoding="utf-8")
     errors: list[str] = []
@@ -1296,7 +1297,9 @@ def validate_teaching_course() -> list[str]:
                 "已有 `validated` 模板時",
                 "不得根據教案重新寫一份相似程式",
                 "模板狀態是 `pending` 時",
-                "自動建立 `docs/course-progress.md`",
+                "自由選擇",
+                "沒有先修限制",
+                "GoogleAppsScript/learn-gas-course",
                 "scripts/update_course_progress.py",
             ],
         ),
@@ -1306,6 +1309,8 @@ def validate_teaching_course() -> list[str]:
                 "已有 `validated` 累積快照時直接取用",
                 "完整累積的 `.claspignore` 與 `src/`",
                 "一般學習者不得使用 `pending` 草稿",
+                "學員可直接選擇任一階段",
+                "最早未完成",
                 "scripts/update_course_progress.py",
             ],
         ),
@@ -1324,6 +1329,7 @@ def validate_teaching_course() -> list[str]:
             [
                 "../templates/beginner/",
                 "../scripts/materialize_template.py",
+                "../scripts/update_course_progress.py --select-phase 1",
                 "不得再依本文件重新撰寫案例程式",
             ],
         ),
@@ -1334,13 +1340,15 @@ def validate_teaching_course() -> list[str]:
                 errors.append(f"{label}缺少模板優先規則：{fragment}")
 
     for fragment in [
-        "技能模板",
+        "第一階段與第二階段沒有先修限制",
+        "自由選擇或切換階段",
+        "第一階段",
+        "第二階段",
         "`pending`",
         "`validated`",
-        "templates/activity-registration/lesson-XX",
-        "不得記錄私人路徑或資源 ID",
-        "第一次自動建立",
-        "受控進度工具更新",
+        "第一次選擇階段時自動建立",
+        "已存在時絕不覆寫",
+        "不得記錄 Script ID",
     ]:
         if fragment not in course_progress_template:
             errors.append(f"課程進度範本缺少模板沉澱規則：{fragment}")
@@ -1723,9 +1731,11 @@ def validate_project_policy() -> list[str]:
             "學習 Apps Script",
             "建立新的 Apps Script 專案",
             "接管既有 Apps Script 專案",
-            "家庭支出記錄表",
-            "個人化批次郵件寄送器",
+            "第一階段：生活應用入門",
+            "第二階段：整合專案",
             "活動報名與通知系統",
+            "兩個階段沒有先修限制",
+            "不得清除另一階段進度",
             "google-apps-script-teaching",
         ],
     }
@@ -1767,14 +1777,7 @@ def validate_application_route_order() -> list[str]:
             "## 分支二：接管既有基礎專案",
             "## 分支三：教學模式",
         ],
-        [
-            "1. 家庭支出記錄表",
-            "2. 批次信封版面產生器",
-            "3. 教師隨機測驗與成績報表",
-            "4. 指定資料夾檔案上傳紀錄器",
-            "5. 個人化批次郵件寄送器",
-            "6. 活動報名與通知系統",
-        ],
+        ["第一階段：生活應用入門", "第二階段：整合專案"],
     ]
     errors: list[str] = []
 

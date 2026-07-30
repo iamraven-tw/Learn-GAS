@@ -54,7 +54,6 @@ class MaterializeTemplateTests(unittest.TestCase):
 
             expected_files = {
                 ".claspignore",
-                "docs/course-progress.md",
                 "src/00_Log.gs",
                 "src/01_Sheets.gs",
                 "src/appsscript.json",
@@ -71,12 +70,7 @@ class MaterializeTemplateTests(unittest.TestCase):
             self.assertTrue(first_plan)
             self.assertEqual(actual_files, expected_files)
             self.assertIn("function setupLessonSheet()", sheets_source)
-            self.assertTrue(
-                all(
-                    action in {"略過", "保留課程進度"}
-                    for _, _, action in repeat_plan
-                )
-            )
+            self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
     def test_different_existing_file_is_refused(self) -> None:
         """目的檔案內容不同時不得覆寫。"""

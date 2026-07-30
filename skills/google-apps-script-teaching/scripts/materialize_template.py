@@ -17,13 +17,6 @@ TEACHING_ROOT = SCRIPT_PATH.parents[1]
 REPOSITORY_ROOT = SCRIPT_PATH.parents[3]
 TEMPLATES_ROOT = TEACHING_ROOT / "templates"
 CATALOG_PATH = TEMPLATES_ROOT / "catalog.json"
-COURSE_PROGRESS_TEMPLATE_PATH = (
-    TEACHING_ROOT
-    / "examples"
-    / "activity-registration-course"
-    / "course-progress-template.md"
-)
-COURSE_PROGRESS_RELATIVE_PATH = Path("docs/course-progress.md")
 
 
 def load_catalog() -> dict[str, object]:
@@ -170,32 +163,6 @@ def build_copy_plan(
     return plan
 
 
-def append_course_progress_plan(
-    template_id: str,
-    destination: Path,
-    plan: list[tuple[Path | None, Path, str]],
-) -> None:
-    """第二階段第一次具現化時自動建立課程進度，已有紀錄則完整保留。"""
-    if not template_id.startswith("activity-registration/lesson-"):
-        return
-    if not COURSE_PROGRESS_TEMPLATE_PATH.is_file():
-        raise ValueError("找不到第二階段課程進度範本")
-
-    destination = destination.resolve()
-    target = (destination / COURSE_PROGRESS_RELATIVE_PATH).resolve()
-    if not is_inside(target, destination):
-        raise ValueError("課程進度目的檔案超出學生專案")
-
-    if target.exists():
-        if not target.is_file():
-            raise ValueError("課程進度路徑不是一般檔案")
-        # 進度屬於學生，不以技能包範本比對或覆寫。
-        plan.append((None, target, "保留課程進度"))
-        return
-
-    plan.append((COURSE_PROGRESS_TEMPLATE_PATH, target, "建立課程進度"))
-
-
 def materialize(
     template_id: str,
     destination: Path,
@@ -206,13 +173,12 @@ def materialize(
     catalog = load_catalog()
     template = find_template(catalog, template_id)
     plan = build_copy_plan(template, destination, replace_clasp_bootstrap)
-    append_course_progress_plan(template_id, destination, plan)
 
     if dry_run:
         return plan
 
     for source, target, action in plan:
-        if action in {"略過", "保留課程進度"}:
+        if action == "略過":
             continue
         if action == "移除初始檔":
             target.unlink()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""驗證第二階段課程進度工具的建立、更新、重跑與安全拒絕。"""
+"""驗證全課程進度的初始化、選階段、更新、重跑與安全拒絕。"""
 
 from __future__ import annotations
 
@@ -7,115 +7,183 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import materialize_template
 import update_course_progress
 
 
 class UpdateCourseProgressTests(unittest.TestCase):
-    """覆蓋自動安裝、狀態更新與私人資料防護。"""
+    """覆蓋兩階段自由選擇、進度保留與私人資料防護。"""
 
-    def test_activity_template_installs_and_preserves_progress(self) -> None:
-        """第一次自動安裝，之後不得覆寫學生已更新的進度。"""
+    def test_select_phase_one_creates_unified_progress(self) -> None:
+        """第一次選第一階段時，自動建立含兩階段的統一進度。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
-            destination = Path(root) / "project"
-            first_plan = materialize_template.materialize(
-                "activity-registration/lesson-01",
+            destination = Path(root) / "learn-gas-course"
+
+            created, changed = update_course_progress.select_phase(
                 destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            progress_path = destination / "docs/course-progress.md"
-            customized = progress_path.read_text(encoding="utf-8").replace(
-                "`not_started`",
-                "`local_ready`",
-                1,
-            )
-            progress_path.write_text(customized, encoding="utf-8")
-
-            repeat_plan = materialize_template.materialize(
-                "activity-registration/lesson-01",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-
-            self.assertIn(
-                "建立課程進度",
-                [action for _, _, action in first_plan],
-            )
-            self.assertIn(
-                "保留課程進度",
-                [action for _, _, action in repeat_plan],
-            )
-            self.assertEqual(
-                progress_path.read_text(encoding="utf-8"),
-                customized,
-            )
-
-    def test_beginner_template_does_not_install_course_progress(self) -> None:
-        """第一階段單一案例不應建立第二階段進度檔。"""
-        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
-            destination = Path(root) / "project"
-            materialize_template.materialize(
-                "beginner/expense-tracker",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            self.assertFalse((destination / "docs/course-progress.md").exists())
-
-    def test_progress_update_and_repeat_are_stable(self) -> None:
-        """合法狀態可以更新，完全相同的重跑會略過。"""
-        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
-            destination = Path(root) / "project"
-            materialize_template.materialize(
-                "activity-registration/lesson-01",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-
-            first_changed = update_course_progress.update_progress(
-                destination=destination,
-                lesson=2,
-                status="local_ready",
-                local_version="本課提交",
-                remote_evidence="尚未推送",
-                template_status="pending",
-                next_checkpoint="等待推送確認",
-                checked_date="2026-07-30",
-            )
-            repeat_changed = update_course_progress.update_progress(
-                destination=destination,
-                lesson=2,
-                status="local_ready",
-                local_version="本課提交",
-                remote_evidence="尚未推送",
-                template_status="pending",
-                next_checkpoint="等待推送確認",
+                phase=1,
                 checked_date="2026-07-30",
             )
             content = (destination / "docs/course-progress.md").read_text(
                 encoding="utf-8"
             )
 
+            self.assertTrue(created)
+            self.assertTrue(changed)
+            self.assertIn("- 目前選擇：`phase-1`（第一階段）", content)
+            self.assertIn("| 第一階段 | 1. 家庭支出記錄表 |", content)
+            self.assertIn("| 第二階段 | 1. Sheets 基礎讀寫 |", content)
+
+    def test_select_phase_two_does_not_require_phase_one(self) -> None:
+        """新人可直接選第二階段，第一階段保持未開始。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+
+            update_course_progress.select_phase(
+                destination,
+                phase=2,
+                checked_date="2026-07-30",
+            )
+            content = (destination / "docs/course-progress.md").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertIn("- 目前選擇：`phase-2`（第二階段）", content)
+            self.assertIn(
+                "| 第一階段 | 1. 家庭支出記錄表 | `not_started` |",
+                content,
+            )
+
+    def test_switching_phase_preserves_completed_items(self) -> None:
+        """切換階段只改目前選擇，不清除任何已完成項目。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+            update_course_progress.select_phase(
+                destination,
+                phase=2,
+                checked_date="2026-07-30",
+            )
+            update_course_progress.update_progress(
+                destination=destination,
+                phase=2,
+                lesson=1,
+                status="completed",
+                local_version="本課提交",
+                remote_evidence="使用者已驗收",
+                template_status="validated",
+                next_checkpoint="可選擇下一課",
+                checked_date="2026-07-30",
+            )
+
+            update_course_progress.select_phase(
+                destination,
+                phase=1,
+                checked_date="2026-07-30",
+            )
+            content = (destination / "docs/course-progress.md").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertIn("- 目前選擇：`phase-1`（第一階段）", content)
+            self.assertIn(
+                "| 第二階段 | 1. Sheets 基礎讀寫 | `completed` |",
+                content,
+            )
+
+    def test_initialize_and_repeat_preserve_existing_progress(self) -> None:
+        """初始化重跑時不得以空白範本覆寫既有內容。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+            self.assertTrue(update_course_progress.initialize_progress(destination))
+            progress_path = destination / "docs/course-progress.md"
+            customized = progress_path.read_text(encoding="utf-8").replace(
+                "`not_started`",
+                "`completed`",
+                1,
+            )
+            progress_path.write_text(customized, encoding="utf-8")
+
+            self.assertFalse(update_course_progress.initialize_progress(destination))
+            self.assertEqual(
+                progress_path.read_text(encoding="utf-8"),
+                customized,
+            )
+
+    def test_progress_update_and_repeat_are_stable_for_both_phases(self) -> None:
+        """兩階段項目都能更新，相同內容重跑時安全略過。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+            update_course_progress.select_phase(
+                destination,
+                phase=1,
+                checked_date="2026-07-30",
+            )
+
+            first_changed = update_course_progress.update_progress(
+                destination=destination,
+                phase=1,
+                lesson=1,
+                status="local_ready",
+                local_version="本課提交",
+                remote_evidence="尚未推送",
+                template_status="validated",
+                next_checkpoint="等待推送確認",
+                checked_date="2026-07-30",
+            )
+            repeat_changed = update_course_progress.update_progress(
+                destination=destination,
+                phase=1,
+                lesson=1,
+                status="local_ready",
+                local_version="本課提交",
+                remote_evidence="尚未推送",
+                template_status="validated",
+                next_checkpoint="等待推送確認",
+                checked_date="2026-07-30",
+            )
+
             self.assertTrue(first_changed)
             self.assertFalse(repeat_changed)
+
+    def test_existing_phase_two_project_progress_stays_compatible(self) -> None:
+        """既有第二階段專案進度仍可不帶 phase 參數更新。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "activity-registration"
+            progress_path = destination / "docs/course-progress.md"
+            progress_path.parent.mkdir(parents=True)
+            progress_path.write_text(
+                "# 舊格式\n\n"
+                "- 最近檢查日期：2026-07-29\n\n"
+                "| 課次 | 狀態 | 本機版本 | 遠端證據 | 技能模板 | 下一個檢查點 |\n"
+                "|---|---|---|---|---|---|\n"
+                "| 2. Script Properties | `not_started` | — | — | `pending` | 驗證設定缺漏 |\n",
+                encoding="utf-8",
+            )
+
+            changed = update_course_progress.update_progress(
+                destination=destination,
+                lesson=2,
+                status="local_ready",
+                local_version="本課提交",
+                remote_evidence="尚未推送",
+                template_status="pending",
+                next_checkpoint="等待推送確認",
+                checked_date="2026-07-30",
+            )
+
+            self.assertTrue(changed)
             self.assertIn(
-                "| 2. Script Properties | `local_ready` | 本課提交 | "
-                "尚未推送 | `pending` | 等待推送確認 |",
-                content,
+                "| 2. Script Properties | `local_ready` |",
+                progress_path.read_text(encoding="utf-8"),
             )
 
     def test_private_values_and_invalid_states_are_refused(self) -> None:
         """網址、Email、長 ID 與未知狀態都不能寫入進度。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
-            destination = Path(root) / "project"
-            materialize_template.materialize(
-                "activity-registration/lesson-01",
+            destination = Path(root) / "learn-gas-course"
+            update_course_progress.select_phase(
                 destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
+                phase=1,
+                checked_date="2026-07-30",
             )
 
             unsafe_values = [
@@ -128,7 +196,8 @@ class UpdateCourseProgressTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "私人資料或秘密"):
                         update_course_progress.update_progress(
                             destination=destination,
-                            lesson=2,
+                            phase=1,
+                            lesson=1,
                             status="local_ready",
                             remote_evidence=unsafe_value,
                             checked_date="2026-07-30",
@@ -137,39 +206,32 @@ class UpdateCourseProgressTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "不支援的課程狀態"):
                 update_course_progress.update_progress(
                     destination=destination,
-                    lesson=2,
+                    phase=1,
+                    lesson=1,
                     status="almost_done",
                     checked_date="2026-07-30",
                 )
 
     def test_repository_destination_is_refused(self) -> None:
-        """進度工具不得把技能儲存庫本身誤當成學生專案。"""
+        """進度工具不得把技能儲存庫本身誤當成課程工作區。"""
         with self.assertRaisesRegex(ValueError, "不得位於 Learn-GAS"):
-            update_course_progress.update_progress(
-                destination=update_course_progress.REPOSITORY_ROOT,
-                lesson=2,
-                status="local_ready",
-                checked_date="2026-07-30",
+            update_course_progress.initialize_progress(
+                update_course_progress.REPOSITORY_ROOT
             )
 
-    def test_progress_symlink_outside_project_is_refused(self) -> None:
-        """課程進度捷徑指向專案外時不得跟隨寫入。"""
+    def test_progress_symlink_outside_workspace_is_refused(self) -> None:
+        """課程進度捷徑指向工作區外時不得跟隨寫入。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
             root_path = Path(root)
-            destination = root_path / "project"
+            destination = root_path / "learn-gas-course"
             docs_path = destination / "docs"
             docs_path.mkdir(parents=True)
             outside = root_path / "outside-progress.md"
             outside.write_text("不可修改\n", encoding="utf-8")
             (docs_path / "course-progress.md").symlink_to(outside)
 
-            with self.assertRaisesRegex(ValueError, "超出學生專案"):
-                update_course_progress.update_progress(
-                    destination=destination,
-                    lesson=2,
-                    status="local_ready",
-                    checked_date="2026-07-30",
-                )
+            with self.assertRaisesRegex(ValueError, "超出課程工作區"):
+                update_course_progress.initialize_progress(destination)
             self.assertEqual(outside.read_text(encoding="utf-8"), "不可修改\n")
 
 
