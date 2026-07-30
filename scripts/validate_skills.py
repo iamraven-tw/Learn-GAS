@@ -2175,7 +2175,9 @@ def validate_teaching_course() -> list[str]:
             "觸發條件",
             "檢查觸發器狀態",
             "不得放進 Sheets 選單",
-            "`PROCESSING_BATCH_SIZE=1`不是 Google 資源",
+            "本課不新增學員必填的指令碼屬性",
+            "不得再次要求",
+            "`PROCESSING_BATCH_SIZE`",
             "啟用表單提交自動處理",
             "啟用短暫時間處理",
             "停止第 7 課自動化",
@@ -2236,6 +2238,24 @@ def validate_teaching_course() -> list[str]:
         for fragment in obsolete_fragments:
             if fragment in content:
                 errors.append(f"{filename} 仍保留過時的收件邏輯：{fragment}")
+
+    lesson07 = (lessons_root / "lesson-07-triggers.md").read_text(
+        encoding="utf-8"
+    )
+    protocol = (
+        TEACHING_ROOT / "references" / "course-execution-protocol.md"
+    ).read_text(encoding="utf-8")
+    obsolete_batch_property_rules = [
+        "`PROCESSING_BATCH_SIZE=1`",
+        "| `PROCESSING_BATCH_SIZE` |",
+        "新增或更新\n   `PROCESSING_BATCH_SIZE",
+    ]
+    for fragment in obsolete_batch_property_rules:
+        if fragment in lesson07 or fragment in protocol:
+            errors.append(
+                "第 7 課仍把程式內建批次上限當成學員必填設定："
+                f"{fragment}"
+            )
 
     return errors
 

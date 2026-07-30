@@ -263,11 +263,13 @@ Agent 預設只用文字指出操作位置，不操作使用者的 UI。只有�
 | `FORM_ID` | 第 3 課 | 指定活動報名表單 | 否，但不公開 |
 | `DOC_TEMPLATE_ID` | 第 5 課 | 指定文件範本 | 否，但不公開 |
 | `OUTPUT_FOLDER_ID` | 第 5 課 | 指定測試輸出資料夾 | 否，但不公開 |
-| `PROCESSING_BATCH_SIZE` | 第 7 課 | 限制一次處理筆數 | 否 |
 | `WEBHOOK_TOKEN` | 第 8 課 | 驗證測試 Webhook | 是 |
 | `WEB_APP_URL` | 第 8 課 | 指定實際部署的 `/exec` 測試網址 | 否，但不寫入程式、紀錄檔(Log)或 Git |
 
 屬性名稱可以進入 Git；實際值不得進入原始碼、測試、紀錄檔(Log)或 Git。一般 Google 資源 URL／ID 等非敏感設定，若資源由 Agent 建立，Agent 必須在重新核對後直接於目前的私人教學對話提供可點擊網址、ID 所在的網址區段、可複製的完整 ID，以及逐欄填寫「指令碼屬性」的步驟；不得要求學生自己找網址或貼回來。若是使用者原有的資源，才由使用者主動提供 URL 給 Agent 協助擷取與整理。API Key、Token、密碼及其他敏感值不得貼進對話；Google 帳號密碼、OAuth access token 與 refresh token 永遠不得存入 Script Properties。
+
+第 7 課每次只處理一筆是程式內建的安全限制，不是學員設定；不得要求
+學員新增固定值用的 `PROCESSING_BATCH_SIZE`。
 
 ## 逐課教案
 
