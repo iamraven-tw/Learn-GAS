@@ -693,6 +693,10 @@ def validate_manifest_push_confirmation() -> list[str]:
             "第一次就使用互動式終端（具 TTY）",
             "以互動式終端重跑同一個一般 `clasp push`",
             "Apps Script API 或其他唯讀方式比對遠端檔案名稱與內容",
+            "`檔名.gs`與`檔名.js`逐一比較實際內容",
+            "遠端查驗命令必須設定遇錯即停",
+            "不得繼續輸出「逐檔比對通過」",
+            "不覆寫學生專案",
         ],
         DEBUGGING_ROOT / "references" / "debugging-workflow.md": [
             "只顯示`Skipping push`",
