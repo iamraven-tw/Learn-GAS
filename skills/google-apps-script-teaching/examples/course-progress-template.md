@@ -28,7 +28,7 @@
 | 第二階段 | 5. Docs／Drive | `not_started` | — | — | `validated` | 建立且不重複建立文件 |
 | 第二階段 | 6. Gmail 報名通知 | `not_started` | — | — | `validated` | 從報名資料真實寄出一封且不重複寄送 |
 | 第二階段 | 7. 觸發器 | `not_started` | — | — | `validated` | 驗證兩種真實觸發 |
-| 第二階段 | 8. Web App／Webhook | `not_started` | — | — | `pending` | 驗證實際網址與重送 |
+| 第二階段 | 8. Web App／Webhook | `not_started` | — | — | `validated` | 驗證實際網址與重送 |
 
 「技能模板」只記錄 Learn-GAS `templates/catalog.json` 中的公開模板狀態。第二階段課次只有完成全部驗收並沉澱完整累積程式後，才能由 `pending` 改為 `validated`。
 

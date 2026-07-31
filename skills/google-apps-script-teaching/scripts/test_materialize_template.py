@@ -377,6 +377,67 @@ class MaterializeTemplateTests(unittest.TestCase):
             self.assertIn("停止第 7 課自動化", menu_source)
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
 
+    def test_activity_registration_lesson08_can_copy_and_repeat(self) -> None:
+        """第 8 課累積模板包含安全 Web App 與 Webhook 去重。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
+            destination = Path(root) / "project"
+            first_plan = materialize_template.materialize(
+                "activity-registration/lesson-08",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            repeat_plan = materialize_template.materialize(
+                "activity-registration/lesson-08",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+
+            expected_files = {
+                ".claspignore",
+                "src/00_Log.gs",
+                "src/00_Menu.gs",
+                "src/01_Sheets.gs",
+                "src/02_Config.gs",
+                "src/03_Forms.gs",
+                "src/04_Batch.gs",
+                "src/05_Documents.gs",
+                "src/06_Gmail.gs",
+                "src/07_Triggers.gs",
+                "src/08_WebApp.gs",
+                "src/appsscript.json",
+            }
+            actual_files = {
+                path.relative_to(destination).as_posix()
+                for path in destination.rglob("*")
+                if path.is_file()
+            }
+            web_app_source = (destination / "src/08_WebApp.gs").read_text(
+                encoding="utf-8"
+            )
+            menu_source = (destination / "src/00_Menu.gs").read_text(
+                encoding="utf-8"
+            )
+            manifest = json.loads(
+                (destination / "src/appsscript.json").read_text(
+                    encoding="utf-8"
+                )
+            )
+
+            self.assertTrue(first_plan)
+            self.assertEqual(actual_files, expected_files)
+            self.assertIn("function doGet(e)", web_app_source)
+            self.assertIn("function doPost(e)", web_app_source)
+            self.assertIn("SpreadsheetApp.openById", web_app_source)
+            self.assertIn("DUPLICATE", web_app_source)
+            self.assertNotIn("runLesson08RemoteTests", menu_source)
+            self.assertIn(
+                "https://www.googleapis.com/auth/script.external_request",
+                manifest["oauthScopes"],
+            )
+            self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
+
     def test_different_existing_file_is_refused(self) -> None:
         """目的檔案內容不同時不得覆寫。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
@@ -398,10 +459,14 @@ class MaterializeTemplateTests(unittest.TestCase):
         """尚未完成驗收的第二階段模板不得發放。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
-                materialize_template.materialize(
-                    "activity-registration/lesson-08",
+                materialize_template.build_copy_plan(
+                    {
+                        "id": "activity-registration/test-pending",
+                        "status": "pending",
+                        "sourceRoot": "activity-registration/lesson-08",
+                        "files": [],
+                    },
                     Path(root) / "project",
-                    dry_run=False,
                     replace_clasp_bootstrap=False,
                 )
 

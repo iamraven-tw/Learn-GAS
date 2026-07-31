@@ -201,7 +201,23 @@
     {
       "id": "activity-registration/lesson-08",
       "displayName": "活動報名與通知系統第 8 課累積快照",
-      "status": "pending"
+      "status": "validated",
+      "sourceCommit": "cc343c8",
+      "sourceRoot": "activity-registration/lesson-08",
+      "files": [
+        ".claspignore",
+        "src/00_Log.gs",
+        "src/00_Menu.gs",
+        "src/01_Sheets.gs",
+        "src/02_Config.gs",
+        "src/03_Forms.gs",
+        "src/04_Batch.gs",
+        "src/05_Documents.gs",
+        "src/06_Gmail.gs",
+        "src/07_Triggers.gs",
+        "src/08_WebApp.gs",
+        "src/appsscript.json"
+      ]
     }
   ]
 }
