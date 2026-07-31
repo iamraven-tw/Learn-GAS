@@ -2,7 +2,7 @@
 
 ## 本課成果
 
-使用者會親自部署一個公開測試 Web App，以實際 `/exec` 網址查看系統狀態；取得確認後，由 Agent 執行 Apps Script 測試入口，對該網址送出四個真實 POST，驗證正常、錯誤與重送情境。使用者只需查看 UI 與結果，不必逐項操作測試函式。試算表只新增一筆假資料，完成後封存公開測試 deployment。
+使用者會親自部署一個公開測試 Web App，以實際 `/exec` 網址查看系統狀態；取得確認後，由 Agent 使用本機安全測試工具對該網址送出四個真實 POST，驗證正常、錯誤與重送情境。使用者只需查看 UI 與結果，不必逐項操作測試函式。試算表只新增一筆假資料，完成後封存公開測試 deployment。
 
 ## 課前簡介（Agent 必須先說）
 
@@ -55,6 +55,7 @@
   3. 一筆包含真實測試 Token 的有效假資料。
   4. 使用相同 `requestId` 重送有效假資料。
 - 遠端測試只記錄回應的 `ok`、`code` 與中文說明，不記錄 URL、Token 或完整請求本文。
+- 網頁應用程式(Web App)部署不是可執行 API 部署，不能預設透過 `clasp run` 呼叫 `runLesson08RemoteTests()`。正常教學路徑由 Agent 在取得確認後執行技能包的 `scripts/run_lesson08_webhook_tests.py`；網址與臨時教學密語都使用隱藏輸入，不出現在命令、終端輸出或檔案。`runLesson08RemoteTests()`保留為 Apps Script 內部除錯入口，不交給學生操作，也不為它另外建立可執行 API 部署。
 
 `doGet` 與 `doPost` 會出現在函式選單，但它們只供實際 Web App 呼叫。Agent 必須提醒使用者不要在編輯器手動選擇這兩個函式。
 
@@ -106,7 +107,7 @@ Agent 同時告訴學生，正式使用或想更換密語時可以採用下列�
 1. 推送到Apps Script(clasp push)：只更新程式，不部署，也不送出
    HTTP 請求。
 2. 建立公開 deployment：顯示執行身分、匿名存取、資料範圍與公開風險，再由使用者操作 UI。
-3. 實際遠端測試：顯示將送出四個 POST、假資料欄位及預期只新增一筆；取得使用者確認後由 Agent 執行測試入口。
+3. 實際遠端測試：顯示將送出四個 POST、假資料欄位及預期只新增一筆；取得使用者確認後由 Agent 執行本機安全測試工具，不使用 `clasp run`，也不新增可執行 API 部署。
 4. 封存 deployment：全部驗收完成後取得確認，再由使用者操作 UI。
 
 每個確認只適用於當次摘要。未獲確認不得推送、部署、更新 deployment、送出實際 POST 或封存 deployment。
@@ -126,7 +127,7 @@ Agent 同時告訴學生，正式使用或想更換密語時可以採用下列�
 7. 使用者將 `/exec` URL 貼給 Agent；Agent 說明結構後，使用者親自在指令碼屬性新增 `WEB_APP_URL`。
 8. 回到試算表再次選擇「活動報名工具」→「檢查系統設定」，預期顯示「準備遠端測試」，不顯示 Token 或 URL。
 9. 使用者在瀏覽器開啟 `/exec` URL，確認看到 `READY` 與繁體中文狀態。
-10. Agent 顯示四個實際 POST 的欄位與預期結果，取得使用者確認後執行 `runLesson08RemoteTests`。預期依序得到 `INVALID_JSON`、`INVALID_TOKEN`、`OK`、`DUPLICATE`；若有效測試資料已存在，正常請求也可回傳 `DUPLICATE`，但資料總數不得增加。
+10. Agent 顯示四個實際 POST 的欄位與預期結果，取得使用者確認後執行 `scripts/run_lesson08_webhook_tests.py`。工具以隱藏輸入取得網址與臨時教學密語，預期依序得到 `INVALID_JSON`、`INVALID_TOKEN`、`OK`、`DUPLICATE`；若有效測試資料已存在，正常請求也可回傳 `DUPLICATE`，但資料總數不得增加。
 11. 使用者到試算表確認同一個教學 `requestId` 只有一筆資料。
 12. 使用者到左側「執行項目」查看實際 GET 與 POST 的背景執行結果。
 13. Agent 取得封存確認後，使用者點擊「部署」→「管理部署作業」，選取本課公開 deployment，點擊「封存部署作業」。看到 `確定要封存「部署名稱」部署作業嗎？` 後，確認目標正確再點擊「封存」。

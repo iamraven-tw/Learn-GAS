@@ -1737,6 +1737,11 @@ def validate_teaching_course() -> list[str]:
     examples = (
         TEACHING_ROOT / "references" / "teaching-examples.md"
     ).read_text(encoding="utf-8")
+    lesson08_agent_tool = (
+        TEACHING_ROOT
+        / "scripts"
+        / "run_lesson08_webhook_tests.py"
+    ).read_text(encoding="utf-8")
     ui_terms = (
         TEACHING_ROOT / "references" / "apps-script-ui-zh-tw.md"
     ).read_text(encoding="utf-8")
@@ -1802,6 +1807,40 @@ def validate_teaching_course() -> list[str]:
         for fragment in fragments:
             if fragment not in content:
                 errors.append(f"{label}缺少課程簡介關卡：{fragment}")
+
+    lesson08_agent_tool_checks = {
+        "教學技能入口": (
+            teaching_skill,
+            [
+                "網頁應用程式(Web App)部署不等同可執行 API 部署",
+                "不得預設使用 `clasp run`",
+                "scripts/run_lesson08_webhook_tests.py",
+            ],
+        ),
+        "教學執行協定": (
+            protocol,
+            [
+                "使用 `scripts/run_lesson08_webhook_tests.py` 的隱藏輸入",
+                "不得預設使用 `clasp run`",
+                "把測試函式交給學生執行",
+            ],
+        ),
+        "第 8 課 Agent 測試工具": (
+            lesson08_agent_tool,
+            [
+                "getpass",
+                "LESSON08-DEMO-REQUEST-001",
+                "INVALID_JSON",
+                "INVALID_TOKEN",
+                "DUPLICATE",
+                "不含網址、密語或原始本文",
+            ],
+        ),
+    }
+    for label, (content, fragments) in lesson08_agent_tool_checks.items():
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(f"{label}缺少安全遠端測試規則：{fragment}")
 
     expected_beginner_intro_count = 5
     actual_beginner_intro_count = beginner_path.count(
@@ -2271,6 +2310,9 @@ def validate_teaching_course() -> list[str]:
             "SpreadsheetApp.openById()",
             "Web App 執行時綁定檔案特殊方法不可用",
             "完整試算表權限",
+            "scripts/run_lesson08_webhook_tests.py",
+            "不能預設透過 `clasp run`",
+            "不為它另外建立可執行 API 部署",
         ],
     }
     common_fragments = [
