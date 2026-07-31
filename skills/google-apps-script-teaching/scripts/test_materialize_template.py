@@ -14,6 +14,48 @@ import materialize_template
 class MaterializeTemplateTests(unittest.TestCase):
     """覆蓋正常複製、重跑與安全拒絕。"""
 
+    def assert_destination_matches_template(
+        self,
+        destination: Path,
+        template_id: str,
+    ) -> None:
+        """確認學生專案的受控檔案完整等於指定模板快照。"""
+        catalog = materialize_template.load_catalog()
+        template = materialize_template.find_template(catalog, template_id)
+        _, source_files = materialize_template.validate_template(template)
+        actual_files = materialize_template.controlled_destination_files(
+            destination.resolve()
+        )
+
+        self.assertEqual(set(actual_files), set(source_files))
+        for relative, source in source_files.items():
+            self.assertEqual(
+                actual_files[relative].read_bytes(),
+                source.read_bytes(),
+                relative.as_posix(),
+            )
+
+    def materialize_activity_lesson(
+        self,
+        destination: Path,
+        lesson_number: int,
+    ) -> list[tuple[Path | None, Path, str]]:
+        """依正式順序把第二階段專案準備到指定課次。"""
+        plan = materialize_template.materialize(
+            "activity-registration/lesson-01",
+            destination,
+            dry_run=False,
+            replace_clasp_bootstrap=False,
+        )
+        for current_lesson in range(2, lesson_number + 1):
+            plan = materialize_template.upgrade_materialized_template(
+                f"activity-registration/lesson-{current_lesson - 1:02d}",
+                f"activity-registration/lesson-{current_lesson:02d}",
+                destination,
+                dry_run=False,
+            )
+        return plan
+
     def test_validated_template_can_copy_and_repeat(self) -> None:
         """已驗收模板可以複製，重跑時只略過相同內容。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
@@ -82,17 +124,12 @@ class MaterializeTemplateTests(unittest.TestCase):
         """第 2 課累積模板包含設定檢查，重跑時不覆寫相同內容。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             destination = Path(root) / "project"
-            first_plan = materialize_template.materialize(
+            first_plan = self.materialize_activity_lesson(destination, 2)
+            repeat_plan = materialize_template.upgrade_materialized_template(
+                "activity-registration/lesson-01",
                 "activity-registration/lesson-02",
                 destination,
                 dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            repeat_plan = materialize_template.materialize(
-                "activity-registration/lesson-02",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
             )
 
             expected_files = {
@@ -126,17 +163,12 @@ class MaterializeTemplateTests(unittest.TestCase):
         """第 3 課累積模板包含 Forms 程式，重跑時不覆寫相同內容。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             destination = Path(root) / "project"
-            first_plan = materialize_template.materialize(
+            first_plan = self.materialize_activity_lesson(destination, 3)
+            repeat_plan = materialize_template.upgrade_materialized_template(
+                "activity-registration/lesson-02",
                 "activity-registration/lesson-03",
                 destination,
                 dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            repeat_plan = materialize_template.materialize(
-                "activity-registration/lesson-03",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
             )
 
             expected_files = {
@@ -171,17 +203,12 @@ class MaterializeTemplateTests(unittest.TestCase):
         """第 4 課累積模板包含批次與選單，重跑時不覆寫相同內容。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             destination = Path(root) / "project"
-            first_plan = materialize_template.materialize(
+            first_plan = self.materialize_activity_lesson(destination, 4)
+            repeat_plan = materialize_template.upgrade_materialized_template(
+                "activity-registration/lesson-03",
                 "activity-registration/lesson-04",
                 destination,
                 dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            repeat_plan = materialize_template.materialize(
-                "activity-registration/lesson-04",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
             )
 
             expected_files = {
@@ -217,17 +244,12 @@ class MaterializeTemplateTests(unittest.TestCase):
         """第 5 課累積模板包含文件功能，重跑時不覆寫相同內容。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             destination = Path(root) / "project"
-            first_plan = materialize_template.materialize(
+            first_plan = self.materialize_activity_lesson(destination, 5)
+            repeat_plan = materialize_template.upgrade_materialized_template(
+                "activity-registration/lesson-04",
                 "activity-registration/lesson-05",
                 destination,
                 dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            repeat_plan = materialize_template.materialize(
-                "activity-registration/lesson-05",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
             )
 
             expected_files = {
@@ -268,17 +290,12 @@ class MaterializeTemplateTests(unittest.TestCase):
         """第 6 課累積模板包含安全寄信與重設入口。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             destination = Path(root) / "project"
-            first_plan = materialize_template.materialize(
+            first_plan = self.materialize_activity_lesson(destination, 6)
+            repeat_plan = materialize_template.upgrade_materialized_template(
+                "activity-registration/lesson-05",
                 "activity-registration/lesson-06",
                 destination,
                 dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            repeat_plan = materialize_template.materialize(
-                "activity-registration/lesson-06",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
             )
 
             expected_files = {
@@ -330,17 +347,12 @@ class MaterializeTemplateTests(unittest.TestCase):
         """第 7 課累積模板包含可控觸發器與單次處理保護。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             destination = Path(root) / "project"
-            first_plan = materialize_template.materialize(
+            first_plan = self.materialize_activity_lesson(destination, 7)
+            repeat_plan = materialize_template.upgrade_materialized_template(
+                "activity-registration/lesson-06",
                 "activity-registration/lesson-07",
                 destination,
                 dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            repeat_plan = materialize_template.materialize(
-                "activity-registration/lesson-07",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
             )
 
             expected_files = {
@@ -381,17 +393,12 @@ class MaterializeTemplateTests(unittest.TestCase):
         """第 8 課累積模板包含安全 Web App 與 Webhook 去重。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-template-test-") as root:
             destination = Path(root) / "project"
-            first_plan = materialize_template.materialize(
+            first_plan = self.materialize_activity_lesson(destination, 8)
+            repeat_plan = materialize_template.upgrade_materialized_template(
+                "activity-registration/lesson-07",
                 "activity-registration/lesson-08",
                 destination,
                 dry_run=False,
-                replace_clasp_bootstrap=False,
-            )
-            repeat_plan = materialize_template.materialize(
-                "activity-registration/lesson-08",
-                destination,
-                dry_run=False,
-                replace_clasp_bootstrap=False,
             )
 
             expected_files = {
@@ -437,6 +444,231 @@ class MaterializeTemplateTests(unittest.TestCase):
                 manifest["oauthScopes"],
             )
             self.assertTrue(all(action == "略過" for _, _, action in repeat_plan))
+
+    def test_activity_registration_can_upgrade_lesson01_through_lesson08(
+        self,
+    ) -> None:
+        """第二階段能從第 1 課逐課受控升級到第 8 課並安全重跑。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-upgrade-test-") as root:
+            destination = Path(root) / "project"
+            materialize_template.materialize(
+                "activity-registration/lesson-01",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            self.assert_destination_matches_template(
+                destination,
+                "activity-registration/lesson-01",
+            )
+
+            for lesson_number in range(2, 9):
+                previous_id = (
+                    f"activity-registration/lesson-{lesson_number - 1:02d}"
+                )
+                target_id = f"activity-registration/lesson-{lesson_number:02d}"
+                plan = materialize_template.upgrade_materialized_template(
+                    previous_id,
+                    target_id,
+                    destination,
+                    dry_run=False,
+                )
+                repeat_plan = materialize_template.upgrade_materialized_template(
+                    previous_id,
+                    target_id,
+                    destination,
+                    dry_run=False,
+                )
+
+                self.assertTrue(
+                    any(action in {"新增", "升級"} for _, _, action in plan)
+                )
+                self.assertTrue(
+                    all(action == "略過" for _, _, action in repeat_plan)
+                )
+                self.assert_destination_matches_template(destination, target_id)
+
+    def test_activity_later_lesson_cannot_be_copied_directly(self) -> None:
+        """第 2 至第 8 課必須沿相鄰快照升級，不得直接具現化。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-upgrade-test-") as root:
+            destination = Path(root) / "project"
+            with self.assertRaisesRegex(ValueError, "不得直接複製"):
+                materialize_template.materialize(
+                    "activity-registration/lesson-02",
+                    destination,
+                    dry_run=False,
+                    replace_clasp_bootstrap=False,
+                )
+            self.assertFalse(destination.exists())
+
+    def test_activity_upgrade_refuses_modified_previous_file_before_writing(
+        self,
+    ) -> None:
+        """前課受控檔案遭修改時，整次升級在新增檔案前停止。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-upgrade-test-") as root:
+            destination = Path(root) / "project"
+            materialize_template.materialize(
+                "activity-registration/lesson-01",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            modified = destination / "src/00_Menu.gs"
+            modified.write_text("// 學員自行修改\n", encoding="utf-8")
+
+            with self.assertRaisesRegex(FileExistsError, "已有不同內容"):
+                materialize_template.upgrade_materialized_template(
+                    "activity-registration/lesson-01",
+                    "activity-registration/lesson-02",
+                    destination,
+                    dry_run=False,
+                )
+
+            self.assertEqual(
+                modified.read_text(encoding="utf-8"),
+                "// 學員自行修改\n",
+            )
+            self.assertFalse((destination / "src/02_Config.gs").exists())
+
+    def test_activity_upgrade_refuses_extra_source_file_before_writing(
+        self,
+    ) -> None:
+        """src 出現前課快照以外的檔案時不得猜測合併。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-upgrade-test-") as root:
+            destination = Path(root) / "project"
+            materialize_template.materialize(
+                "activity-registration/lesson-01",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            custom_file = destination / "src/UserCustom.gs"
+            custom_file.write_text("// 學員自訂功能\n", encoding="utf-8")
+
+            with self.assertRaisesRegex(FileExistsError, "快照以外"):
+                materialize_template.upgrade_materialized_template(
+                    "activity-registration/lesson-01",
+                    "activity-registration/lesson-02",
+                    destination,
+                    dry_run=False,
+                )
+
+            self.assertTrue(custom_file.is_file())
+            self.assertFalse((destination / "src/02_Config.gs").exists())
+
+    def test_activity_upgrade_refuses_missing_previous_file_before_writing(
+        self,
+    ) -> None:
+        """前課受控檔案缺少時不得升級或補猜內容。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-upgrade-test-") as root:
+            destination = Path(root) / "project"
+            materialize_template.materialize(
+                "activity-registration/lesson-01",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            missing_file = destination / "src/01_Sheets.gs"
+            missing_file.unlink()
+
+            with self.assertRaisesRegex(FileExistsError, "缺少前課受控檔案"):
+                materialize_template.upgrade_materialized_template(
+                    "activity-registration/lesson-01",
+                    "activity-registration/lesson-02",
+                    destination,
+                    dry_run=False,
+                )
+
+            self.assertFalse(missing_file.exists())
+            self.assertFalse((destination / "src/02_Config.gs").exists())
+
+    def test_activity_upgrade_dry_run_does_not_write(self) -> None:
+        """受控升級預覽只回報計畫，不變更前課專案。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-upgrade-test-") as root:
+            destination = Path(root) / "project"
+            materialize_template.materialize(
+                "activity-registration/lesson-01",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+            plan = materialize_template.upgrade_materialized_template(
+                "activity-registration/lesson-01",
+                "activity-registration/lesson-02",
+                destination,
+                dry_run=True,
+            )
+
+            self.assertTrue(
+                any(action in {"新增", "升級"} for _, _, action in plan)
+            )
+            self.assert_destination_matches_template(
+                destination,
+                "activity-registration/lesson-01",
+            )
+
+    def test_activity_upgrade_refuses_skipped_or_backward_lesson(self) -> None:
+        """第二階段不得跳課或倒退套用快照。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-upgrade-test-") as root:
+            destination = Path(root) / "project"
+            materialize_template.materialize(
+                "activity-registration/lesson-01",
+                destination,
+                dry_run=False,
+                replace_clasp_bootstrap=False,
+            )
+
+            with self.assertRaisesRegex(ValueError, "只能依序升級相鄰課次"):
+                materialize_template.upgrade_materialized_template(
+                    "activity-registration/lesson-01",
+                    "activity-registration/lesson-03",
+                    destination,
+                    dry_run=False,
+                )
+            with self.assertRaisesRegex(ValueError, "只能依序升級相鄰課次"):
+                materialize_template.upgrade_materialized_template(
+                    "activity-registration/lesson-02",
+                    "activity-registration/lesson-01",
+                    destination,
+                    dry_run=False,
+                )
+            self.assertFalse((destination / "src/02_Config.gs").exists())
+            self.assertFalse((destination / "src/03_Forms.gs").exists())
+
+    def test_activity_upgrade_refuses_pending_snapshot(self) -> None:
+        """前課或目標課尚未驗收時均不得進入升級。"""
+        catalog = materialize_template.load_catalog()
+        previous = dict(
+            materialize_template.find_template(
+                catalog,
+                "activity-registration/lesson-01",
+            )
+        )
+        target = dict(
+            materialize_template.find_template(
+                catalog,
+                "activity-registration/lesson-02",
+            )
+        )
+
+        with tempfile.TemporaryDirectory(prefix="learn-gas-upgrade-test-") as root:
+            destination = Path(root) / "project"
+            target["status"] = "pending"
+            with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
+                materialize_template.build_upgrade_plan(
+                    previous,
+                    target,
+                    destination,
+                )
+
+            target["status"] = "validated"
+            previous["status"] = "pending"
+            with self.assertRaisesRegex(ValueError, "尚未完成驗收"):
+                materialize_template.build_upgrade_plan(
+                    previous,
+                    target,
+                    destination,
+                )
 
     def test_different_existing_file_is_refused(self) -> None:
         """目的檔案內容不同時不得覆寫。"""

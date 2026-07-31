@@ -1514,6 +1514,15 @@ def validate_template_materializer() -> list[str]:
         "filecmp.cmp",
         "inspect_clasp_bootstrap",
         "--replace-clasp-bootstrap",
+        "build_upgrade_plan",
+        "upgrade_materialized_template",
+        "--upgrade-from",
+        "第二階段第 2 至第 8 課不得直接複製",
+        "第二階段只能依序升級相鄰課次",
+        "學生專案的前課檔案已有不同內容，不會升級",
+        "學生專案含有前課快照以外的受控檔案，不會升級",
+        "累積模板不得移除前課檔案",
+        "files_match_snapshot",
         "src 已有非 clasp 初始檔案，不會取代",
         "Code.gs 不是可辨識的 clasp 空白初始函式",
         "appsscript.json 已有非初始設定，不會取代",
@@ -1521,6 +1530,7 @@ def validate_template_materializer() -> list[str]:
         "--dry-run",
         "--destination 必須使用絕對路徑",
         "[成功] 模板處理完成",
+        "[成功] 模板升級完成",
         "[失敗] 無法建立教學模板",
     ]
     return [
@@ -1750,6 +1760,12 @@ def validate_teaching_course() -> list[str]:
         / "examples"
         / "course-progress-template.md"
     ).read_text(encoding="utf-8")
+    templates_readme = (TEACHING_ROOT / "templates" / "README.md").read_text(
+        encoding="utf-8"
+    )
+    activity_templates_readme = (
+        TEACHING_ROOT / "templates" / "activity-registration" / "README.md"
+    ).read_text(encoding="utf-8")
     errors: list[str] = []
 
     intro_contract_checks = {
@@ -1935,6 +1951,8 @@ def validate_teaching_course() -> list[str]:
                 "scripts/update_course_progress.py",
                 "不得依教案重新生成同一套業務程式",
                 "第一階段五個案例已有完整 `validated` 模板",
+                "第二階段第 2 至第 8 課必須以 `--upgrade-from`",
+                "整項檢查通過前不得寫入",
             ],
         ),
         "教學工作流程": (
@@ -1953,6 +1971,8 @@ def validate_teaching_course() -> list[str]:
                 "每課完成後直接開始下一課",
                 "GoogleAppsScript/learn-gas-course",
                 "scripts/update_course_progress.py",
+                "從相鄰前課快照受控升級",
+                "已完整升級的相同命令可安全重跑並略過",
             ],
         ),
         "學習路徑": (
@@ -1981,6 +2001,8 @@ def validate_teaching_course() -> list[str]:
                 "templates/activity-registration/lesson-XX",
                 "完成第 8 課前不得切換階段或跳過未完成課次",
                 "Agent 直接開始下一課",
+                "只從相鄰前課快照受控升級",
+                "任何寫入前證明目前專案完整符合前課快照",
             ],
         ),
         "生活應用入門課程": (
@@ -1993,6 +2015,24 @@ def validate_teaching_course() -> list[str]:
                 "第一階段五個案例各自獨立",
                 "讓學員自由選擇任一未完成案例",
                 "不自動指定下一個",
+            ],
+        ),
+        "教學模板說明": (
+            templates_readme,
+            [
+                "--upgrade-from activity-registration/lesson-01",
+                "任何寫入前停止",
+                "不會猜測合併、刪除學員內容或跳課",
+                "第 1 至第 8 課連續升級",
+            ],
+        ),
+        "第二階段模板說明": (
+            activity_templates_readme,
+            [
+                "一般學習流程一律從第 1 課快照開始",
+                "scripts/materialize_template.py --upgrade-from",
+                "從相鄰前課依序升級",
+                "不會覆寫、刪除、猜測合併或重新生成程式",
             ],
         ),
     }
@@ -2421,6 +2461,9 @@ def validate_project_policy() -> list[str]:
             "專案品質標準",
             "設定函式與檢查函式",
             "google-apps-script-debugging",
+            "第二階段第 2 至第 8 課必須以 `--upgrade-from`",
+            "任何修改、缺檔、額外 `src/` 檔案",
+            "不得覆寫、刪除、手動合併或重新生成業務程式",
         ],
         PROJECT_ROOT / "references" / "project-mode-workflows.md": [
             "建立實際專案",

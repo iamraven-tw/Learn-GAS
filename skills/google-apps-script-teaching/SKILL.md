@@ -17,7 +17,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 4. 讀取 [教學工作流程](references/teaching-workflow.md)、[生活應用入門課程](references/beginner-application-path.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
 5. 選擇第二階段時讀取 [教學執行協定](references/course-execution-protocol.md)，依實際證據確認目前課次；第一階段只讀生活應用入門課程。
 6. 第二階段只讀取目前課次對應的 `references/lessons/lesson-*.md`；不要一次載入或展示八課內容。
-7. 讀取 [教學程式模板](templates/README.md)與 `templates/catalog.json`。目前案例或課次已有 `validated` 模板時，必須使用 `scripts/materialize_template.py` 取用，不得依教案重新生成同一套業務程式。
+7. 讀取 [教學程式模板](templates/README.md)與 `templates/catalog.json`。目前案例或課次已有 `validated` 模板時，必須使用 `scripts/materialize_template.py` 取用，不得依教案重新生成同一套業務程式。第一階段案例與第二階段第 1 課使用一般複製；第二階段第 2 至第 8 課必須以 `--upgrade-from` 從相鄰前課受控升級，不得直接覆寫、手動合併或跳課。
 8. Git、`clasp`、Apps Script API、OAuth、建立遠端試算表、`clasp push`、觸發器與部署，由 `google-apps-script-project-development` 執行。
 9. 課程涉及信封、標籤、證書或其他 Google Docs 固定版面時，使用 `google-docs-layout` 完成版面設計與實際文件驗收。
 10. 遇到程式錯誤、測試失敗、異常結果、觸發器失敗或部署問題，立即使用 `google-apps-script-debugging`，修正並通過回歸測試後才回到本課。
@@ -27,6 +27,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 - 這是 Agent-first 課程：Agent 優先取用技能包內已驗收的程式模板，並負責測試、繁體中文註解與紀錄檔(Log)；不要求初學者手寫、貼上或重新生成程式。
 - 第一階段與第二階段可在開始前自由選擇，不把第一階段設為第二階段的先修課。第一階段是五個各自獨立的完整案例，學員可自由選擇任一未完成案例；完成一個案例後再次讓學員選擇，不自動指定下一個。第二階段是同一個逐課累積專案，後一課沿用前一課成果；學員一旦進入，Agent 依序完成第 1 至第 8 課，每課完成後直接開始下一課，不詢問是否繼續或切換。只有中斷、遠端建立、`clasp push`、觸發器、部署等既定確認點才暫停。
 - 第一階段五個案例已有完整 `validated` 模板，必須直接取用。第二階段某課尚為 `pending` 時，只有維護 Learn-GAS 來源儲存庫的流程可以實作一次；完成工程測試、使用者 UI 驗收與收尾檢查點後，立即把當時完整累積程式沉澱為該課模板。一般學習者不得使用未驗收草稿。
+- 第二階段的模板升級由工具先證明學生專案完整符合相鄰前課快照，再更新有變動的受控檔案並加入本課新檔案；整項檢查通過前不得寫入。前課檔案被修改、缺少，`src/` 出現快照外檔案、目標課未驗收或課次不相鄰時，Agent 必須停止並說明衝突，不得猜測保留哪一版、刪除學員內容或現場重寫業務程式。同一升級命令重跑時必須安全略過。
 - 一律把使用者視為完全沒有程式語言基礎的普通人。使用短句、白話與具體畫面說明，一次只給一個操作，不長篇解釋。
 - 每個第一階段案例與第二階段課次都有「課程簡介關卡」。Agent 必須在遠端建立摘要、Script Properties 填寫、`clasp push` 確認、授權或學生 UI 操作之前，先用白話說清楚：這課要解決什麼、完成後看得到什麼、它在真實工作流程中的用途、Agent 與學生各自要做什麼，以及如何驗收。第二階段另要說明本課如何沿用前課成果。簡介不是額外確認點，說明完就依原本的遠端操作邊界繼續。
 - 課程若需要資源 ID 或其他設定，課程簡介還要先說明每個資源是誰在何時建立或從哪裡沿用、程式為什麼需要它，以及為什麼把設定放在 Script Properties。若是 Google 資源 ID，再說明它像資源的「門牌號碼」、位於哪一種網址區段；之後才可列出屬性名稱、實際值或填寫步驟。不得因資源已建立、程式已推送或學員已回覆「設定完成」而省略這段原因。

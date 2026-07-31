@@ -124,7 +124,7 @@ Agent 在獨立課程工作區的 `docs/course-progress.md` 只記錄不含私�
 Agent：
 
 1. 檢查 Git 狀態與上一課成果。
-2. 查 `templates/catalog.json`。目前課次已有 `validated` 累積快照時，使用 `scripts/materialize_template.py` 直接取用；不得依教案重新生成。
+2. 查 `templates/catalog.json`。第 1 課已有 `validated` 累積快照時，使用 `scripts/materialize_template.py` 一般複製；第 2 至第 8 課使用同一工具的 `--upgrade-from`，只從相鄰前課快照受控升級。工具必須在任何寫入前證明目前專案完整符合前課快照；檔案遭修改、缺少、出現快照外 `src/` 檔案、目標未驗收或課次不相鄰時立即停止。不得覆寫學員內容、手動合併、跳課或依教案重新生成。
 3. 目前課次仍為 `pending` 時，只有使用者明確要求維護 Learn-GAS 來源儲存庫，才只修改本課需要的程式、測試與文件；一般學習流程必須停止並回報模板尚未發布。
 4. 確認統一課程進度已由選階段流程建立；已有進度時不得用空白範本覆寫。
 5. 加入必要的繁體中文註解。
