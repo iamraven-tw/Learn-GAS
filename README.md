@@ -98,6 +98,17 @@ Learn-GAS 把這些工作重新分配：
 
 ## 安裝與開始使用
 
+### 取得專案
+
+如果不使用版本控制工具(Git)，可以在 GitHub 頁面選擇 `Code` → `Download ZIP`，下載並解壓縮完整專案。
+
+如果已安裝 Git，可以把 GitHub 上的專案完整複製到本機：
+
+```bash
+git clone https://github.com/iamraven-tw/Learn-GAS.git
+cd Learn-GAS
+```
+
 ### 最短使用流程
 
 1. 下載或複製本儲存庫，並用 Claude Code、Codex 或 Antigravity 開啟儲存庫根目錄。
@@ -142,6 +153,7 @@ Learn-GAS 預設採使用者層級的全域安裝，因為學員專案必須與�
 ```text
 .
 ├── README.md
+├── LICENSE
 ├── INSTALL.md
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -219,6 +231,18 @@ python3 scripts/validate_skills.py
 - [OpenAI Codex：Skills](https://developers.openai.com/codex/skills)
 - [Google Antigravity：Agent Skills](https://antigravity.google/docs/skills)
 
-## 授權狀態
+## 使用、修改與貢獻
 
-本儲存庫目前尚未加入 `LICENSE`。公開放在 GitHub 上不等於自動授權他人修改、散布或再利用；正式對外發布前，專案維護者仍需選擇並加入合適的授權條款。
+Learn-GAS 是公開專案。任何人都可以下載、使用、修改及散布，也可以建立自己的副本(Fork)，再透過變更提案(Pull Request)分享改善內容。
+
+個人 Apps Script 專案、Google 帳號設定與私人資料不需要公開，也不應提交回 Learn-GAS 儲存庫。
+
+## 非官方聲明
+
+Learn-GAS 是獨立的社群專案，並非 Google、Anthropic 或 OpenAI 的官方產品，也未獲得這些公司背書。Google Apps Script、Claude Code、Codex、Antigravity 及其他產品名稱與商標均屬其各自權利人所有。
+
+## 授權
+
+本專案採用 [MIT License](LICENSE)。任何人都可以使用、複製、修改、合併、發布及散布本專案，也可以用於私人或商業用途；再散布時必須保留原始著作權與授權聲明。
+
+Copyright (c) 2026 iamraven-tw

@@ -34,6 +34,7 @@ def validate_required_files() -> list[str]:
         REPOSITORY_ROOT / "INSTALL.md",
         REPOSITORY_ROOT / "AGENTS.md",
         REPOSITORY_ROOT / "CLAUDE.md",
+        REPOSITORY_ROOT / "LICENSE",
         REPOSITORY_ROOT / ".gitignore",
         LEARNER_TERMINOLOGY_PATH,
         TEACHING_ROOT / "SKILL.md",
@@ -93,6 +94,39 @@ def validate_required_files() -> list[str]:
         for path in required_files
         if not path.is_file()
     ]
+
+
+def validate_public_license() -> list[str]:
+    """確認公開儲存庫使用已核准的 MIT 授權及著作權名稱。"""
+    errors: list[str] = []
+    license_path = REPOSITORY_ROOT / "LICENSE"
+    readme_path = REPOSITORY_ROOT / "README.md"
+
+    if license_path.is_file():
+        license_content = license_path.read_text(encoding="utf-8")
+        for fragment in [
+            "MIT License",
+            "Copyright (c) 2026 iamraven-tw",
+            "Permission is hereby granted, free of charge",
+        ]:
+            if fragment not in license_content:
+                errors.append(f"LICENSE 缺少必要內容：{fragment}")
+
+    if readme_path.is_file():
+        readme = readme_path.read_text(encoding="utf-8")
+        for fragment in [
+            "git clone https://github.com/iamraven-tw/Learn-GAS.git",
+            "建立自己的副本(Fork)",
+            "變更提案(Pull Request)",
+            "本專案採用 [MIT License](LICENSE)",
+            "Copyright (c) 2026 iamraven-tw",
+        ]:
+            if fragment not in readme:
+                errors.append(f"README 缺少公開授權內容：{fragment}")
+        if "本儲存庫目前尚未加入 `LICENSE`" in readme:
+            errors.append("README 仍宣告尚未加入 LICENSE")
+
+    return errors
 
 
 def validate_skill_entrypoints() -> list[str]:
@@ -2919,6 +2953,7 @@ def main() -> int:
     """執行全部驗證並回傳適合 CI 使用的結束碼。"""
     errors = [
         *validate_required_files(),
+        *validate_public_license(),
         *validate_skill_entrypoints(),
         *validate_installation_contract(),
         *validate_skill_boundaries(),
