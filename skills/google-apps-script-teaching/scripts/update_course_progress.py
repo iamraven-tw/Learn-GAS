@@ -22,6 +22,24 @@ ALLOWED_STATES = {
 ALLOWED_TEMPLATE_STATES = {"pending", "validated"}
 PHASE_LABELS = {1: "第一階段", 2: "第二階段"}
 PHASE_ITEM_COUNTS = {1: 5, 2: 8}
+PHASE_ONE_LESSON_NAMES = {
+    1: "家庭支出記錄表",
+    2: "批次信封版面產生器",
+    3: "教師隨機測驗與成績報表",
+    4: "指定資料夾檔案上傳記錄器",
+    5: "個人化批次郵件寄送器",
+}
+PHASE_ONE_LEGACY_MARKERS = {
+    1: ("案例一", "案例 1", "案例1", "家庭支出記錄表"),
+    2: ("案例二", "案例 2", "案例2", "批次信封版面產生器"),
+    3: ("案例三", "案例 3", "案例3", "教師隨機測驗與成績報表"),
+    4: ("案例四", "案例 4", "案例4", "指定資料夾檔案上傳記錄器"),
+    5: ("案例五", "案例 5", "案例5", "個人化批次郵件寄送器"),
+}
+LEGACY_PHASE_ONE_COMPLETE_SUMMARIES = (
+    "五個生活應用入門案例均已完成",
+    "第一階段五個案例均已完成",
+)
 PROGRESS_RELATIVE_PATH = Path("docs/course-progress.md")
 SCRIPT_PATH = Path(__file__).resolve()
 TEACHING_ROOT = SCRIPT_PATH.parents[1]
@@ -161,6 +179,137 @@ def select_phase(
     update_checked_date(lines, validate_checked_date(checked_date))
     changed = write_if_changed(progress_path, original, lines)
     return created, changed
+
+
+def validate_legacy_progress_path(
+    legacy_progress_path: Path,
+    unified_progress_path: Path,
+) -> Path:
+    """確認舊進度來源是不同於統一進度的絕對一般檔案。"""
+    if not legacy_progress_path.is_absolute():
+        raise ValueError("--import-legacy-progress 必須使用絕對路徑")
+    resolved = legacy_progress_path.resolve()
+    if resolved == unified_progress_path.resolve():
+        raise ValueError("舊版進度來源不得是目前的統一進度檔")
+    if not resolved.is_file():
+        raise ValueError("找不到可讀取的舊版課程進度檔")
+    return resolved
+
+
+def detect_legacy_phase_one_completions(content: str) -> set[int]:
+    """只從舊版 Markdown 的明確完成文字辨識第一階段案例。"""
+    if any(
+        summary in content for summary in LEGACY_PHASE_ONE_COMPLETE_SUMMARIES
+    ):
+        return set(PHASE_ONE_LESSON_NAMES)
+
+    completions: set[int] = set()
+    completed_pattern = re.compile(
+        r"(?:狀態|課程狀態)\s*[：:]\s*`?completed`?",
+        re.IGNORECASE,
+    )
+    header_matches = list(
+        re.finditer(r"(?m)^#{2,6}\s+(.+?)\s*$", content)
+    )
+    for index, header_match in enumerate(header_matches):
+        section_end = (
+            header_matches[index + 1].start()
+            if index + 1 < len(header_matches)
+            else len(content)
+        )
+        title = header_match.group(1)
+        section = content[header_match.end() : section_end]
+        if not completed_pattern.search(section):
+            continue
+        for lesson, markers in PHASE_ONE_LEGACY_MARKERS.items():
+            if any(marker in title for marker in markers):
+                completions.add(lesson)
+
+    for lesson, lesson_name in PHASE_ONE_LESSON_NAMES.items():
+        table_pattern = re.compile(
+            rf"(?m)^\|[^|\n]*第一階段[^|\n]*\|\s*"
+            rf"{lesson}\.\s*{re.escape(lesson_name)}\s*\|\s*"
+            r"`?completed`?\s*\|"
+        )
+        if table_pattern.search(content):
+            completions.add(lesson)
+    return completions
+
+
+def import_legacy_phase_one_progress(
+    destination: Path,
+    legacy_progress_paths: list[Path],
+    checked_date: str | None = None,
+) -> tuple[list[int], bool]:
+    """把舊版第一階段明確完成證據安全匯入統一進度。"""
+    if not legacy_progress_paths:
+        raise ValueError("必須提供至少一個 --import-legacy-progress")
+
+    progress_path = resolve_progress_path(destination)
+    completed_lessons: set[int] = set()
+    seen_sources: set[Path] = set()
+    for raw_source in legacy_progress_paths:
+        source = validate_legacy_progress_path(raw_source, progress_path)
+        if source in seen_sources:
+            continue
+        seen_sources.add(source)
+        detected = detect_legacy_phase_one_completions(
+            source.read_text(encoding="utf-8")
+        )
+        if not detected:
+            raise ValueError("舊版進度檔沒有可辨識的第一階段完成證據")
+        completed_lessons.update(detected)
+
+    if not completed_lessons:
+        raise ValueError("沒有可匯入的第一階段完成證據")
+
+    initialize_progress(destination)
+    original = progress_path.read_text(encoding="utf-8")
+    lines = original.splitlines()
+
+    # 先完成所有衝突檢查，避免只更新一部分案例。
+    for lesson in sorted(completed_lessons):
+        current_status = read_progress_status(lines, lesson, phase=1)
+        if current_status not in {"not_started", "completed"}:
+            raise ValueError(
+                f"第一階段第 {lesson} 個案例已有進行中的統一進度，"
+                "不會以舊版紀錄覆寫"
+            )
+
+    imported_lessons: list[int] = []
+    for lesson in sorted(completed_lessons):
+        row_index, cells, field_indexes = find_progress_row(
+            lines,
+            lesson,
+            phase=1,
+        )
+        status_index, local_index, remote_index, template_index, next_index = (
+            field_indexes
+        )
+        if cells[status_index].strip("`") == "completed":
+            continue
+
+        cells[status_index] = "`completed`"
+        cells[local_index] = "舊版驗收紀錄"
+        cells[remote_index] = "既有課程完成證據已核對"
+        cells[template_index] = "`validated`"
+        cells[next_index] = "已完成，可自由選擇其他案例"
+        lines[row_index] = "| " + " | ".join(cells[1:-1]) + " |"
+        imported_lessons.append(lesson)
+
+    if is_phase_completed(lines, phase=1):
+        for lesson in imported_lessons:
+            row_index, cells, field_indexes = find_progress_row(
+                lines,
+                lesson,
+                phase=1,
+            )
+            cells[field_indexes[4]] = "第一階段完成"
+            lines[row_index] = "| " + " | ".join(cells[1:-1]) + " |"
+
+    update_checked_date(lines, validate_checked_date(checked_date))
+    changed = write_if_changed(progress_path, original, lines)
+    return sorted(completed_lessons), changed
 
 
 def find_progress_row(
@@ -331,6 +480,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--destination", required=True, type=Path)
     parser.add_argument("--initialize", action="store_true")
+    parser.add_argument(
+        "--import-legacy-progress",
+        action="append",
+        type=Path,
+        help="從舊版進度檔匯入明確完成的第一階段案例；可重複提供",
+    )
     parser.add_argument("--select-phase", type=int, choices=sorted(PHASE_LABELS))
     parser.add_argument("--phase", type=int, choices=sorted(PHASE_LABELS))
     parser.add_argument("--lesson", type=int)
@@ -347,6 +502,36 @@ def main() -> int:
     """建立、選擇階段或更新進度，且不輸出路徑與私人資料。"""
     args = parse_args()
     try:
+        if args.import_legacy_progress:
+            conflicting_options = (
+                args.initialize
+                or args.select_phase is not None
+                or args.phase is not None
+                or args.lesson is not None
+                or args.status is not None
+                or args.local_version is not None
+                or args.remote_evidence is not None
+                or args.template_status is not None
+                or args.next_checkpoint is not None
+            )
+            if conflicting_options:
+                raise ValueError(
+                    "--import-legacy-progress 不得與初始化、選階段"
+                    "或單課更新參數同時使用"
+                )
+            lessons, changed = import_legacy_phase_one_progress(
+                args.destination,
+                args.import_legacy_progress,
+                args.checked_date,
+            )
+            action = "已匯入" if changed else "略過"
+            lesson_text = ",".join(str(lesson) for lesson in lessons)
+            print(
+                f"[成功] 舊版第一階段進度{action}｜"
+                f"完成案例={lesson_text}"
+            )
+            return 0
+
         if args.select_phase is not None:
             created, changed = select_phase(
                 args.destination,

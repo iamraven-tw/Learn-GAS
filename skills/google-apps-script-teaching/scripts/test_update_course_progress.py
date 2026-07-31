@@ -315,6 +315,176 @@ class UpdateCourseProgressTests(unittest.TestCase):
                 progress_path.read_text(encoding="utf-8"),
             )
 
+    def test_legacy_phase_one_summary_imports_all_cases_and_repeats_safely(
+        self,
+    ) -> None:
+        """舊檔明確記載五案例完成時，可一次匯入且重跑安全略過。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            root_path = Path(root)
+            destination = root_path / "learn-gas-course"
+            legacy_progress = root_path / "legacy-course-progress.md"
+            legacy_progress.write_text(
+                "# 私人課程進度\n\n"
+                "## 第一階段完成\n\n"
+                "五個生活應用入門案例均已完成。\n",
+                encoding="utf-8",
+            )
+            update_course_progress.select_phase(
+                destination,
+                phase=2,
+                checked_date="2026-07-31",
+            )
+
+            lessons, changed = (
+                update_course_progress.import_legacy_phase_one_progress(
+                    destination,
+                    [legacy_progress],
+                    checked_date="2026-07-31",
+                )
+            )
+            repeat_lessons, repeat_changed = (
+                update_course_progress.import_legacy_phase_one_progress(
+                    destination,
+                    [legacy_progress],
+                    checked_date="2026-07-31",
+                )
+            )
+            content = (destination / "docs/course-progress.md").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertEqual(lessons, [1, 2, 3, 4, 5])
+            self.assertTrue(changed)
+            self.assertEqual(repeat_lessons, lessons)
+            self.assertFalse(repeat_changed)
+            self.assertIn("- 目前選擇：`phase-2`（第二階段）", content)
+            for lesson, lesson_name in (
+                update_course_progress.PHASE_ONE_LESSON_NAMES.items()
+            ):
+                self.assertIn(
+                    f"| 第一階段 | {lesson}. {lesson_name} | `completed` |",
+                    content,
+                )
+            self.assertNotIn(str(legacy_progress), content)
+
+    def test_legacy_phase_one_import_can_combine_explicit_case_sections(
+        self,
+    ) -> None:
+        """多份舊檔可合併匯入各自明確標為完成的獨立案例。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            root_path = Path(root)
+            destination = root_path / "learn-gas-course"
+            case_two = root_path / "legacy-case-two.md"
+            case_five = root_path / "legacy-case-five.md"
+            case_two.write_text(
+                "# 舊課程\n\n"
+                "## 案例二：批次信封版面產生器\n\n"
+                "狀態：`completed`\n",
+                encoding="utf-8",
+            )
+            case_five.write_text(
+                "# 舊課程\n\n"
+                "## 第一階段案例五：個人化批次郵件寄送器\n\n"
+                "課程狀態：completed\n",
+                encoding="utf-8",
+            )
+
+            lessons, changed = (
+                update_course_progress.import_legacy_phase_one_progress(
+                    destination,
+                    [case_two, case_five],
+                    checked_date="2026-07-31",
+                )
+            )
+            content = (destination / "docs/course-progress.md").read_text(
+                encoding="utf-8"
+            )
+
+            self.assertEqual(lessons, [2, 5])
+            self.assertTrue(changed)
+            self.assertIn(
+                "| 第一階段 | 1. 家庭支出記錄表 | `not_started` |",
+                content,
+            )
+            self.assertIn(
+                "| 第一階段 | 2. 批次信封版面產生器 | `completed` |",
+                content,
+            )
+            self.assertIn(
+                "| 第一階段 | 5. 個人化批次郵件寄送器 | `completed` |",
+                content,
+            )
+
+    def test_legacy_import_without_explicit_completion_is_refused(self) -> None:
+        """只有課名、沒有完成狀態的舊檔不得被猜成已完成。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            root_path = Path(root)
+            destination = root_path / "learn-gas-course"
+            legacy_progress = root_path / "legacy-course-progress.md"
+            legacy_progress.write_text(
+                "# 舊課程\n\n"
+                "## 案例三：教師隨機測驗與成績報表\n\n"
+                "準備開始驗收。\n",
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(ValueError, "沒有可辨識"):
+                update_course_progress.import_legacy_phase_one_progress(
+                    destination,
+                    [legacy_progress],
+                    checked_date="2026-07-31",
+                )
+            self.assertFalse((destination / "docs/course-progress.md").exists())
+
+    def test_legacy_import_refuses_active_unified_case_before_writing(
+        self,
+    ) -> None:
+        """統一進度已有進行中案例時，不得以舊版完成摘要覆寫。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            root_path = Path(root)
+            destination = root_path / "learn-gas-course"
+            legacy_progress = root_path / "legacy-course-progress.md"
+            legacy_progress.write_text(
+                "# 舊課程\n\n第一階段五個案例均已完成。\n",
+                encoding="utf-8",
+            )
+            update_course_progress.select_phase(
+                destination,
+                phase=1,
+                checked_date="2026-07-31",
+            )
+            update_course_progress.update_progress(
+                destination=destination,
+                phase=1,
+                lesson=3,
+                status="ui_validation",
+                checked_date="2026-07-31",
+            )
+            progress_path = destination / "docs/course-progress.md"
+            original = progress_path.read_text(encoding="utf-8")
+
+            with self.assertRaisesRegex(ValueError, "已有進行中的統一進度"):
+                update_course_progress.import_legacy_phase_one_progress(
+                    destination,
+                    [legacy_progress],
+                    checked_date="2026-07-31",
+                )
+            self.assertEqual(
+                progress_path.read_text(encoding="utf-8"),
+                original,
+            )
+
+    def test_legacy_import_requires_absolute_source_path(self) -> None:
+        """舊進度來源必須明確使用絕對路徑。"""
+        with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:
+            destination = Path(root) / "learn-gas-course"
+            with self.assertRaisesRegex(ValueError, "必須使用絕對路徑"):
+                update_course_progress.import_legacy_phase_one_progress(
+                    destination,
+                    [Path("legacy-course-progress.md")],
+                    checked_date="2026-07-31",
+                )
+
     def test_private_values_and_invalid_states_are_refused(self) -> None:
         """網址、Email、長 ID 與未知狀態都不能寫入進度。"""
         with tempfile.TemporaryDirectory(prefix="learn-gas-progress-test-") as root:

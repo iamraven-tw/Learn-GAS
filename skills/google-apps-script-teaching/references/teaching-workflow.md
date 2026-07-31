@@ -56,7 +56,7 @@
 
 每課狀態使用 `not_started`、`local_ready`、`awaiting_push_confirmation`、`ui_validation`、`blocked` 或 `completed`。只有 Agent 工程測試、必要的 Script Properties、學生一次真實 UI 操作、可見結果與使用者檢查點都有證據時，才能標記完成。繁體中文紀錄檔(Log)必須可供 Agent 診斷，但正常成功時不要求學生另外貼回。
 
-學員第一次選擇任一階段時，`scripts/update_course_progress.py --select-phase` 會在獨立課程工作區自動建立涵蓋兩階段的 `docs/course-progress.md`；已有檔案時完整保留。選擇第二階段後，進度工具會鎖定第 1 至第 8 課的順序，完成第 8 課前拒絕切換階段或跳過未完成課次。Agent 在每次有證據的狀態轉換後使用同一工具更新，重跑相同內容時安全略過。學生不需要建立或編輯進度檔；單純下載技能包不會自行執行程式。
+學員第一次選擇任一階段時，`scripts/update_course_progress.py --select-phase` 會在獨立課程工作區自動建立涵蓋兩階段的 `docs/course-progress.md`；已有檔案時完整保留。若學員在統一進度推出前已有分散的舊版 Markdown 進度，Agent 先核對舊檔中的明確 `completed` 狀態或「五個案例均已完成」總結，再使用 `--import-legacy-progress` 受控匯入第一階段；工具只更新 `not_started`，遇到進行中的統一進度或無法辨識的舊檔就會在寫入前停止。不得因模板是 `validated`、對話記憶或模糊文字自行推定完成，也不得手動改進度表。選擇第二階段後，進度工具會鎖定第 1 至第 8 課的順序，完成第 8 課前拒絕切換階段或跳過未完成課次。Agent 在每次有證據的狀態轉換後使用同一工具更新，重跑相同內容時安全略過。學生不需要建立或編輯進度檔；單純下載技能包不會自行執行程式。
 
 ### 0. 課程簡介關卡
 

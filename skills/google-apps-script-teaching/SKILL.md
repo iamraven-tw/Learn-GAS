@@ -11,7 +11,7 @@ description: 以 Agent-first 方式帶領初學者逐課學習 Google Apps Scrip
 
 ## 執行順序
 
-1. 學員進入教學且尚未指定階段時，先讓他自由選擇第一階段或第二階段；兩者沒有先修限制。選定後，Agent 在作業系統「文件」資料夾下的 `GoogleAppsScript/learn-gas-course` 執行 `scripts/update_course_progress.py --select-phase`，自動建立或讀取統一進度。第一階段五個案例彼此獨立，進入時列出案例並由學員自由選擇，不強制依編號完成；第二階段八課共用同一個累積專案，固定依序完成第 1 至第 8 課，中途不得切換階段。第二階段可以中斷，下次從最早未完成處恢復。
+1. 學員進入教學且尚未指定階段時，先讓他自由選擇第一階段或第二階段；兩者沒有先修限制。選定後，Agent 在作業系統「文件」資料夾下的 `GoogleAppsScript/learn-gas-course` 執行 `scripts/update_course_progress.py --select-phase`，自動建立或讀取統一進度。若學員在統一進度推出前已有分散的舊版課程紀錄，Agent 先核對其中明確的 `completed` 證據，再使用同一工具的 `--import-legacy-progress` 受控匯入；不得靠模板狀態、模糊敘述或記憶猜測完成狀態，也不得手動改表格。第一階段五個案例彼此獨立，進入時列出案例並由學員自由選擇，不強制依編號完成；第二階段八課共用同一個累積專案，固定依序完成第 1 至第 8 課，中途不得切換階段。第二階段可以中斷，下次從最早未完成處恢復。
 2. 階段確定後，由 `google-apps-script-project-development` 執行共用的首次使用環境關卡。這項規則不因使用者選擇哪一階段而改變；已有本次可驗證的健康結果時只做快速複核，不重複安裝。
 3. 讀取[初學者術語規則](../learner-facing-terminology.md)與 [Apps Script 繁體中文介面用語](references/apps-script-ui-zh-tw.md)。所有學員說明先用白話解釋用途，再使用「中文名稱(English)」；所有介面指示都使用核對過的畫面名稱。
 4. 讀取 [教學工作流程](references/teaching-workflow.md)、[生活應用入門課程](references/beginner-application-path.md)、[教學案例與共同規格](references/teaching-examples.md)與[學習路徑](references/learning-path.md)。
