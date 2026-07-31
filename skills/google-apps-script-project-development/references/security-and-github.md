@@ -45,7 +45,7 @@
 - 所有建立、接管與後續修改都必須遵守 [專案品質標準](project-quality-standard.md)；以下是不可放寬的安全底線。
 - Spreadsheet ID、Form ID、文件範本 ID、Folder ID、API Key 與第三方 Token 不得硬寫進原始碼。
 - Agent 建立 Script Properties 的讀取、必要欄位檢查與中文錯誤訊息；實際敏感值由使用者直接在 Apps Script 專案設定輸入。
-- Agent 不得要求使用者把 API Key、Token、密碼或 OAuth 憑證貼進對話。
+- Agent 不得要求使用者把 API Key、Token、密碼或 OAuth 憑證貼進對話。唯一教學例外是第二階段第 8 課：Agent 可依教學技能規則顯示一次只供當課使用的 `WEBHOOK_TOKEN` 臨時教學密語，明確說明它不適合正式使用且不得要求學生回傳；臨時值與學生自行更換的正式值都不得進入程式、測試、紀錄檔(Log)、Git 或課程進度。
 - Google 帳號密碼、OAuth access token 與 refresh token 永遠不得存入 Script Properties。
 - 紀錄檔(Log)只能記錄屬性「已設定／未設定」，不得輸出實際敏感值。
 - 執行記錄不得包含完整郵件、Webhook 原始敏感內容或不必要的個資。

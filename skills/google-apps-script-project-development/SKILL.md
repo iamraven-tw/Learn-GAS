@@ -46,7 +46,7 @@ description: 建立、接管、同步與準備部署 Google Apps Script 專案�
 - 所有新程式碼加入必要的繁體中文註解與可診斷的繁體中文紀錄檔(Log)。
 - `appsscript.json` 只使用完成需求所需的最小 OAuth scopes。
 - `appsscript.json`有變更時，`clasp push`可能另外詢問是否覆寫資訊清單。這種情況第一次就必須使用互動式終端執行一般 `clasp push`，讀到提示且目標與待推送內容仍符合使用者確認摘要時才回答確認；不得先用非互動模式試跑。若已只回覆`Skipping push`，不得宣告成功，也不得改用強制推送，應在完成差異檢查後以互動式終端重跑同一個一般 `clasp push`。
-- `.clasprc.json`、`.clasp.json`、OAuth 憑證、API Key、Token、私人 ID 與測試個資不得進入 Git 或一般回覆。教學模式有兩個窄例外：Agent 第一次建立並驗證教學 Apps Script 專案後，可在目前的私人教學對話提供可點擊的 Apps Script 編輯器網址，但不得另外列出原始 Script ID；Agent 建立的一般 Google 資源需要填入指令碼屬性時，可在重新核對後提供該資源的可點擊網址與完整資源 ID。兩者都不得保存到教材、紀錄檔(Log)、課程進度或 Git。
+- `.clasprc.json`、`.clasp.json`、OAuth 憑證、API Key、Token、私人 ID 與測試個資不得進入 Git 或一般回覆。教學模式有三個窄例外：Agent 第一次建立並驗證教學 Apps Script 專案後，可在目前的私人教學對話提供可點擊的 Apps Script 編輯器網址，但不得另外列出原始 Script ID；Agent 建立的一般 Google 資源需要填入指令碼屬性時，可在重新核對後提供該資源的可點擊網址與完整資源 ID；第二階段第 8 課可依教學技能規則，用本機安全亂數產生並顯示一次只供當課使用的 `WEBHOOK_TOKEN` 臨時教學密語，明確說明它不適合正式使用且不得要求學生回傳。三者都不得保存到教材、紀錄檔(Log)、課程進度或 Git，學生自行更換的正式值不得進入對話。
 
 ## 遠端確認
 
