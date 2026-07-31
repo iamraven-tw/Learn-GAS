@@ -145,7 +145,7 @@ Agent：
 
 第一次要求使用者設定 Form ID、Spreadsheet ID、Document ID、Folder ID 或其他 Google 資源 ID 前，Agent 必須先說明原因：ID 是讓程式找到同一份 Google 資源的「門牌號碼」；放在指令碼屬性可讓可變設定與程式碼分開、換資源時不必改程式，並避免私人 ID 進入原始碼、紀錄檔(Log)或 Git。說明完成後才進入 UI 填寫，不得只丟出屬性名稱與值。
 
-實際值只由使用者在 Apps Script 輸入：左側點擊「專案設定」，找到「指令碼屬性」，依序使用「編輯指令碼屬性」、「新增指令碼屬性」及「儲存指令碼屬性」。若一般 Google 資源由 Agent 建立，Agent 必須從已核對網址擷取並直接提供完整 ID，不得要求學生自己拆網址；只有使用者原有或親自建立的資源，才由使用者主動貼 URL 給 Agent 協助擷取與整理。Agent 都要說明 ID 位於 URL 的哪一段。API Key、Token、密碼及其他敏感值不得要求使用者貼進對話，只提供屬性名稱讓使用者自行輸入。紀錄檔(Log)、Git 與測試一律不得保存實際值。
+實際值只由使用者在 Apps Script 輸入：左側點擊「專案設定」，找到「指令碼屬性」，依序使用「編輯指令碼屬性」、「新增指令碼屬性」及「儲存指令碼屬性」。若一般 Google 資源由 Agent 建立，Agent 必須從已核對網址擷取並直接提供完整 ID，不得要求學生自己拆網址；只有使用者原有或親自建立的資源，才由使用者主動貼 URL 給 Agent 協助擷取與整理。Agent 都要說明 ID 位於 URL 的哪一段。API Key、Token、密碼及其他敏感值不得要求使用者貼進對話，只提供屬性名稱讓使用者自行輸入。唯一教學例外是第 8 課：Agent 使用本機安全亂數產生一組只供當次課程使用的 `WEBHOOK_TOKEN` 臨時教學密語，在私人教學對話顯示一次並說明它不適合正式使用；學生親自填入且不得回傳。紀錄檔(Log)、Git、測試與課程進度一律不得保存實際值。
 
 ### D. 推送到Apps Script(clasp push) 確認
 
@@ -273,7 +273,7 @@ Agent 預設只用文字指出操作位置，不操作使用者的 UI。只有�
 | `WEBHOOK_TOKEN` | 第 8 課 | 驗證測試 Webhook | 是 |
 | `WEB_APP_URL` | 第 8 課 | 指定實際部署的 `/exec` 測試網址 | 否，但不寫入程式、紀錄檔(Log)或 Git |
 
-屬性名稱可以進入 Git；實際值不得進入原始碼、測試、紀錄檔(Log)或 Git。一般 Google 資源 URL／ID 等非敏感設定，若資源由 Agent 建立，Agent 必須在重新核對後直接於目前的私人教學對話提供可點擊網址、ID 所在的網址區段、可複製的完整 ID，以及逐欄填寫「指令碼屬性」的步驟；不得要求學生自己找網址或貼回來。若是使用者原有的資源，才由使用者主動提供 URL 給 Agent 協助擷取與整理。API Key、Token、密碼及其他敏感值不得貼進對話；Google 帳號密碼、OAuth access token 與 refresh token 永遠不得存入 Script Properties。
+屬性名稱可以進入 Git；實際值不得進入原始碼、測試、紀錄檔(Log)或 Git。一般 Google 資源 URL／ID 等非敏感設定，若資源由 Agent 建立，Agent 必須在重新核對後直接於目前的私人教學對話提供可點擊網址、ID 所在的網址區段、可複製的完整 ID，以及逐欄填寫「指令碼屬性」的步驟；不得要求學生自己找網址或貼回來。若是使用者原有的資源，才由使用者主動提供 URL 給 Agent 協助擷取與整理。除了第 8 課由 Agent 顯示一次且明確標示不適合正式使用的 `WEBHOOK_TOKEN` 臨時教學密語，API Key、Token、密碼及其他敏感值不得貼進對話；Google 帳號密碼、OAuth access token 與 refresh token 永遠不得存入 Script Properties。第 8 課還要教學生日後可改用密碼管理器、本機安全產生器或 `openssl rand -hex 32` 自行建立正式值，且不得重用既有密碼或其他服務秘密。
 
 第 7 課每次只處理一筆是程式內建的安全限制，不是學員設定；不得要求
 學員新增固定值用的 `PROCESSING_BATCH_SIZE`。
