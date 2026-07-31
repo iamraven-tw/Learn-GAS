@@ -1,65 +1,171 @@
-# Google Apps Script Agent Skills
+# Learn-GAS：讓 AI Agent 帶你完成 Google Apps Script 自動化
 
-這是一組準備公開到 GitHub 的 Agent Skills，將 Google Apps Script 工作拆成「教學」「專案開發」「除錯」與「Google Docs 固定版面」四個清楚責任。
+Learn-GAS 是一套面向 Google Apps Script 初學者的 Agent Skills。使用者不需要先學會程式語法，也不需要親自操作終端機；只要說明想完成的工作，AI Agent 就會協助規劃、撰寫、測試與管理程式，再把登入、授權、真正的介面操作及成果判斷留給使用者完成。
 
-## 專案目標
+這套技能同時支援：
 
-- `google-apps-script-teaching`：以可見成果、權限說明、測試與檢查點帶領固定課程。
-- `google-apps-script-project-development`：處理環境、Git、`clasp`、建立、接管、同步與部署。
-- `google-apps-script-debugging`：處理重現、紀錄檔(Log)、錯誤分類、最小修正與回歸測試。
-- `google-docs-layout`：把信封、標籤、證書等參考版面轉成 Apps Script 排版、程式驗證與實際文件目視驗收。
-- 四個技能共同採 Agent-first；使用者不必親自手寫程式或操作終端機。
-- 使用者未指定目的時，整組技能先詢問要「做 Apps Script 專案」或「學習 Apps Script」；做專案再選建立或接管，選教學則讓學員在開始前自由選擇第一階段或第二階段，兩者沒有先修限制。第一階段五個案例彼此獨立，可自由選擇；第二階段八課共用同一個累積專案，開始後固定依序完成第 1 至第 8 課。
-- 模式與專案／案例選定後，再由 Agent 觸發共用開發環境關卡；完整就沿用，缺少時才補齊。
-- 共用關卡先檢查電腦層的 Node.js、npm、Git、文件資料夾、Apps Script API 與 OAuth；目標專案確定後，再完成該專案的目錄、忽略規則、Git 與專案內 `clasp`。
-- 使用者未指定位置時，由 Agent 查詢 macOS／Windows 真正的「文件」資料夾，並使用其中的 `GoogleAppsScript/<專案名稱>`；活動報名教學預設為 `activity-registration`，不得建立在本技能儲存庫內。
-- 第一版以個人 Google 帳號可免費使用的 Apps Script 內建服務為範圍，不要求信用卡、付費 Workspace 或管理員身分。
-- 共用流程先完成目的與課程／專案選擇，再做電腦層唯讀健檢及專案層環境建置。
-- 第一階段使用五個彼此獨立、可自由選擇的單一主要 App 生活案例；第二階段則以同一個活動報名與通知系統逐課累積 Forms、Sheets、Docs、Drive、Gmail、觸發器、Web App 與 Webhook，因此不能跳課。
-- 第一階段五個案例的完整已驗收 `.gs` 程式已收錄在 `skills/google-apps-script-teaching/templates/beginner/`；新學生專案直接取用模板，不重新生成案例程式。
-- 第二階段每課完成使用者驗收後，將當時完整累積程式沉澱為 `templates/activity-registration/lesson-XX`；`pending` 草稿不得發放給一般學習者。
-- 學員第一次選擇任一階段時會在獨立課程工作區自動建立涵蓋兩階段的進度檔；第一階段分別記錄五個獨立案例，讓學員自由挑選未完成案例；第二階段開始後鎖定到第 8 課完成，中斷時由 Agent 從最早未完成處恢復，不要求學生手動維護。
-- 每課都由 Agent 管理程式與 `clasp`，並包含 Script Properties、測試、防止重複執行及繁體中文紀錄檔(Log)。
-- 實際專案與教學使用同一套品質標準：Script Properties 檢查、正常／錯誤／重複執行測試、可見成果、繁體中文紀錄檔(Log)與使用者驗收都是強制門檻。
-- Apps Script 更新 Google Sheets 時預設保留使用者手動調整的欄寬；只有第一次建立版面或需求明確要求固定版面時才設定欄寬。
-- 建立與接管使用不同流程；接管先唯讀盤點並保護既有狀態。
-- 需要安裝型觸發器時，Agent 可建立防止重複的設定與檢查函式；說明影響後由使用者親自執行並在「觸發條件」與「執行項目」驗證。
-- Agent 預設不操作使用者的電腦或瀏覽器 UI；以已核對的繁體中文介面名稱，一次提供一個操作步驟與成功判斷。只有使用者明確要求時，才協助操作當次指定的 UI。
-- 只要要求使用者開啟、切換或操作任何網頁，Agent 必須在同一則指示中提供已核對且可點擊的目標連結；尚未取得連結時，先取得並核對，不要求使用者自行尋找頁面。
-- 教學模式的正常、錯誤、重複執行及課程特有工程測試由 Agent 完成；使用者只做必要設定、授權、真正的 UI 使用流程與可見成果判斷。實際專案則依風險與可用執行管道安排遠端驗證。
-- Git 預設列入開發環境；除非使用者明確停用，Agent 會在每個可驗收修改通過測試後主動建立本機 commit。
-- 所有教學與實際專案共用全域除錯流程：重現、蒐集紀錄檔(Log)、分類、最小修正、回歸測試、Git 上版及遠端驗證。
-- 協助建立全新專案，或安全接管既有專案。
-- 使用 `clasp` 管理本機與 Apps Script 遠端專案。
-- 對使用者第一次提到 `clasp push` 時，先說明它是把本機已完成並通過測試的程式與資訊清單同步到指定 Google Apps Script 專案，而且不等於執行程式、寄信、建立觸發器或部署；說明後給出並持續使用中文名稱「推送到Apps Script(clasp push)」。
-- 所有面向一般使用者或初學者的技術術語，都先用白話解釋用途，再寫成「中文名稱(English)」；例如固定使用「紀錄檔(Log)」，不得只使用英文術語。完整規則與常用名稱見[初學者術語規則](skills/learner-facing-terminology.md)。
-- 預設採最小 OAuth 權限，避免憑證與專案識別資訊進入版本控制。
-- 在任何遠端寫入、部署或 GitHub 發布前，要求使用者確認。
+- Anthropic Claude Code
+- OpenAI Codex
+- Google Antigravity
+
+三種 Agent 使用同一套教學、專案開發與安全規則，但各自的技能安裝位置與啟動文件不同。第一次使用前請先閱讀[安裝規格](INSTALL.md)。
+
+整個專案將 Google Apps Script 工作拆成「教學」「專案開發」「除錯」與「Google Docs 固定版面」四個清楚責任，避免同一個技能同時承擔課程、環境、修正與排版工作。
+
+## 這個專案要解決什麼問題
+
+Google Apps Script 可以把 Google Sheets、Forms、Docs、Drive、Gmail 與其他 Google 服務串成自動化流程，但第一次接觸的人通常會同時遇到程式、權限、設定、測試與介面操作等多種問題。
+
+Learn-GAS 把這些工作重新分配：
+
+- AI Agent 負責理解需求、建立本機檔案、撰寫程式、執行工程測試、管理 `clasp` 與本機 Git。
+- 使用者負責帳號登入、授權、必要設定、真正的功能操作及可見成果驗收。
+- 推送到Apps Script(clasp push)、建立觸發器、部署與 GitHub 遠端操作都必須分別取得使用者確認。
+- 技術術語先用白話解釋用途，再提供固定的中文名稱(English)，避免只看到難懂的縮寫。
+
+這不是讓使用者背誦語法的教材，而是一套教使用者如何指揮、檢查與驗收 AI Agent 的實作流程。
+
+## 專案包含的技能
+
+### Google Apps Script 專案開發
+
+入口：[google-apps-script-project-development](skills/google-apps-script-project-development/SKILL.md)
+
+負責整套技能的共同分流，以及開發環境、需求釐清、本機專案、Git、`clasp`、OAuth、遠端同步、觸發器與部署確認。使用者只說想使用 Google Apps Script 時，使用 `google-apps-script-project-development` 作為共同分流入口，先詢問要做專案或學習。
+
+### Google Apps Script 教學
+
+入口：[google-apps-script-teaching](skills/google-apps-script-teaching/SKILL.md)
+
+負責初學者課程、進度管理、逐課說明與成果驗收。課程分成五個獨立生活案例，以及一套逐課累積的活動報名與通知系統。
+
+### Google Apps Script 除錯
+
+入口：[google-apps-script-debugging](skills/google-apps-script-debugging/SKILL.md)
+
+負責重現問題、讀取繁體中文紀錄檔(Log)、區分需求邏輯與實作錯誤、完成最小修正及回歸測試。教學或實際專案發生錯誤時都使用同一套除錯流程。
+
+### Google Docs 固定版面
+
+入口：[google-docs-layout](skills/google-docs-layout/SKILL.md)
+
+負責信封、標籤、證書、名牌、票券等固定版面，將位置、字體、方向與分頁需求轉成 Apps Script 程式與實際文件驗收。本技能不是新的首頁模式，只有選定的教學案例或實際專案涉及固定版面時才會使用。
+
+## 教學內容
+
+### 第一階段：五個獨立案例
+
+第一階段不要求依編號完成。Agent 會讀取課程進度並列出尚未完成的案例，讓學員自由選擇。
+
+| 案例 | 主要 Google 服務 | 可以看到的成果 |
+|---|---|---|
+| 家庭支出記錄表 | Google Sheets | 建立支出資料、分類與可檢查的表格結果 |
+| 批次信封版面產生器 | Google Docs | 從設定與資料產生可列印的信封版面 |
+| 教師隨機測驗與成績報表 | Google Forms、Sheets | 產生測驗並整理成績資料 |
+| 指定資料夾檔案上傳記錄器 | Google Drive、Sheets | 定期檢查指定資料夾並記錄檔案 |
+| 個人化批次郵件寄送器 | Gmail、Sheets | 依收件資料產生並安全處理個人化郵件 |
+
+這五個案例的完整已驗收 `.gs` 程式位於 [`skills/google-apps-script-teaching/templates/beginner/`](skills/google-apps-script-teaching/templates/beginner/)。Agent 應安全取用模板，不重新生成同一套業務程式，也不得覆寫內容不同的既有學員專案。
+
+### 第二階段：活動報名與通知系統
+
+第二階段使用同一個專案逐課累積完整自動化流程。開始後固定依序完成第 1 至第 8 課，中途可以暫停，下次由 Agent 從最早未完成處恢復。
+
+| 課次 | 課程 | 本課加入的能力 |
+|---|---|---|
+| 第 1 課 | [Google Sheets 基礎讀寫](skills/google-apps-script-teaching/references/lessons/lesson-01-sheets.md) | 建立與更新活動報名資料，理解試算表、工作表與資料範圍 |
+| 第 2 課 | [Script Properties 與設定檢查](skills/google-apps-script-teaching/references/lessons/lesson-02-properties.md) | 把資源設定與程式分開，缺少設定時安全停止 |
+| 第 3 課 | [Google Forms 收集資料與資料驗證](skills/google-apps-script-teaching/references/lessons/lesson-03-forms.md) | 建立報名表單、驗證輸入並寫入試算表 |
+| 第 4 課 | [Google Sheets 批次處理](skills/google-apps-script-teaching/references/lessons/lesson-04-batch.md) | 整批驗證資料並產生可追蹤的處理狀態 |
+| 第 5 課 | [Google Docs／Drive 產生文件](skills/google-apps-script-teaching/references/lessons/lesson-05-docs-drive.md) | 依報名資料建立確認文件並避免重複產生 |
+| 第 6 課 | [Gmail 報名通知](skills/google-apps-script-teaching/references/lessons/lesson-06-gmail.md) | 建立安全的通知流程並防止重複寄送 |
+| 第 7 課 | [表單觸發器與時間觸發器](skills/google-apps-script-teaching/references/lessons/lesson-07-triggers.md) | 讓新報名與待辦工作在背景自動進入流程 |
+| 第 8 課 | [Web App／Webhook](skills/google-apps-script-teaching/references/lessons/lesson-08-webapp-webhook.md) | 建立受控的外部入口並完成完整自動化 |
+
+每一課都包含：
+
+- 學員看得見的真正 Google 服務成果。
+- 正常、錯誤、缺少設定與重複執行測試。
+- 防止同一筆工作重複建立、寄送或處理的設計。
+- 可讀的繁體中文紀錄檔(Log)。
+- 必要權限與外部影響說明。
+- 使用者操作順序與成功判斷。
+- 課末一題不阻擋進度的簡短理解題。
+
+教學模式的正常、錯誤、重複執行及課程特有工程測試由 Agent 完成；使用者只完成必要設定、授權、真正的 UI 使用流程與可見成果判斷。
+
+五個第一階段案例與第二階段八課的累積快照都已在[模板目錄](skills/google-apps-script-teaching/templates/)及[模板清單](skills/google-apps-script-teaching/templates/catalog.json)中標記為 `validated`。這代表技能包內的模板已通過既定驗證，不代表程式已推送到任何使用者的 Apps Script、已建立觸發器或已完成部署。
+
+## 安裝與開始使用
+
+### 最短使用流程
+
+1. 下載或複製本儲存庫，並用 Claude Code、Codex 或 Antigravity 開啟儲存庫根目錄。
+2. 對 Agent 說：「請先讀取 `README.md`、你的 Agent 入口文件及 `INSTALL.md`，依目前用戶端替我安裝 Learn-GAS。」
+3. Agent 會核對來源、實際安裝目的地、既有同名技能與影響，再安裝到目前用戶端唯一對應的位置。
+4. 重新開啟工作階段，從實際技能清單確認四個技能都可以使用。
+5. 在 Learn-GAS 儲存庫外開始自己的專案，告訴 Agent 想「做 Apps Script 專案」或「學習 Apps Script」。
+
+完整的路徑、安裝內容、衝突處理、更新、移除與驗證方式都以 [`INSTALL.md`](INSTALL.md) 為準。
+
+### 預設全域安裝位置
+
+| 用戶端 | 技能根目錄 |
+|---|---|
+| Anthropic Claude Code | `~/.claude/skills/` |
+| OpenAI Codex | `~/.agents/skills/` |
+| Google Antigravity | `~/.gemini/config/skills/` |
+
+Learn-GAS 預設採使用者層級的全域安裝，因為學員專案必須與本技能儲存庫分開。Agent 不得用模型名稱判斷用戶端，也不得為了保險把技能同時寫進三個位置。
+
+## Agent 入口與檔案責任
+
+| 檔案或目錄 | 責任 |
+|---|---|
+| [`README.md`](README.md) | 給 GitHub 訪客閱讀的專案介紹、課程內容與快速開始 |
+| [`INSTALL.md`](INSTALL.md) | 唯一安裝規格，記錄各 Agent 的路徑、安裝、更新、移除與驗證方法 |
+| [`AGENTS.md`](AGENTS.md) | Codex／Antigravity 自動入口與整個專案的共同協作規則 |
+| [`CLAUDE.md`](CLAUDE.md) | Claude Code 入口，匯入 `AGENTS.md` 以共用同一套規則 |
+| [`skills/`](skills/) | 技能包原始內容，不代表已安裝到任何 Agent |
+| [`scripts/`](scripts/) | 驗證整套技能結構與必要規則的工具 |
+
+### 給 AI Agent 的閱讀順序
+
+1. Codex 與 Antigravity 先讀取根目錄的 `AGENTS.md`。
+2. Claude Code 先讀取 `CLAUDE.md`，再由其中的 `@AGENTS.md` 匯入共同規則。
+3. 只有遇到安裝、更新、檢查或移除需求時，才依 `AGENTS.md` 讀取完整 `INSTALL.md`。
+4. 安裝完成後，由各技能的 `SKILL.md` 名稱與說明負責需求分流。
+5. `skills/*/agents/openai.yaml` 只提供 OpenAI 介面的顯示資訊與預設提示，不是安裝設定，也不是 Claude Code 或 Antigravity 的入口。
 
 ## 專案結構
 
 ```text
 .
 ├── README.md
+├── INSTALL.md
 ├── AGENTS.md
+├── CLAUDE.md
 ├── .gitignore
 ├── scripts/
 │   └── validate_skills.py
 └── skills/
     ├── learner-facing-terminology.md
-    ├── google-apps-script-teaching/
-    │   ├── SKILL.md
-    │   ├── agents/
-    │   ├── examples/
-    │   ├── scripts/
-    │   ├── templates/
-    │   └── references/
-    │       └── lessons/
     ├── google-apps-script-project-development/
     │   ├── SKILL.md
     │   ├── agents/
     │   ├── examples/
     │   └── references/
+    ├── google-apps-script-teaching/
+    │   ├── SKILL.md
+    │   ├── agents/
+    │   ├── examples/
+    │   ├── references/
+    │   │   └── lessons/
+    │   ├── scripts/
+    │   └── templates/
+    │       ├── catalog.json
+    │       ├── beginner/
+    │       └── activity-registration/
     ├── google-apps-script-debugging/
     │   ├── SKILL.md
     │   ├── agents/
@@ -70,41 +176,49 @@
         └── references/
 ```
 
-## 驗證
+## 學員專案與技能儲存庫必須分開
+
+Learn-GAS 儲存庫保存可重複使用的技能、教案、驗收模板與工具，不是放置個人 Apps Script 專案的工作區。
+
+使用者未指定位置時，Agent 會查詢作業系統真正的「文件」資料夾，並將學員專案建立在：
+
+```text
+GoogleAppsScript/<專案名稱>/
+```
+
+第二階段活動報名教學預設使用 `activity-registration`。不得把學員的 `.clasp.json`、程式設定、課程進度或私人 Google 資源資料寫回 Learn-GAS 技能儲存庫。
+
+## 品質與安全原則
+
+- 第一版以個人 Google 帳號可免費使用的 Apps Script 內建服務為範圍。
+- 實際專案與教學共用指令碼屬性(Script Properties)檢查、正常／錯誤／重複執行測試、可見成果及繁體中文紀錄檔(Log)標準。
+- Apps Script 更新 Sheets 時預設保留使用者手動調整的欄寬，只有第一次建立版面或需求明確指定時才設定。
+- 建立全新專案與接管既有專案使用不同流程；接管前先唯讀盤點並保護既有狀態。
+- OAuth 權限採完成需求所需的最小範圍。
+- 不得提交 `.clasprc.json`、`.clasp.json`、OAuth 憑證、API 金鑰、Token 或私人 Script ID。
+- Agent 預設不操作使用者的電腦或瀏覽器介面；只有使用者明確要求時才協助操作當次指定的介面。
+- 只要要求使用者開啟、切換或操作任何網頁，Agent 必須在同一則指示提供已核對且可點擊的目標連結；尚未取得連結時先取得，不要求使用者自行尋找頁面。
+- 推送到Apps Script(clasp push)、建立觸發器、部署、建立 GitHub 遠端或公開發布前，都必須取得各自的使用者確認。
+
+## 驗證技能包
+
+在儲存庫根目錄執行：
 
 ```bash
 python3 scripts/validate_skills.py
 ```
 
-## 使用技能
+這項驗證檢查技能結構、必要文件、教學路由與安全規則。通過本機驗證不代表已安裝到任何 Agent，也不代表已對 Google 或 GitHub 執行遠端操作。
 
-依需求使用其中一個入口：
-
-```text
-skills/google-apps-script-teaching/SKILL.md
-skills/google-apps-script-project-development/SKILL.md
-skills/google-apps-script-debugging/SKILL.md
-skills/google-docs-layout/SKILL.md
-```
-
-如果使用者只說要使用這組 Google Apps Script 技能、尚未指定目的，使用 `google-apps-script-project-development` 作為共同分流入口，先詢問要做專案或學習。
-
-`google-docs-layout` 不是新的首頁模式；選定的教學案例或實際專案涉及信封、標籤、證書、名牌、票券或其他 Google Docs 固定版面時，再由教學、專案開發或除錯技能轉入。
-
-正式發布前，仍需要決定授權條款、完成第二階段逐課模板與實際使用驗收、檢查題庫及範例資料的公開使用條件，並確認公開內容中沒有帳號、Script ID、OAuth 憑證或其他私人資訊。
-
-## 預設教學起點
-
-使用者要學習時，先使用：
-
-```text
-skills/google-apps-script-teaching/SKILL.md
-```
-
-使用者已明確選擇教學階段時，先建立或讀取統一課程進度，再轉交專案開發技能完成共用環境關卡；既有環境完整就跳過安裝，缺少時才補齊。使用者只說想學習時，只先詢問要第一階段或第二階段；兩者沒有先修限制。第一階段五個案例各自獨立，由學員自由選擇；第二階段八課共用同一個累積專案，不再詢問階段或下一課，依序自動前進。發生錯誤時轉用除錯技能。
-
-## 主要參考資料
+## 官方參考資料
 
 - [Google Apps Script：使用 clasp](https://developers.google.com/apps-script/guides/clasp)
 - [Google Apps Script：專案資訊清單](https://developers.google.com/apps-script/manifest)
 - [google/clasp](https://github.com/google/clasp)
+- [Claude Code：Skills](https://code.claude.com/docs/en/skills)
+- [OpenAI Codex：Skills](https://developers.openai.com/codex/skills)
+- [Google Antigravity：Agent Skills](https://antigravity.google/docs/skills)
+
+## 授權狀態
+
+本儲存庫目前尚未加入 `LICENSE`。公開放在 GitHub 上不等於自動授權他人修改、散布或再利用；正式對外發布前，專案維護者仍需選擇並加入合適的授權條款。

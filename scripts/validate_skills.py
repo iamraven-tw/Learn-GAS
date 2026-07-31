@@ -31,6 +31,9 @@ def validate_required_files() -> list[str]:
     """確認四個技能與主要教材都存在。"""
     required_files = [
         REPOSITORY_ROOT / "README.md",
+        REPOSITORY_ROOT / "INSTALL.md",
+        REPOSITORY_ROOT / "AGENTS.md",
+        REPOSITORY_ROOT / "CLAUDE.md",
         REPOSITORY_ROOT / ".gitignore",
         LEARNER_TERMINOLOGY_PATH,
         TEACHING_ROOT / "SKILL.md",
@@ -123,6 +126,60 @@ def validate_skill_entrypoints() -> list[str]:
             errors.append(f"{expected_name} 的 frontmatter name 不正確")
         if not re.search(r"^description:\s*\S+", header, re.MULTILINE):
             errors.append(f"{expected_name} 缺少 description")
+
+    return errors
+
+
+def validate_installation_contract() -> list[str]:
+    """確認三種 Agent 的安裝入口、路徑與驗收規則一致。"""
+    checks = {
+        REPOSITORY_ROOT / "README.md": [
+            "唯一安裝規格，記錄各 Agent 的路徑",
+            "Codex／Antigravity 自動入口",
+            "Claude Code 入口",
+            "技能包原始內容，不代表已安裝",
+            "不得用模型名稱判斷用戶端",
+        ],
+        REPOSITORY_ROOT / "INSTALL.md": [
+            "本文件是 Learn-GAS 技能包的唯一安裝規格",
+            "~/.claude/skills/",
+            "~/.agents/skills/",
+            "~/.gemini/config/skills/",
+            "不得依模型名稱判斷",
+            "一次只安裝到目前用戶端對應的一個位置",
+            "learner-facing-terminology.md",
+            "google-apps-script-project-development",
+            "google-apps-script-teaching",
+            "google-apps-script-debugging",
+            "google-docs-layout",
+            "檔案存在但尚未出現在技能清單時",
+        ],
+        REPOSITORY_ROOT / "AGENTS.md": [
+            "先完整讀取根目錄的 `INSTALL.md`",
+            "不得用目前選用的模型名稱判斷",
+            "一次只安裝到目前用戶端對應的一個技能目錄",
+            "`skills/` 是技能包原始內容",
+            "實際技能清單確認四個技能都可被發現",
+        ],
+    }
+    errors: list[str] = []
+
+    for path, fragments in checks.items():
+        if not path.is_file():
+            continue
+        content = path.read_text(encoding="utf-8")
+        for fragment in fragments:
+            if fragment not in content:
+                errors.append(
+                    f"安裝契約缺少必要內容："
+                    f"{path.relative_to(REPOSITORY_ROOT)}：{fragment}"
+                )
+
+    claude_path = REPOSITORY_ROOT / "CLAUDE.md"
+    if claude_path.is_file():
+        claude_entry = claude_path.read_text(encoding="utf-8").strip()
+        if claude_entry != "@AGENTS.md":
+            errors.append("CLAUDE.md 必須只匯入根目錄的 AGENTS.md")
 
     return errors
 
@@ -2837,7 +2894,16 @@ def validate_local_markdown_links() -> list[str]:
     """確認 Markdown 指向的本機文件都存在。"""
     errors: list[str] = []
     link_pattern = re.compile(r"\[[^\]]+\]\((?!https?://)([^)#]+\.md)(?:#[^)]+)?\)")
-    for path in SKILLS_ROOT.rglob("*.md"):
+    root_documents = [
+        REPOSITORY_ROOT / "README.md",
+        REPOSITORY_ROOT / "INSTALL.md",
+        REPOSITORY_ROOT / "AGENTS.md",
+        REPOSITORY_ROOT / "CLAUDE.md",
+    ]
+    markdown_paths = [*root_documents, *SKILLS_ROOT.rglob("*.md")]
+    for path in markdown_paths:
+        if not path.is_file():
+            continue
         content = path.read_text(encoding="utf-8")
         for target in link_pattern.findall(content):
             resolved = (path.parent / target).resolve()
@@ -2854,6 +2920,7 @@ def main() -> int:
     errors = [
         *validate_required_files(),
         *validate_skill_entrypoints(),
+        *validate_installation_contract(),
         *validate_skill_boundaries(),
         *validate_agent_prompts(),
         *validate_web_operation_links(),
